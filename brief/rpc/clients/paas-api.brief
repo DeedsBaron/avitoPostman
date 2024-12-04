@@ -1,0 +1,118 @@
+service "paas-api"
+
+//brief:tag GET_SERVICE
+idempotent rpc getServiceBrief (GetServiceBriefIn) GetServiceBriefOut `Возвращает информацию о brief сервиса`
+
+message GetServiceBriefIn {
+    token       string
+    serviceName string
+}
+message GetServiceBriefOut {
+    result *GetServiceBriefOutResult
+    error  *Error
+}
+message GetServiceBriefOutResult {
+    rpcService *RpcDoc         `rpc/service.brief`
+    rpcClients  []RpcDoc       `rpc/clients/*.brief`
+    busProduce  []SchemaDoc    `data-bus/produce/*.brief`
+    busConsume  []SchemaDoc    `data-bus/produce/*.brief`
+    depsIndex   map[int]string `Indexed service names used by fields "deps"`
+}
+message RpcDoc {
+    name        string       `Service name`
+    methods     []Method     `RPC methods`
+    messages    []Message    `Message types`
+    constGroups []ConstGroup `Const groups`
+}
+message Method {
+    idempotent   bool
+    name         string
+    description  string
+    in           string       `Input message name`
+    out          string       `Output message name`
+    err         *string
+    deps         []int        `Dependencies or dependents`
+    position     Position
+    deprecated  *Deprecated   `Method is deprecated if this field is not nil`
+    annotations  []Annotation
+}
+message Position {
+    line int
+    file string
+}
+message Deprecated {
+    since string `Date when deprecation was added, format YYYY-MM-DD`
+}
+message Annotation {
+    name  string
+    value string
+}
+message Message {
+    name        string       `Message name defined in document`
+    fields      []Field      `Message fields`
+    position    Position
+    annotations []Annotation
+}
+message Field {
+    name         string       `Field name`
+    description  string       `Description`
+    type         string       `String representation of type`
+    message     *string       `Name of message used for type`
+    constGroup  *string       `Name of const group used for type`
+    deps         []int        `Dependencies of dependents`
+    position     Position
+    deprecated  *Deprecated   `Field is deprecated if this field is not nil`
+    annotations  []Annotation
+}
+message ConstGroup {
+    name        string       `Const group name`
+    type        string       `Values type: string or int`
+    typed       bool
+    values      []ConstValue `Const group values`
+    deps        []int        `Dependencies or dependents`
+    position    Position
+    annotations []Annotation
+}
+message ConstValue {
+    name         string       `Const value name`
+    description  string       `Description`
+    intValue    *int
+    stringValue *string
+    deps         []int        `Dependencies or dependents`
+    deprecated  *Deprecated   `ConstValue is deprecated if this field is not nil`
+    position     Position
+    annotations  []Annotation
+}
+message SchemaDoc {
+    name          string       `Schema name`
+    description   string       `Description`
+    message       string       `Root message type name`
+    messages      []Message    `Messages types`
+    constGroups   []ConstGroup `Const groups`
+    deps          []int        `Dependencies or dependents`
+    ownerName     string       `Schema owner name`
+    ownerConsume  bool         `Role of schema owner, true if consume`
+    deprecated   *Deprecated   `Schema is deprecated if this field is not nil`
+    annotations   []Annotation
+}
+message Error {
+    message  string
+    details *ErrorDetails `опциональная детализация ошибки`
+}
+message ErrorDetails {
+    unauthorized *bool            `пользователь не авторизован`
+    forbidden    *bool            `у пользователя/бота нет прав на выполнение операции`
+    notFound     *bool            `информация по запрашиваемым параметрам не найдена`
+    specific     *SpecificDetails
+}
+message SpecificDetails {
+    createAutoCanary         *SpecificDetailsCreateAutoCanary `детализации ошибки, связанной с созданием автоканарейки`
+    validateAutoCanaryConfig *[]string                        `детализация ошибки, связанной валидацией конфигурации автоканарейки`
+}
+message SpecificDetailsCreateAutoCanary {
+    invalidInput        *bool     `ошибка во входных параметрах`
+    missedCanaryOptions *bool     `не заданы опции канарейки`
+    alreadyExists       *bool     `автоканарейка уже создана`
+    configNotFound      *bool     `конфигурация автоканареки не найдена`
+    validationErrors    *[]string `ошибки валидации конфигурации`
+}

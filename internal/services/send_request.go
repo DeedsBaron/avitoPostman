@@ -1,0 +1,49 @@
+package services
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+
+	"AvitoPostman/internal/models"
+)
+
+func (a *App) SendRequest(request models.HttpRequest) (models.HttpResponse, error) {
+	// Create HTTP POST request
+	req, err := http.NewRequest("POST", request.Url, bytes.NewBuffer([]byte(request.RequestBody)))
+	if err != nil {
+		return models.HttpResponse{}, fmt.Errorf("newRequest: %w", err)
+	}
+
+	// Set headers
+	req.Header.Set("X-Source", a.user.Login)
+	req.Header.Set("Content-Type", "application/json")
+
+	// Send the request
+	resp, err := a.httpExecutor.Do(req)
+	if err != nil {
+		return models.HttpResponse{}, fmt.Errorf("client Do: %w", err)
+	}
+
+	defer resp.Body.Close()
+
+	// Read and print response
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return models.HttpResponse{}, fmt.Errorf("client Do: %w", err)
+	}
+
+	var prettyJSON bytes.Buffer
+
+	err = json.Indent(&prettyJSON, body, "", "  ")
+	if err != nil {
+		return models.HttpResponse{}, fmt.Errorf("json.Indent: %w", err)
+	}
+
+	return models.HttpResponse{
+		JsonSchema: prettyJSON.String(),
+		StatusCode: resp.StatusCode,
+	}, nil
+}

@@ -1,0 +1,88 @@
+<script lang="ts">
+import useConfig from "@/hooks/useConfig";
+import {useServicesStore} from "@/store/services";
+import {useNotification} from "naive-ui";
+import {StarEmphasis20Regular} from '@vicons/fluent'
+import Inputter from "@/components/Inputter.vue";
+
+export default {
+  name: 'ServiceLister',
+  components: {Inputter, StarEmphasis20Regular},
+  data() {
+    // config
+    const {theme, changeTheme} = useConfig()
+    const serviceStore = useServicesStore()
+    const notification = useNotification()
+
+    return {
+      theme,
+      changeTheme,
+      searchQuery: '',
+      serviceStore,
+      notification
+    };
+  },
+  computed: {
+    filteredServices() {
+      const query = this.searchQuery.toLowerCase();
+      return Object.entries(this.serviceStore.serviceList)
+          .filter(([key]) => key.toLowerCase().includes(query))
+          .map(([name, isFavourite]) => ({name, isFavourite}))
+          .slice(0, 10);
+    }
+  },
+  methods: {
+    handleClick(service: { name: string, isFavourite: boolean }) {
+      this.serviceStore.setSelectedService(service, this.notification)
+    }
+  },
+  mounted() {
+    this.serviceStore.fetchServiceList(this.notification);
+  }
+};
+</script>
+
+<template>
+    <Inputter class="inputter"
+              placeholder="Services"
+              hoverPlaceholder="Enter service name"
+              v-model="searchQuery"
+              :round="false"
+    >
+    </Inputter>
+    <n-scrollbar style="max-height: 35vh;
+    border-bottom-left-radius: 15px;
+  border-bottom-right-radius: 15px;">
+      <n-list class="list" hoverable clickable>
+        <n-list-item  class="list-item"
+                    v-for="service in filteredServices" :key="service.name"
+                     @click="handleClick(service)">
+          <NFlex justify="space-between">
+            <div>
+              {{ service.name }}
+            </div>
+            <n-icon class="star-icon" :class="{ 'active': service.isFavourite }" size="20" icon-color="#0e7a0d">
+              <StarEmphasis20Regular/>
+            </n-icon>
+          </NFlex>
+        </n-list-item>
+      </n-list>
+    </n-scrollbar>
+</template>
+
+<style scoped>
+.star-icon.active {
+  color: #73DC8C;
+}
+
+.inputter {
+  border-top-left-radius: 15px;
+  border-top-right-radius: 15px;
+}
+
+.list {
+  border-bottom-left-radius: 15px;
+  border-bottom-right-radius: 15px;
+}
+
+</style>

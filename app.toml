@@ -1,0 +1,8 @@
+name = "avito-postman"
+kind = "sandbox"
+
+[[dependencies]]
+name = "atlas"
+
+[[dependencies]]
+name = "service-schema"
