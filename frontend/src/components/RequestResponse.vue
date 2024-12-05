@@ -184,7 +184,7 @@ export default defineComponent({
   overflow: hidden; /* Prevent children from extending */
   border-right: 4px solid transparent; /* Default transparent border */
   transition: border-color 0.3s ease; /* Smooth transition for border color */
-  height: 100vh;
+  height: 95vh;
 }
 
 .resizer.resizer-selected {

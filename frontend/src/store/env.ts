@@ -16,5 +16,9 @@ export const useEnvStore = defineStore('envStore', {
         setSelectedMethod(env: {label: string, key: string, url: string}) {
             this.selectedEnv = env;
         },
+
+        fetchLocalPort() {
+
+        }
     },
 })

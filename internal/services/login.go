@@ -101,6 +101,7 @@ func avitoLogin() (*models.User, error) {
 	login = match[1]
 
 	re = regexp.MustCompile(`\x1b\[35m([^\x1b]+)\x1b\[0m`)
+
 	matches := re.FindAllStringSubmatch(output, -1)
 
 	if len(matches) < 2 {
