@@ -19,7 +19,7 @@ export default {
     round: {
       type: Boolean,
       default: true,
-    }
+    },
   },
   name: 'Inputter',
   methods: {

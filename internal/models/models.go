@@ -38,6 +38,7 @@ type HttpRequest struct {
 }
 
 type HttpResponse struct {
-	JsonSchema string
-	StatusCode int
+	JsonSchema   string
+	StatusCode   int
+	ResponseTime int64
 }

@@ -14,12 +14,14 @@ export interface Service {
 export const useServicesStore = defineStore('servicesStore', {
     state: () => ({
         serviceList: {} as { [key: string]: boolean },
-        selectedService: null as Service | null
+        selectedService: null as Service | null,
+        isExpanded: false,
     }),
 
     getters: {
         getServiceList: (state) => state.serviceList,
         getSelectedService: (state) => state.serviceList,
+        getIsExpanded: (state) => state.isExpanded,
     },
 
     actions: {
@@ -45,7 +47,8 @@ export const useServicesStore = defineStore('servicesStore', {
             // добавляем в избранное
             if (!this.serviceList[service.name]) {
                 CreateFavouriteService(service.name).then(() => {
-                    console.log('added to fav')
+                    this.selectedService = service
+                    this.serviceList[service.name] = true
                 }).catch(error => {
                     notification.error({
                         title: 'Set selected service',
@@ -59,9 +62,14 @@ export const useServicesStore = defineStore('servicesStore', {
                     })
                 })
             }
+        },
 
-            this.selectedService = service
-            this.serviceList[service.name] = true
-        }
+        unFavouriteCurrentService(serviceName: string) {
+            this.serviceList[serviceName] = false
+        },
+
+        setIsExpanded(value: boolean) {
+            this.isExpanded = value
+        },
     }
 })

@@ -9,3 +9,13 @@ export function Now(): string {
         second: '2-digit',
     }).format(new Date())
 }
+
+export function splitByFirstOccurrence(input: string, delimiter: string): [string, string] | [string] {
+    const index = input.indexOf(delimiter);
+
+    if (index !== -1) {
+        return [input.slice(0, index), input.slice(index + delimiter.length)];
+    }
+
+    return [input];
+}

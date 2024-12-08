@@ -1,79 +1,37 @@
 <script lang="ts">
-import {ResizableHandle, ResizablePanel, ResizablePanelGroup} from '@/components/ui/resizable'
-import {defineComponent, ref, shallowRef, watch} from "vue";
+import {defineComponent, ref} from "vue";
 import useConfig from "@/hooks/useConfig";
 import {useFavouriteServiceStore} from "@/store/fauvoriteServices";
 import {useResponseStore} from "@/store/response";
-import * as monacoEditor from 'monaco-editor/esm/vs/editor/editor.api';
 import EnvChooser from "@/components/EnvChooser.vue";
 import Inputter from "@/components/Inputter.vue";
 import {useEnvStore} from "@/store/env";
 import {useNotification} from "naive-ui";
-export type Monaco = typeof monacoEditor;
+import MonacoEditor from "@/components/MonacoEditor.vue";
+import Text from "@/components/Text.vue";
 
 export default defineComponent({
-  components: {Inputter, EnvChooser, ResizablePanelGroup, ResizablePanel, ResizableHandle},
+  components: {Text, MonacoEditor, Inputter, EnvChooser},
   name: 'RequestResponse',
   setup() {
     const envStore = useEnvStore()
     const favStore = useFavouriteServiceStore()
     const responseStore = useResponseStore()
     const {theme, changeTheme} = useConfig()
-    const editorRef = shallowRef()
     const resizerSelected = ref(false)
+    const inputQuery = ref('')
     const urlQuery = ref('')
     const notification = useNotification()
-    const MONACO_EDITOR_OPTIONS = {
-      fontFamily: 'Mono, monospace', // Set desired font
-      fontSize: 12, // Set font size
-      automaticLayout: true,
-      formatOnType: true,
-      formatOnPaste: true,
-      minimap: {enabled: false},
-      scrollbar: {
-        vertical: "hidden",
-        horizontal: "hidden",
-        alwaysConsumeMouseWheel: false,
-        verticalScrollbarSize: 0
-      },
-      scrollBeyondLastLine:false,
-    }
 
-    const handleMount = (editor: monacoEditor.editor.IStandaloneCodeEditor, monaco: Monaco) => {
-      monaco.languages.setLanguageConfiguration('json', {
-        comments:  {
-          lineComment: '//'
-        }
-      })
-
-      monaco.languages.json.jsonDefaults.setDiagnosticsOptions({
-        comments:"ignore"
-      });
-
-      monaco.editor.defineTheme('themeOverride', {
-        base: 'vs-dark',
-        inherit: true,
-        rules: [],
-        colors: {
-          'editor.background': '#231F1F',
-        }
-      });
-
-      monaco.editor.setTheme('themeOverride');
-
-      editorRef.value = editor
-    }
-
-    function formatCode() {
-      editorRef.value?.getAction('editor.action.formatDocument').run()
-    }
 
     function updateUrlQuery() {
       if (envStore.getSelectedEnv) {
+        let selectedService = favStore.selectedService ? favStore.selectedService + '/' : ''
+        let selectedMethodName = favStore.selectedMethodName ? favStore.selectedMethodName + '/' : ''
         urlQuery.value = envStore.getSelectedEnv.url +
             "service-" +
-            favStore.selectedService + '/' +
-            favStore.selectedMethodName + '/'
+            selectedService +
+            selectedMethodName
       }
     }
 
@@ -88,13 +46,11 @@ export default defineComponent({
     return {
       theme,
       changeTheme,
-      handleMount,
-      formatCode,
-      MONACO_EDITOR_OPTIONS,
       favStore,
       resizerSelected,
       envStore,
       urlQuery,
+      inputQuery,
       responseStore,
       notification,
     }
@@ -104,47 +60,20 @@ export default defineComponent({
       this.responseStore.fetchResponse(this.urlQuery, this.favStore.selectedJsonSchema, this.notification)
     }
   },
-  mounted() {
-    const targetNode = document.querySelector('[role="separator"]');
-
-    if (targetNode) {
-      // Create a mutation observer callback function
-      const mutationCallback = (mutationsList: any) => {
-        mutationsList.forEach((mutation: any) => {
-          if (mutation.type === 'attributes' && mutation.attributeName === 'data-state') {
-            const newState = targetNode.getAttribute('data-state');
-            this.resizerSelected = newState === 'hover' || newState === 'drag';
-          }
-        });
-      };
-
-      const observer = new MutationObserver(mutationCallback);
-
-      // Configure the observer to watch for attribute changes
-      const config = { attributes: true };
-
-      // Start observing the target node
-      observer.observe(targetNode, config);
-    } else {
-      console.error('No element with role="separator" found.');
-    }
-  },
 })
 </script>
 
 <template>
-  <n-flex justify="space-between"
-          :wrap="false"
-          align="center"
+  <n-flex
+      justify="space-between"
+      :wrap="false"
+      align="center"
   >
-    <EnvChooser>
-    </EnvChooser>
-    <Inputter
-        class="inputter"
-        placeholder="URL"
-        hoverPlaceholder="Enter URL or select method from favourites"
-        v-model="urlQuery"
-    ></Inputter>
+    <div>
+      <EnvChooser>
+      </EnvChooser>
+    </div>
+      <Text v-model="urlQuery" />
     <n-button class="button"
               round size="large"
               @click="handleClick"
@@ -152,55 +81,140 @@ export default defineComponent({
       Send
     </n-button>
   </n-flex>
-  <ResizablePanelGroup class="resize-group" direction="horizontal">
-    <ResizablePanel class="request">
-      <div class="monaco-wrap">
-        <vue-monaco-editor
-            v-model:value="favStore.selectedJsonSchema"
-            theme="themeOverride"
-            @mount="handleMount"
-            :options="MONACO_EDITOR_OPTIONS" language="json"/>
+  <n-split class="resize-group">
+    <template #1>
+      <div class="header">
+        <n-flex
+                justify="start"
+                :wrap="false"
+                align="center"
+                :size="1"
+        >
+          <div class="text-wrap">
+              <div class="text">
+                <router-link to="/postman/headers">
+                Headers
+                </router-link>
+              </div>
+            </div>
+          <div class="text-wrap">
+            <n-flex
+                justify="start"
+                :wrap="false"
+                align="center"
+                :size="1"
+            >
+              <div class="bodyText">
+                <router-link to="/postman/body">
+                  Body
+                </router-link>
+              </div>
+              <div class="bodyState"
+                   :class="favStore.isValidationSchemeErr ? 'bodyStateErr' : ''"
+              ></div>
+            </n-flex>
+          </div>
+        </n-flex>
       </div>
-    </ResizablePanel>
-    <ResizableHandle class="resizer"
-    :class="{ 'resizer-selected': resizerSelected }">
-    </ResizableHandle>
-    <ResizablePanel class="response">
-      <div class="monaco-wrap">
-        <vue-monaco-editor
-            v-model:value="responseStore.getJsonSchema"
-            theme="themeOverride"
-            @mount="handleMount"
-            :options="MONACO_EDITOR_OPTIONS" language="json"/>
+      <router-view></router-view>
+      <div class ="divider" />
+    </template>
+    <template #2>
+      <div class="header">
+        <n-flex
+            justify="start"
+            :wrap="false"
+            align="center"
+            :size="1"
+        >
+          <div class="text-wrap">
+            <n-flex
+                justify="start"
+                :wrap="false"
+                align="center"
+                :size="1"
+            >
+              <div class="bodyText">
+                  Response
+              </div>
+              <div class="statusCode"
+                   :class="responseStore.getStatusCode != 200 ? 'statusCodeNot200' : ''"
+              >
+                {{responseStore.getStatusCode}}
+              </div>
+              <div class="responseTime"
+              >
+                {{responseStore.getResponseTime}}ms
+              </div>
+            </n-flex>
+          </div>
+        </n-flex>
       </div>
-    </ResizablePanel>
-  </ResizablePanelGroup>
+      <div class ="divider" />
+      <MonacoEditor
+          :is-request-editor="false"
+      ></MonacoEditor>
+    </template>
+  </n-split>
 </template>
 
 <style>
-.monaco-wrap{
-  width: 100%; /* Or a specific width */
-  position: relative; /* Ensure it acts as a boundary */
-  overflow: hidden; /* Prevent children from extending */
-  border-right: 4px solid transparent; /* Default transparent border */
-  transition: border-color 0.3s ease; /* Smooth transition for border color */
-  height: 95vh;
-}
-
-.resizer.resizer-selected {
-  background-color: #73DC8C;
-  width: 2px;
-}
-
 .resize-group {
   background-color: #231F1F;
   border-radius: 15px;
   height: 100vh;
 }
 
-.resizer {
-  width: 1px;
+.text-wrap {
+  border-radius: 10px;
+}
+
+.text-wrap:hover {
+  background-color: #323030;
+}
+
+.text {
+  margin: 5px 10px;
+}
+
+.bodyText {
+  margin: 5px 5px 5px 10px;
+}
+
+.statusCode {
+  color: #73DC8C;
+  margin: 5px 5px 5px 10px;
+  user-select: none;
+}
+
+.statusCode.statusCodeNot200 {
+  color:#FFA24E;
+}
+
+.responseTime {
+  color: #999794;
+  margin-right: 10px;
+}
+
+.header {
+  padding: 10px;
+}
+
+.divider {
+  height: 1px;
   background-color: #2D2929;
+}
+
+.bodyState {
+  width: 7px;
+  height: 7px;
+  background-color: #73DC8C;
+  border-radius: 50%;
+  margin-right: 10px;
+}
+
+.bodyState.bodyStateErr {
+  background-color: #FFA24E;
 }
 
 </style>

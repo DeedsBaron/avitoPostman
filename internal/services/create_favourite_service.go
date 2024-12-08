@@ -16,6 +16,7 @@ func (a *App) CreateFavouriteService(serviceName string) error {
 		return fmt.Errorf("schemaCli.ListBriefMethodsByServiceName: %w", err)
 	}
 
+	favServices := make([]models.FavouriteService, 0, len(docs.RpcService.Methods))
 	for _, method := range docs.RpcService.Methods {
 		jsonSchema := dtoToString(docs.RpcService, method.In, 0)
 
@@ -26,14 +27,16 @@ func (a *App) CreateFavouriteService(serviceName string) error {
 			return fmt.Errorf("json.Indent: %w", err)
 		}
 
-		err = a.repo.CreateFavouriteService(a.ctx, models.FavouriteService{
+		favServices = append(favServices, models.FavouriteService{
 			ServiceName: serviceName,
 			BriefMethod: method.Name,
 			JsonSchema:  prettyJSON.String(),
 		})
-		if err != nil {
-			return fmt.Errorf("repo.CreateFavouriteService: %w", err)
-		}
+	}
+
+	err = a.repo.CreateFavouriteServiceBatch(a.ctx, favServices)
+	if err != nil {
+		return fmt.Errorf("repo.CreateFavouriteServiceBatch: %w", err)
 	}
 
 	return nil

@@ -33,6 +33,7 @@ export namespace models {
 	export class HttpResponse {
 	    JsonSchema: string;
 	    StatusCode: number;
+	    ResponseTime: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new HttpResponse(source);
@@ -42,6 +43,7 @@ export namespace models {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.JsonSchema = source["JsonSchema"];
 	        this.StatusCode = source["StatusCode"];
+	        this.ResponseTime = source["ResponseTime"];
 	    }
 	}
 	export class Service {

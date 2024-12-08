@@ -103,9 +103,7 @@ export default defineComponent({
 
 <template>
   <div class="wrapper">
-    <div class="loginer-container"
-         :class="{ disabled: isDisabled }"
-         @click="handleClick">
+    <div class="loginer-container" :class="{ disabled: isDisabled }" @click="handleClick">
       <div class="loginer-text">
         {{ placeholderText }}
       </div>
@@ -119,8 +117,12 @@ export default defineComponent({
   padding: 0;
   height: 100vh;
   display: flex;
-  justify-content: center; /* Center horizontally */
-  align-items: flex-end; /* Align to bottom */
+  justify-content: center;
+  align-items: flex-end;
+  background: url(@/assets/images/login_back.svg) no-repeat center center;
+  background-size: contain;
+  transition: transform 0.1s ease-out;
+  will-change: transform;
 }
 
 .loginer-container {

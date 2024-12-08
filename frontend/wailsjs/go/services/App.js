@@ -6,6 +6,10 @@ export function CreateFavouriteService(arg1) {
   return window['go']['services']['App']['CreateFavouriteService'](arg1);
 }
 
+export function DeleteServiceFromFavourites(arg1) {
+  return window['go']['services']['App']['DeleteServiceFromFavourites'](arg1);
+}
+
 export function GetFavouriteServices() {
   return window['go']['services']['App']['GetFavouriteServices']();
 }
@@ -24,4 +28,8 @@ export function IsLogged() {
 
 export function SendRequest(arg1) {
   return window['go']['services']['App']['SendRequest'](arg1);
+}
+
+export function SyncServiceMethodsWithPaas(arg1) {
+  return window['go']['services']['App']['SyncServiceMethodsWithPaas'](arg1);
 }

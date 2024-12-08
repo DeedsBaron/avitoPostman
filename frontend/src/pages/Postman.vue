@@ -5,24 +5,45 @@ import Inputter from "../components/Inputter.vue";
 import RequestResponse from "../components/RequestResponse.vue";
 import FavouriteServicesTree from "@/components/FavouriteServicesTree.vue";
 import ServicesLister from "@/components/ServicesLister.vue";
-import {ResizableHandle, ResizablePanel, ResizablePanelGroup} from "@/components/ui/resizable";
 import { CashOutline as CashIcon } from '@vicons/ionicons5'
+import {CollapseProps, useNotification} from "naive-ui";
+import {useServicesStore} from "@/store/services";
 
 export default {
   name: 'Postman',
   components: {
-    ResizablePanelGroup, ResizableHandle,
-    ResizablePanel, FavouriteServicesTree,
+    FavouriteServicesTree,
     RequestResponse, Inputter, EnvChooser,
     ServicesLister, CashIcon,},
 
   setup() {
     const {theme, changeTheme} = useConfig()
+    const notification = useNotification()
+    const serviceStore = useServicesStore()
+    const handleItemHeaderClick: CollapseProps['onItemHeaderClick'] = ({
+       expanded
+     }) => {
+      serviceStore.setIsExpanded(expanded)
+    }
     return {
       theme,
       changeTheme,
+      notification,
+      handleItemHeaderClick
     };
   },
+  methods: {
+    onEscPress(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        console.log('esc pressed')
+        this.notification.destroyAll()
+      }
+    },
+
+  },
+  mounted() {
+    window.addEventListener('keydown', this.onEscPress);
+  }
 }
 </script>
 
@@ -36,19 +57,20 @@ export default {
           :show-collapsed-content=false
           collapse-mode="width"
           :collapsed-width="0"
-          :width="400"
+          :width="300"
           show-trigger="bar"
           content-style="padding: 24px;"
       >
           <n-collapse class="collapse"
-              :default-expanded-names="['1']">
+                      @item-header-click="handleItemHeaderClick"
+          >
             <n-collapse-item title="Search services in PAAS" name="1">
               <div>
                 <ServicesLister class="service-lister">
                 </ServicesLister>
               </div>
             </n-collapse-item>
-            <div class="tree">
+            <div class="tree-wrap">
               <FavouriteServicesTree>
               </FavouriteServicesTree>
             </div>
@@ -64,7 +86,7 @@ export default {
 </template>
 
 <style scoped>
-.tree {
+.tree-wrap {
   margin-top: 20px;
 }
 

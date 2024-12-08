@@ -39,7 +39,7 @@ func (c *Client) ListBriefMethodsByServiceName(ctx context.Context, serviceName 
 	}
 
 	if resp.Docs == nil {
-		return models.Docs{}, fmt.Errorf("resp.Docs is nil")
+		return models.Docs{}, fmt.Errorf("для указанного сервиса бриф схема не существует")
 	}
 
 	if resp.Docs.RpcService == nil {

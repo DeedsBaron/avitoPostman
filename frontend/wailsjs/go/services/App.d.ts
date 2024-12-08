@@ -4,6 +4,8 @@ import {models} from '../models';
 
 export function CreateFavouriteService(arg1:string):Promise<void>;
 
+export function DeleteServiceFromFavourites(arg1:string):Promise<void>;
+
 export function GetFavouriteServices():Promise<Array<models.Service>>;
 
 export function GetServices():Promise<{[key: string]: boolean}>;
@@ -13,3 +15,5 @@ export function Init():Promise<void>;
 export function IsLogged():Promise<boolean>;
 
 export function SendRequest(arg1:models.HttpRequest):Promise<models.HttpResponse>;
+
+export function SyncServiceMethodsWithPaas(arg1:string):Promise<void>;

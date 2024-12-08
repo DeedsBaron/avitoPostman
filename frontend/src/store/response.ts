@@ -1,5 +1,5 @@
 import {defineStore} from 'pinia'
-import {CreateFavouriteService, GetServices, SendRequest} from "../../wailsjs/go/services/App";
+import {SendRequest} from "../../wailsjs/go/services/App";
 import {useNotification} from "naive-ui";
 import {h} from "vue";
 import NotificationError from "../components/NotificationError.vue";
@@ -12,7 +12,9 @@ export const useResponseStore = defineStore('responseStore', {
     }),
 
     getters: {
-        getJsonSchema: (state) => state.response?.JsonSchema
+        getJsonSchema: (state) => state.response ? state.response.JsonSchema : "",
+        getStatusCode: (state) => state.response ? state.response.StatusCode : "",
+        getResponseTime: (state) => state.response ? state.response.ResponseTime : ""
     },
 
     actions: {

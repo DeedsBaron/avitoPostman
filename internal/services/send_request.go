@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"time"
 
 	"AvitoPostman/internal/models"
 )
@@ -21,11 +22,14 @@ func (a *App) SendRequest(request models.HttpRequest) (models.HttpResponse, erro
 	req.Header.Set("X-Source", a.user.Login)
 	req.Header.Set("Content-Type", "application/json")
 
+	start := time.Now()
 	// Send the request
 	resp, err := a.httpExecutor.Do(req)
 	if err != nil {
 		return models.HttpResponse{}, fmt.Errorf("client Do: %w", err)
 	}
+
+	responseDuration := time.Since(start)
 
 	defer resp.Body.Close()
 
@@ -43,7 +47,8 @@ func (a *App) SendRequest(request models.HttpRequest) (models.HttpResponse, erro
 	}
 
 	return models.HttpResponse{
-		JsonSchema: prettyJSON.String(),
-		StatusCode: resp.StatusCode,
+		JsonSchema:   prettyJSON.String(),
+		StatusCode:   resp.StatusCode,
+		ResponseTime: responseDuration.Milliseconds(),
 	}, nil
 }

@@ -1,3 +1,12 @@
 body .n-layout-sider .n-layout-toggle-bar {
     top: calc(50vh - 38px) !important;
 }
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+body .n-layout-sider-scroll-container {
+    padding-right: 0 !important;
+}

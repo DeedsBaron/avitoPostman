@@ -20,12 +20,28 @@ export const ENV_LIST = [
     },
 ]
 
+export const ACTION_DELETE = 'delete'
+export const ACTION_SYNC = 'sync'
+
+
+export const SERVICE_ACTIONS_LIST = [
+    {
+        label: 'Sync with PAAS',
+        key: ACTION_SYNC,
+        tooltip: 'Синхронизация актуального состоянии всех ручек сервиса с PAAS'
+    },
+    {
+        label: 'Delete',
+        key: ACTION_DELETE,
+        tooltip: ''
+    },
+]
+
 export const LOGIN_TEXT = [
     'Собираем шестеренки ⚙️',
     'Поднимаем ресурсы 🏗️',
     'Выполняем вход 🔧',
     'Полируем код ⚒️',
     'Генерируем спасибосы 🙏',
-    'Жалуемся на brief 🥲',
     'Make avito great again 🚀',
 ]

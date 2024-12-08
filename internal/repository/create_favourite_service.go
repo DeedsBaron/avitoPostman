@@ -8,10 +8,13 @@ import (
 	"AvitoPostman/internal/utils"
 )
 
-func (r Repo) CreateFavouriteService(ctx context.Context, fs models.FavouriteService) error {
+func (r Repo) CreateFavouriteServiceBatch(ctx context.Context, fs []models.FavouriteService) error {
 	qb := utils.PgQb().Insert(favouriteTable).
-		Columns("brief_method_name", "service_name", "json_schema").
-		Values(fs.BriefMethod, fs.ServiceName, fs.JsonSchema)
+		Columns("brief_method_name", "service_name", "json_schema")
+
+	for i := range fs {
+		qb = qb.Values(fs[i].BriefMethod, fs[i].ServiceName, fs[i].JsonSchema)
+	}
 
 	query, args, err := qb.ToSql()
 	if err != nil {

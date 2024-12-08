@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	storeDir = ".store"
+	storeDir = "AvitoPostman"
 	dbName   = "avito-postman.db"
 )
 
@@ -18,18 +18,31 @@ type Database struct {
 }
 
 func NewDatabase() Database {
-	dbFile := filepath.Join(storeDir, dbName)
-
-	// Существует ли дира, если нет создаем
-	err := os.MkdirAll(storeDir, os.ModePerm)
+	// Get the user's application support directory
+	appSupportDir, err := os.UserConfigDir()
 	if err != nil {
-		log.Fatalf("failed to create .store directory: %v", err)
+		log.Fatalf("Failed to get user config directory: %v", err)
 	}
 
+	// Construct the full path for the directory and database file
+	dirPath := filepath.Join(appSupportDir, storeDir)
+	dbFile := filepath.Join(dirPath, dbName)
+
+	// Ensure the directory exists
+	err = os.MkdirAll(dirPath, os.ModePerm)
+	if err != nil {
+		log.Fatalf("Failed to create directory %s: %v", dirPath, err)
+	}
+
+	log.Printf("Created directory %s", dirPath)
+
+	// Open the SQLite database
 	db, err := sql.Open("sqlite3", dbFile)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatalf("Failed to open SQLite database %s: %v", dbFile, err)
 	}
+
+	log.Printf("SQLite database opened %s", dbFile)
 
 	return Database{db: db}
 }

@@ -48,6 +48,7 @@ func (a *App) Init() error {
 	if err != nil {
 		return fmt.Errorf("initHttpClientExecutor: %w", err)
 	}
+
 	// достаем, то что пользователь добавил себе в коллекцию
 	favouriteServicesNames, err := a.repo.GetFavouriteServicesGroupedByServiceName(a.ctx)
 	if err != nil {

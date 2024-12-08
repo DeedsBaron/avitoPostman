@@ -2,7 +2,6 @@
 import useConfig from "../hooks/useConfig";
 import {useEnvStore} from "@/store/env";
 import {onMounted, ref, stop} from "vue";
-import {useFavouriteServiceStore} from "@/store/fauvoriteServices";
 
 export default {
   name: 'EnvChooser',
@@ -72,6 +71,6 @@ export default {
 }
 .button.flashing{
   background-color: #231F1F;
-  color: #80E6C4
+  color: #73DC8C
 }
 </style>

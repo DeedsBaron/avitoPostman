@@ -5,10 +5,10 @@ import {GlobalThemeOverrides, NConfigProvider, NMessageProvider, useNotification
 import {Login} from "./pages";
 import useConfig from './hooks/useConfig'
 import Postman from "@/pages/Postman.vue";
+import {useRouter} from "vue-router";
 
 const themeOverrides: GlobalThemeOverrides = {
   common: {
-    borderColor: '#73DC8C',
     fontFamily: 'fontFamily: \'"Mono", monospace\'',
   },
   Input: {
@@ -31,6 +31,10 @@ const themeOverrides: GlobalThemeOverrides = {
   List: {
     color: '#231F1F',
   },
+  Split: {
+    resizableTriggerColor: '#2D2929',
+    resizableTriggerColorHover: '#73DC8C',
+  }
 }
 
 export default defineComponent({
@@ -38,12 +42,17 @@ export default defineComponent({
   components: {Postman, Login, NConfigProvider, NMessageProvider},
   setup() {
     const {theme, changeTheme} = useConfig()
+    const router = useRouter();
     return {
       theme,
       changeTheme,
       themeOverrides,
+      router,
     }
   },
+  mounted() {
+    this.router.push('/login')
+  }
 })
 </script>
 
@@ -51,9 +60,11 @@ export default defineComponent({
   <n-config-provider class="provider" :theme="theme" :theme-overrides="themeOverrides">
     <n-loading-bar-provider>
       <n-notification-provider>
-        <n-message-provider>
-          <router-view></router-view>
-        </n-message-provider>
+        <n-dialog-provider>
+          <n-message-provider>
+            <router-view></router-view>
+          </n-message-provider>
+        </n-dialog-provider>
       </n-notification-provider>
     </n-loading-bar-provider>
   </n-config-provider>

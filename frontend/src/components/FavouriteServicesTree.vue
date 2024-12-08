@@ -24,7 +24,6 @@ export default defineComponent({
     servicesStore.$subscribe(() => {
       console.log('service store watcher')
       favServicesStore.fetchFavouriteServices(notification)
-
     });
 
     const nodeProps = ({option}: { option: TreeNodeOptionsWithJsonSchema }) => {
@@ -43,6 +42,7 @@ export default defineComponent({
 
     return {
       favServicesStore,
+      servicesStore,
       notification,
       override,
       nodeProps,
@@ -51,18 +51,35 @@ export default defineComponent({
   },
   mounted() {
     this.favServicesStore.fetchFavouriteServices(this.notification)
+  },
+  computed: {
+    getHeight() {
+      return this.servicesStore.isExpanded ? 'calc(100vh - 450px)' : 'calc(100vh - 107px)'
+    }
   }
 })
 </script>
 
 <template>
-  <Inputter class="inputter" placeholder="Favourite services" hoverPlaceholder="Enter service name or method"
-            v-model="searchQuery"></Inputter>
-  <n-tree :show-line="true" block-line :data="favServicesStore.treeData" virtual-scroll style="height: 320px"
-          :override-default-node-click-behavior="override" :node-props="nodeProps" :pattern="searchQuery"
-          :show-irrelevant-nodes="false" :default-expanded-keys="['Favourite services']"/>
+    <Inputter class="inputter"
+              placeholder="Favourite services"
+              hoverPlaceholder="Enter service or method"
+              v-model="searchQuery">
+
+    </Inputter>
+  <n-tree
+          :show-line="true"
+          block-line
+          :data="favServicesStore.treeData"
+          virtual-scroll
+          :node-props="nodeProps"
+          :pattern="searchQuery"
+          :show-irrelevant-nodes="false"
+          :default-expanded-keys="['Favourite services']"
+          :override-default-node-click-behavior="override"
+          :style="{ maxHeight: getHeight }"
+  />
 </template>
 
 <style>
-
 </style>
