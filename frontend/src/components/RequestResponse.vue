@@ -8,10 +8,11 @@ import Inputter from "@/components/Inputter.vue";
 import {useEnvStore} from "@/store/env";
 import {useNotification} from "naive-ui";
 import MonacoEditor from "@/components/MonacoEditor.vue";
-import Text from "@/components/Text.vue";
+import UrlInputter from "@/components/UrlInputter.vue";
+import {LOCAL} from "@/constant/constant";
 
 export default defineComponent({
-  components: {Text, MonacoEditor, Inputter, EnvChooser},
+  components: {UrlInputter, MonacoEditor, Inputter, EnvChooser},
   name: 'RequestResponse',
   setup() {
     const envStore = useEnvStore()
@@ -20,7 +21,6 @@ export default defineComponent({
     const {theme, changeTheme} = useConfig()
     const resizerSelected = ref(false)
     const inputQuery = ref('')
-    const urlQuery = ref('')
     const notification = useNotification()
 
 
@@ -28,20 +28,37 @@ export default defineComponent({
       if (envStore.getSelectedEnv) {
         let selectedService = favStore.selectedService ? favStore.selectedService + '/' : ''
         let selectedMethodName = favStore.selectedMethodName ? favStore.selectedMethodName + '/' : ''
-        urlQuery.value = envStore.getSelectedEnv.url +
-            "service-" +
-            selectedService +
-            selectedMethodName
+        let url: string
+        if (envStore.getSelectedEnv.key == LOCAL) {
+          url = envStore.getSelectedEnv.url +
+              selectedMethodName
+        } else {
+          url = envStore.getSelectedEnv.url +
+              "service-" +
+              selectedService +
+              selectedMethodName
+        }
+        favStore.setUrl(url)
       }
     }
 
-    envStore.$subscribe(() => {
-      updateUrlQuery()
-    })
+    envStore.$onAction(({ name, after }) => {
+      if (name === "setSelectedEnv") {
+        after(() => {
+          console.log("env store setSelectedEnv updated:");
+          updateUrlQuery()
+        });
+      }
+    });
 
-    favStore.$subscribe(() => {
-      updateUrlQuery()
-    })
+    favStore.$onAction(({ name, after }) => {
+      if (name === "setSelected") {
+        after(() => {
+          console.log("fav store setSelected updated:");
+          updateUrlQuery()
+        });
+      }
+    });
 
     return {
       theme,
@@ -49,7 +66,6 @@ export default defineComponent({
       favStore,
       resizerSelected,
       envStore,
-      urlQuery,
       inputQuery,
       responseStore,
       notification,
@@ -57,7 +73,7 @@ export default defineComponent({
   },
   methods: {
     handleClick() {
-      this.responseStore.fetchResponse(this.urlQuery, this.favStore.selectedJsonSchema, this.notification)
+      this.responseStore.fetchResponse(this.favStore.url, this.favStore.selectedJsonSchema.jsonSchema, this.notification)
     }
   },
 })
@@ -73,7 +89,7 @@ export default defineComponent({
       <EnvChooser>
       </EnvChooser>
     </div>
-      <Text v-model="urlQuery" />
+    <UrlInputter />
     <n-button class="button"
               round size="large"
               @click="handleClick"
@@ -116,8 +132,8 @@ export default defineComponent({
           </div>
         </n-flex>
       </div>
-      <router-view></router-view>
       <div class ="divider" />
+      <router-view></router-view>
     </template>
     <template #2>
       <div class="header">

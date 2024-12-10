@@ -7,6 +7,7 @@ import (
 	_ "github.com/mattn/go-sqlite3"
 
 	"AvitoPostman/internal/models"
+	"AvitoPostman/internal/models/dto"
 )
 
 type atlasCli interface {
@@ -14,7 +15,7 @@ type atlasCli interface {
 }
 
 type schemaCli interface {
-	ListBriefMethodsByServiceName(ctx context.Context, serviceName string) (models.Docs, error)
+	ListBriefMethodsByServiceName(ctx context.Context, serviceName string) (dto.Docs, error)
 }
 
 type repo interface {
@@ -23,6 +24,8 @@ type repo interface {
 	CreateFavouriteServiceBatch(ctx context.Context, fs []models.FavouriteService) error
 	GetFavouriteServices(ctx context.Context) ([]models.Service, error)
 	DeleteServiceFromFavourites(ctx context.Context, serviceName string) error
+	DeleteMethodFromFavourites(ctx context.Context, methodName string) error
+	UpdateFavouriteService(ctx context.Context, methodName string, update dto.UpdateRepository) error
 }
 
 type httpClientExecutor interface {

@@ -4,6 +4,8 @@ import useConfig from "../hooks/useConfig";
 import * as monacoEditor from "monaco-editor";
 import {useFavouriteServiceStore} from "@/store/fauvoriteServices";
 import {useResponseStore} from "@/store/response";
+import { useDebounceFn } from "@vueuse/core"
+import {useNotification} from "naive-ui";
 
 export type Monaco = typeof monacoEditor;
 
@@ -20,6 +22,8 @@ export default defineComponent({
     const editorReqRef = shallowRef()
     const favStore = useFavouriteServiceStore()
     const responseStore = useResponseStore()
+    const notification = useNotification()
+    const isEditorDisabled = ref(false)
     const MONACO_EDITOR_OPTIONS = {
       fontFamily: 'Mono, monospace',
       fontSize: 12,
@@ -34,6 +38,7 @@ export default defineComponent({
         verticalScrollbarSize: 0
       },
       scrollBeyondLastLine:false,
+      readOnly: isEditorDisabled.value, // Link to reactive state
     }
 
     const handleMount = (editor: monacoEditor.editor.IStandaloneCodeEditor, monaco: Monaco) => {
@@ -73,6 +78,11 @@ export default defineComponent({
       }
     }
 
+    const debouncedUpdateEditorValue = useDebounceFn((newValue: string) => {
+      console.log('debounced', newValue)
+      favStore.setSelectedJsonSchema(newValue, notification)
+    }, 500)
+
     return {
       theme,
       changeTheme,
@@ -80,22 +90,32 @@ export default defineComponent({
       responseStore,
       handleMount,
       MONACO_EDITOR_OPTIONS,
+      debouncedUpdateEditorValue,
+      notification,
       ...props
     }
   },
   computed: {
     editorValue() {
-      return this.isRequestEditor ? this.favStore.selectedJsonSchema : this.responseStore.getJsonSchema
+      return this.isRequestEditor ? this.favStore.selectedJsonSchema.jsonSchema : this.responseStore.getJsonSchema
+    }
+  },
+  methods: {
+    updateEditorValue(newValue: string) {
+      this.debouncedUpdateEditorValue(newValue)
     }
   }
 })
 </script>
 
 <template>
-  <div class="monaco-wrap">
+  <div class="monaco-wrap"
+       :class="favStore.selectedMethodName!='' ? 'enabled' : ''"
+  >
     <vue-monaco-editor
         @mount="handleMount"
         v-model:value="editorValue"
+        @update:value="updateEditorValue"
         theme="themeOverride"
         :options="MONACO_EDITOR_OPTIONS" language="json"/>
   </div>
@@ -103,6 +123,13 @@ export default defineComponent({
 
 <style>
 .monaco-wrap {
+  pointer-events:none;
+  height: 100%;
+  width: 100%;
+  position: relative;
+}
+.monaco-wrap.enabled {
+  pointer-events: auto;
   height: 100%;
   width: 100%;
   position: relative;

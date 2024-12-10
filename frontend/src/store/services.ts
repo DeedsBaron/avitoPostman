@@ -15,13 +15,11 @@ export const useServicesStore = defineStore('servicesStore', {
     state: () => ({
         serviceList: {} as { [key: string]: boolean },
         selectedService: null as Service | null,
-        isExpanded: false,
     }),
 
     getters: {
         getServiceList: (state) => state.serviceList,
         getSelectedService: (state) => state.serviceList,
-        getIsExpanded: (state) => state.isExpanded,
     },
 
     actions: {
@@ -66,10 +64,6 @@ export const useServicesStore = defineStore('servicesStore', {
 
         unFavouriteCurrentService(serviceName: string) {
             this.serviceList[serviceName] = false
-        },
-
-        setIsExpanded(value: boolean) {
-            this.isExpanded = value
         },
     }
 })

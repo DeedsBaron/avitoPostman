@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 
 	"AvitoPostman/internal/models"
@@ -10,7 +11,7 @@ import (
 
 func (r Repo) GetFavouriteServices(ctx context.Context) ([]models.Service, error) {
 	qb := utils.PgQb().
-		Select("brief_method_name", "service_name", "json_schema").
+		Select("brief_method_name", "service_name", "json_schema", "headers").
 		From(favouriteTable).
 		OrderBy("service_name")
 
@@ -28,8 +29,8 @@ func (r Repo) GetFavouriteServices(ctx context.Context) ([]models.Service, error
 	services := make(map[string]*models.Service)
 
 	for rows.Next() {
-		var methodName, serviceName, jsonSchema string
-		err := rows.Scan(&methodName, &serviceName, &jsonSchema)
+		var methodName, serviceName, jsonSchema, rawHeaders string
+		err := rows.Scan(&methodName, &serviceName, &jsonSchema, &rawHeaders)
 		if err != nil {
 			return nil, fmt.Errorf("rows.Scan: %w", err)
 		}
@@ -40,9 +41,16 @@ func (r Repo) GetFavouriteServices(ctx context.Context) ([]models.Service, error
 			services[serviceName] = service
 		}
 
+		var headers []models.Header
+		err = json.Unmarshal([]byte(rawHeaders), &headers)
+		if err != nil {
+			return nil, fmt.Errorf("json.Unmarshal: %w", err)
+		}
+
 		service.Methods = append(service.Methods, models.BriefMethods{
 			Name:       methodName,
 			JsonSchema: jsonSchema,
+			Headers:    headers,
 		})
 	}
 

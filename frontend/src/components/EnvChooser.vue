@@ -43,7 +43,7 @@ export default {
       console.log(key)
       const selectedEnv = this.envStore.getEnv.find((method) => method.key === key)
       if (selectedEnv) {
-        this.envStore.setSelectedMethod(selectedEnv)
+        this.envStore.setSelectedEnv(selectedEnv)
       }
     },
   },

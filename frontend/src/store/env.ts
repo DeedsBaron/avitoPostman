@@ -13,7 +13,7 @@ export const useEnvStore = defineStore('envStore', {
     },
 
     actions: {
-        setSelectedMethod(env: {label: string, key: string, url: string}) {
+        setSelectedEnv(env: {label: string, key: string, url: string}) {
             this.selectedEnv = env;
         },
 

@@ -1,4 +1,4 @@
-package models
+package dto
 
 type Docs struct {
 	RpcService RpcDoc `json:"rpcService,omitempty"` // rpc/service.brief
@@ -78,4 +78,8 @@ type ConstValue struct {
 	Deps        []int64      `json:"deps"`                 // Dependencies or dependents
 	Annotations []Annotation `json:"annotations"`
 	Position    Position     `json:"position"`
+}
+
+type UpdateRepository struct {
+	JsonSchema *string
 }

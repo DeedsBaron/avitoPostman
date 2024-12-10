@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 
 	"AvitoPostman/internal/models"
@@ -10,10 +11,14 @@ import (
 
 func (r Repo) CreateFavouriteServiceBatch(ctx context.Context, fs []models.FavouriteService) error {
 	qb := utils.PgQb().Insert(favouriteTable).
-		Columns("brief_method_name", "service_name", "json_schema")
+		Columns("brief_method_name", "service_name", "json_schema", "headers")
 
 	for i := range fs {
-		qb = qb.Values(fs[i].BriefMethod, fs[i].ServiceName, fs[i].JsonSchema)
+		headers, err := json.Marshal(fs[i].DefaultHeaders)
+		if err != nil {
+			return fmt.Errorf("error with headers marshaling: %w", err)
+		}
+		qb = qb.Values(fs[i].BriefMethod, fs[i].ServiceName, fs[i].JsonSchema, string(headers))
 	}
 
 	query, args, err := qb.ToSql()

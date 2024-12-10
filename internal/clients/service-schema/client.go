@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	schemaClient "AvitoPostman/internal/generated/rpc/clients/service_schema"
-	"AvitoPostman/internal/models"
+	"AvitoPostman/internal/models/dto"
 	"AvitoPostman/internal/utils"
 )
 
@@ -17,50 +17,50 @@ func New(client schemaClient.Client) *Client {
 	return &Client{client: client}
 }
 
-func (c *Client) ListBriefMethodsByServiceName(ctx context.Context, serviceName string) (models.Docs, error) {
+func (c *Client) ListBriefMethodsByServiceName(ctx context.Context, serviceName string) (dto.Docs, error) {
 	resp, err := c.client.Docs(ctx, &schemaClient.ServiceName{
 		ServiceName: serviceName,
 	})
 	if err != nil {
-		return models.Docs{}, fmt.Errorf("failed to get services list: %w", err)
+		return dto.Docs{}, fmt.Errorf("failed to get services list: %w", err)
 	}
 
 	if resp == nil {
-		return models.Docs{}, fmt.Errorf("resp is nil")
+		return dto.Docs{}, fmt.Errorf("resp is nil")
 	}
 
 	if resp.Error != nil {
 		switch *resp.Error {
 		case schemaClient.DocumentErrorCodes_NOT_FOUND:
-			return models.Docs{}, fmt.Errorf("docs for service: %s not found", serviceName)
+			return dto.Docs{}, fmt.Errorf("docs for service: %s not found", serviceName)
 		default:
-			return models.Docs{}, fmt.Errorf("unkknown error for service: %s", serviceName)
+			return dto.Docs{}, fmt.Errorf("unkknown error for service: %s", serviceName)
 		}
 	}
 
 	if resp.Docs == nil {
-		return models.Docs{}, fmt.Errorf("для указанного сервиса бриф схема не существует")
+		return dto.Docs{}, fmt.Errorf("для указанного сервиса бриф схема не существует")
 	}
 
 	if resp.Docs.RpcService == nil {
-		return models.Docs{}, fmt.Errorf("resp.Docs.RpcService is nil")
+		return dto.Docs{}, fmt.Errorf("resp.Docs.RpcService is nil")
 	}
 
 	return convertDocsToDto(resp.Docs), nil
 }
 
-func convertDocsToDto(docs *schemaClient.Docs) models.Docs {
-	var rpcService models.RpcDoc
+func convertDocsToDto(docs *schemaClient.Docs) dto.Docs {
+	var rpcService dto.RpcDoc
 	if docs.RpcService != nil {
 		rpcService = convertRpcDocToDto(docs.RpcService, docs.FilesIndex)
 	}
-	return models.Docs{
+	return dto.Docs{
 		RpcService: rpcService,
 	}
 }
 
-func convertRpcDocToDto(rpcDoc *schemaClient.RpcDoc, fileIndex map[int64]string) models.RpcDoc {
-	return models.RpcDoc{
+func convertRpcDocToDto(rpcDoc *schemaClient.RpcDoc, fileIndex map[int64]string) dto.RpcDoc {
+	return dto.RpcDoc{
 		Name:        utils.ExtractServiceName(rpcDoc.Name),
 		Methods:     convertMethodToDto(rpcDoc.Methods, fileIndex),
 		Messages:    convertMessagesToDto(rpcDoc.Messages, fileIndex),
@@ -68,10 +68,10 @@ func convertRpcDocToDto(rpcDoc *schemaClient.RpcDoc, fileIndex map[int64]string)
 	}
 }
 
-func convertMethodToDto(methods []schemaClient.Method, fileIndex map[int64]string) []models.Method {
-	return utils.SliceMap(methods, func(i int) models.Method {
+func convertMethodToDto(methods []schemaClient.Method, fileIndex map[int64]string) []dto.Method {
+	return utils.SliceMap(methods, func(i int) dto.Method {
 		method := methods[i]
-		return models.Method{
+		return dto.Method{
 			Idempotent:  method.Idempotent,
 			Name:        method.Name,
 			Description: method.Description,
@@ -86,23 +86,23 @@ func convertMethodToDto(methods []schemaClient.Method, fileIndex map[int64]strin
 	})
 }
 
-func convertPositionToDto(position schemaClient.Position, fileIndex map[int64]string) models.Position {
-	return models.Position{
+func convertPositionToDto(position schemaClient.Position, fileIndex map[int64]string) dto.Position {
+	return dto.Position{
 		Line: position.Line,
 		File: fileIndex[position.File],
 	}
 }
 
-func convertAnnotationsToDto(annotations []schemaClient.Annotation) []models.Annotation {
-	return utils.SliceMap(annotations, func(i int) models.Annotation {
-		return models.Annotation(annotations[i])
+func convertAnnotationsToDto(annotations []schemaClient.Annotation) []dto.Annotation {
+	return utils.SliceMap(annotations, func(i int) dto.Annotation {
+		return dto.Annotation(annotations[i])
 	})
 }
 
-func convertMessagesToDto(messages []schemaClient.Message, fileIndex map[int64]string) []models.Message {
-	return utils.SliceMap(messages, func(i int) models.Message {
+func convertMessagesToDto(messages []schemaClient.Message, fileIndex map[int64]string) []dto.Message {
+	return utils.SliceMap(messages, func(i int) dto.Message {
 		msg := messages[i]
-		return models.Message{
+		return dto.Message{
 			Name:        msg.Name,
 			Fields:      convertFieldsToDto(msg.Fields, fileIndex),
 			Position:    convertPositionToDto(msg.Position, fileIndex),
@@ -111,10 +111,10 @@ func convertMessagesToDto(messages []schemaClient.Message, fileIndex map[int64]s
 	})
 }
 
-func convertConstGroupToDto(constGroup []schemaClient.ConstGroup, fileIndex map[int64]string) []models.ConstGroup {
-	return utils.SliceMap(constGroup, func(i int) models.ConstGroup {
+func convertConstGroupToDto(constGroup []schemaClient.ConstGroup, fileIndex map[int64]string) []dto.ConstGroup {
+	return utils.SliceMap(constGroup, func(i int) dto.ConstGroup {
 		constant := constGroup[i]
-		return models.ConstGroup{
+		return dto.ConstGroup{
 			Name:        constant.Name,
 			Type:        constant.Type,
 			Typed:       constant.Typed,
@@ -126,10 +126,10 @@ func convertConstGroupToDto(constGroup []schemaClient.ConstGroup, fileIndex map[
 	})
 }
 
-func convertConstGroupValuesToDto(values []schemaClient.ConstValue, fileIndex map[int64]string) []models.ConstValue {
-	return utils.SliceMap(values, func(i int) models.ConstValue {
+func convertConstGroupValuesToDto(values []schemaClient.ConstValue, fileIndex map[int64]string) []dto.ConstValue {
+	return utils.SliceMap(values, func(i int) dto.ConstValue {
 		val := values[i]
-		return models.ConstValue{
+		return dto.ConstValue{
 			Name:        val.Name,
 			Description: val.Description,
 			IntValue:    val.IntValue,
@@ -142,10 +142,10 @@ func convertConstGroupValuesToDto(values []schemaClient.ConstValue, fileIndex ma
 	})
 }
 
-func convertFieldsToDto(fields []schemaClient.Field, fileIndex map[int64]string) []models.Field {
-	return utils.SliceMap(fields, func(i int) models.Field {
+func convertFieldsToDto(fields []schemaClient.Field, fileIndex map[int64]string) []dto.Field {
+	return utils.SliceMap(fields, func(i int) dto.Field {
 		field := fields[i]
-		return models.Field{
+		return dto.Field{
 			Name:        field.Name,
 			Description: field.Description,
 			Type:        field.Type,
@@ -159,12 +159,12 @@ func convertFieldsToDto(fields []schemaClient.Field, fileIndex map[int64]string)
 	})
 }
 
-func convertDeprecatedToDto(deprecated *schemaClient.Deprecated) *models.Deprecated {
+func convertDeprecatedToDto(deprecated *schemaClient.Deprecated) *dto.Deprecated {
 	if deprecated == nil {
 		return nil
 	}
 
-	return &models.Deprecated{
+	return &dto.Deprecated{
 		Since: deprecated.Since,
 	}
 }

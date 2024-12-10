@@ -1,8 +1,40 @@
+export namespace dto {
+	
+	export class UpdateRepository {
+	    JsonSchema?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new UpdateRepository(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.JsonSchema = source["JsonSchema"];
+	    }
+	}
+
+}
+
 export namespace models {
 	
+	export class Header {
+	    name: string;
+	    value: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Header(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.value = source["value"];
+	    }
+	}
 	export class BriefMethods {
 	    Name: string;
 	    JsonSchema: string;
+	    Headers: Header[];
 	
 	    static createFrom(source: any = {}) {
 	        return new BriefMethods(source);
@@ -12,8 +44,28 @@ export namespace models {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.Name = source["Name"];
 	        this.JsonSchema = source["JsonSchema"];
+	        this.Headers = this.convertValues(source["Headers"], Header);
 	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
 	}
+	
 	export class HttpRequest {
 	    Url: string;
 	    RequestBody: string;

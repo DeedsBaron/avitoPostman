@@ -12,9 +12,9 @@ export default {
     serviceName: {
       type: String,
       default: '',
-    }
+    },
   },
-  name: 'TreeButton',
+  name: 'TreeActionsButton',
   setup(props) {
     // config
     const {theme, changeTheme,} = useConfig()
@@ -37,8 +37,9 @@ export default {
     },
 
     handleSelect(key: string | number) {
-      this.favStore.handleSelectedAction(key as string, this.serviceName, this.dialog, this.notification)
-      console.log(key)
+      if (this.serviceName !== '') {
+        this.favStore.handleSelectedServiceAction(key as string, this.serviceName, this.dialog, this.notification)
+      }
     },
   },
 }

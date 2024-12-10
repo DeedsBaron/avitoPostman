@@ -19,17 +19,11 @@ export default {
   setup() {
     const {theme, changeTheme} = useConfig()
     const notification = useNotification()
-    const serviceStore = useServicesStore()
-    const handleItemHeaderClick: CollapseProps['onItemHeaderClick'] = ({
-       expanded
-     }) => {
-      serviceStore.setIsExpanded(expanded)
-    }
+
     return {
       theme,
       changeTheme,
       notification,
-      handleItemHeaderClick
     };
   },
   methods: {
@@ -51,7 +45,7 @@ export default {
     <n-layout
         class="layout"
         has-sider
-        :native-scrollbar="false"
+        :native-scrollbar="true"
     >
       <n-layout-sider
           :show-collapsed-content=false
@@ -61,20 +55,10 @@ export default {
           show-trigger="bar"
           content-style="padding: 24px;"
       >
-          <n-collapse class="collapse"
-                      @item-header-click="handleItemHeaderClick"
-          >
-            <n-collapse-item title="Search services in PAAS" name="1">
-              <div>
-                <ServicesLister class="service-lister">
-                </ServicesLister>
-              </div>
-            </n-collapse-item>
-            <div class="tree-wrap">
-              <FavouriteServicesTree>
-              </FavouriteServicesTree>
-            </div>
-          </n-collapse>
+        <n-scrollbar style="max-height: 95vh">
+            <ServicesLister></ServicesLister>
+            <FavouriteServicesTree></FavouriteServicesTree>
+        </n-scrollbar>
       </n-layout-sider>
       <n-layout-content
           content-style="padding: 24px;">
@@ -86,12 +70,11 @@ export default {
 </template>
 
 <style scoped>
-.tree-wrap {
-  margin-top: 20px;
-}
 
-.collapse {
-  margin-bottom: 20px;
+.sider {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
 }
 
 .rr{

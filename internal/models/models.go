@@ -13,6 +13,7 @@ type Service struct {
 type BriefMethods struct {
 	Name       string
 	JsonSchema string
+	Headers    []Header
 }
 
 type FavouriteList struct {
@@ -20,9 +21,10 @@ type FavouriteList struct {
 }
 
 type FavouriteService struct {
-	ServiceName string
-	BriefMethod string
-	JsonSchema  string
+	ServiceName    string
+	BriefMethod    string
+	JsonSchema     string
+	DefaultHeaders []Header
 }
 
 type User struct {

@@ -1,23 +1,28 @@
 import {defineStore} from 'pinia'
 import {
+    DeleteMethodFromFavourites,
     DeleteServiceFromFavourites,
     GetFavouriteServices,
-    SyncServiceMethodsWithPaas
+    SyncServiceMethodsWithPaas, UpdateFavouriteService
 } from "../../wailsjs/go/services/App";
 import {NText, NTooltip, TreeOption, useDialog} from "naive-ui";
 import {NIcon, useNotification} from "naive-ui";
-import {h} from "vue";
+import {h, ref} from "vue";
 import {BookStar24Filled, MoreHorizontal32Filled} from '@vicons/fluent'
 import {Kubernetes, Http} from '@vicons/carbon'
 import NotificationError from "../components/NotificationError.vue";
 import {Now} from "@/helpers/utils";
 import {useServicesStore} from "@/store/services";
-import TreeButton from "@/components/TreeButton.vue"
-import {SERVICE_ACTIONS_LIST, ACTION_DELETE, ACTION_SYNC} from "@/constant/constant";
+import TreeActionsButton from "@/components/TreeActionsButton.vue"
+import {SERVICE_ACTIONS_LIST, ACTION_DELETE, ACTION_SYNC, METHODS_ACTIONS_LIST} from "@/constant/constant";
+import {models} from "../../wailsjs/go/models";
+import Header = models.Header;
+import {newExpression} from "@babel/types";
 
 export interface TreeNodeOptionsWithJsonSchema extends TreeOption {
-    jsonSchema?: string;
+    jsonSchema?: {serviceIndex: number, methodIndex: number, jsonSchema: string};
     serviceName?: string;
+    headers?: Header[]
 }
 
 const wrapWithTooltip = (actions: { key: string; label: string; tooltip: string }[]) => {
@@ -39,13 +44,17 @@ const wrapWithTooltip = (actions: { key: string; label: string; tooltip: string 
 export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
     state: () => ({
         treeData: [] as TreeNodeOptionsWithJsonSchema[],
-        selectedJsonSchema: "{\n}",
+        selectedJsonSchema: {serviceIndex: 0, methodIndex: 0, jsonSchema: "{\n}"},
         isValidationSchemeErr: false,
         selectedMethodName: "",
         selectedService: "",
+        selectedHeaders: [] as Header[],
+        defaultExpandedKeys: [] as String[],
+        url: "",
 
         selectedAction: '',
-        servicesActionList: wrapWithTooltip(SERVICE_ACTIONS_LIST)
+        servicesActionList: wrapWithTooltip(SERVICE_ACTIONS_LIST),
+        methodsActionList: METHODS_ACTIONS_LIST,
     }),
 
     getters: {
@@ -55,7 +64,8 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
         getIsValidationSchemeErr: (state) => state.isValidationSchemeErr,
         getSelectedAction: (state) => state.selectedAction,
         getServicesActionList: (state) => state.servicesActionList,
-
+        getMethodsActionList: (state) => state.methodsActionList,
+        getUrl: (state) => state.url
     },
 
     actions: {
@@ -85,7 +95,8 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
 
                         children: result.
                         sort((a, b) => a.Name.localeCompare(b.Name)).
-                        map(service => {
+                        map((service, serviceIndex) => {
+                            this.defaultExpandedKeys.push(service.Name)
                             return {
                                 key: service.Name,
                                 label: service.Name,
@@ -94,19 +105,18 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                                         default: () => h(Kubernetes)
                                     }),
                                 suffix: () =>
-                                    h(TreeButton, {
+                                    h(TreeActionsButton, {
                                         serviceName: service.Name,
                                         onClick: (e: any) => {
                                             console.log("Custom button clicked for Node 1", e);
                                         },
                                     }, {
-                                        // Default slot to pass the icon
                                         default: () =>
                                             h(NIcon, { color: "#404043" }, {
                                                 default: () => h(MoreHorizontal32Filled),
                                             }),
                                     }),
-                                children: service.Methods.map(method => {
+                                children: service.Methods.map((method, methodIndex) => {
                                     return {
                                         key: method.Name,
                                         label: method.Name,
@@ -114,8 +124,9 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                                             h(NIcon, {color:'#FFA24E'}, {
                                                 default: () => h(Http)
                                             }),
-                                        jsonSchema: method.JsonSchema,
+                                        jsonSchema: {serviceIndex: serviceIndex, methodIndex: methodIndex, jsonSchema: method.JsonSchema},
                                         serviceName: service.Name,
+                                        headers: method.Headers,
                                     }
                                 })
                             }
@@ -136,17 +147,22 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
             })
         },
 
-        setSelectedJsonSchema(jsonSchema: string, methodName: string, selectedService: string) {
-            this.selectedJsonSchema = jsonSchema
+        setSelected(jsonSchema: {serviceIndex: number, methodIndex: number, jsonSchema: string},
+                    methodName: string, selectedService:
+                    string, headers: Header[]) {
+            if (this.selectedJsonSchema) {
+                this.selectedJsonSchema = jsonSchema
+            }
             this.selectedMethodName = methodName
             this.selectedService = selectedService
+            this.selectedHeaders = headers
         },
 
         setIsValidationSchemeErr(value: boolean) {
             this.isValidationSchemeErr = value
         },
 
-        handleSelectedAction(key: string,
+        handleSelectedServiceAction(key: string,
                              serviceName: string,
                              dialog: ReturnType<typeof useDialog>,
                              notification: ReturnType<typeof useNotification>) {
@@ -162,8 +178,8 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                         onPositiveClick: () => {
                             DeleteServiceFromFavourites(serviceName).then(() => {
                                 const servicesStore = useServicesStore()
-                                this.fetchFavouriteServices(notification)
                                 servicesStore.unFavouriteCurrentService(serviceName)
+                                this.fetchFavouriteServices(notification)
                             }).catch(error => {
                                 notification.error({
                                     title: 'Delete from favourite services',
@@ -200,6 +216,77 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                 default:
                     this.selectedAction = ''
             }
-        }
+        },
+        handleSelectedMethodAction(key: string,
+                             methodName: string,
+                             dialog: ReturnType<typeof useDialog>,
+                             notification: ReturnType<typeof useNotification>) {
+            switch (key) {
+                case ACTION_DELETE:
+                    dialog.warning({
+                        title: 'Confirm',
+                        content: 'Are you sure?',
+                        positiveText: 'Sure',
+                        negativeText: 'Not Sure',
+                        onPositiveClick: () => {
+                            DeleteMethodFromFavourites(methodName).then(() => {
+                                this.fetchFavouriteServices(notification)
+                            }).catch(error => {
+                                notification.error({
+                                    title: 'Delete from favourite method',
+                                    content: () =>
+                                        h(NotificationError, {
+                                            error: error,
+                                        }),
+                                    meta: Now(),
+                                    keepAliveOnHover: true,
+                                    closable: true,
+                                })
+                            })
+                        },
+                        onNegativeClick: () => {
+                        }
+                    })
+                    break
+                default:
+                    this.selectedAction = ''
+            }
+        },
+        updateHeader(index: number, field: keyof Header, value: string) {
+            this.selectedHeaders[index][field] = value;
+        },
+        deleteHeader(index: number) {
+            this.selectedHeaders.splice(index, 1);
+        },
+        addHeader() {
+            this.selectedHeaders.push({name: '', value: ''});
+        },
+
+        setSelectedJsonSchema(newJsonSchema: string, notification: ReturnType<typeof useNotification>) {
+            UpdateFavouriteService(this.selectedMethodName, {
+                JsonSchema: newJsonSchema
+            }).then(() => {
+                this.selectedJsonSchema.jsonSchema = newJsonSchema
+            }).catch( error => {
+                notification.error({
+                    title: 'Update favourite service',
+                    content: () =>
+                        h(NotificationError, {
+                            error: error,
+                        }),
+                    meta: Now(),
+                    keepAliveOnHover: true,
+                    closable: true,
+                })
+            })
+        },
+
+        setUrl(url: string) {
+            this.url = url
+        },
+
+        updateUrl(url: string) {
+            this.url = url
+        },
     },
 })

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"AvitoPostman/internal/models"
+	"AvitoPostman/internal/models/dto"
 )
 
 func (a *App) CreateFavouriteService(serviceName string) error {
@@ -28,9 +29,10 @@ func (a *App) CreateFavouriteService(serviceName string) error {
 		}
 
 		favServices = append(favServices, models.FavouriteService{
-			ServiceName: serviceName,
-			BriefMethod: method.Name,
-			JsonSchema:  prettyJSON.String(),
+			ServiceName:    serviceName,
+			BriefMethod:    method.Name,
+			JsonSchema:     prettyJSON.String(),
+			DefaultHeaders: a.makeDefaultHeaders(),
 		})
 	}
 
@@ -42,7 +44,7 @@ func (a *App) CreateFavouriteService(serviceName string) error {
 	return nil
 }
 
-func dtoToString(service models.RpcDoc, dto string, level int) string {
+func dtoToString(service dto.RpcDoc, dto string, level int) string {
 	if level > 5 {
 		return "null"
 	}
@@ -104,6 +106,13 @@ func dtoToString(service models.RpcDoc, dto string, level int) string {
 	res.WriteString("}")
 
 	return res.String()
+}
+
+func (a *App) makeDefaultHeaders() []models.Header {
+	return []models.Header{
+		{Name: models.HeaderNameContentType, Value: models.HeaderValueApplicationJSON},
+		{Name: models.HeaderNameXSource, Value: a.user.Login},
+	}
 }
 
 // with comments
