@@ -7,11 +7,11 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"os/exec"
 	"regexp"
 
 	"go.avito.ru/gl/briefrpc"
-	"go.avito.ru/gl/dotenv/v2"
 	"go.avito.ru/gl/transport-http/v2"
 
 	atlasClient "AvitoPostman/internal/clients/atlas"
@@ -25,11 +25,11 @@ import (
 
 func (a *App) Init() error {
 	var err error
-	dotenv.Load()
 
 	// init
 	a.user, err = avitoLogin()
 	if err != nil {
+		log.Printf("avitoLogin: %s", err.Error())
 		return err
 	}
 
@@ -81,14 +81,24 @@ func avitoLogin() (*models.User, error) {
 	var (
 		login, crtPath, keyPath string
 	)
-	cmd := exec.Command("avito", "login")
 
-	var stdout bytes.Buffer
-	cmd.Stdout = &stdout
-
-	err := cmd.Run()
+	homeDir, err := os.UserHomeDir()
 	if err != nil {
-		return nil, fmt.Errorf(stdout.String())
+		return nil, fmt.Errorf("error getting home directory: %w", err)
+	}
+
+	cmd := exec.Command("/usr/local/bin/avito", "login")
+	cmd.Dir = homeDir
+
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+
+	// Run the command
+	err = cmd.Run()
+	if err != nil {
+		log.Printf("/usr/local/bin/avito stderr: %s", stderr.String())
+		return nil, errors.New(stderr.String())
 	}
 
 	output := stdout.String()

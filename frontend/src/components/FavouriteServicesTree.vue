@@ -5,10 +5,12 @@ import type {TreeOverrideNodeClickBehavior} from 'naive-ui'
 import {useNotification} from "naive-ui";
 import Inputter from "@/components/Inputter.vue";
 import {useServicesStore} from "@/store/services";
+import {BookStar24Filled} from '@vicons/fluent'
+import {useDebounceFn} from "@vueuse/core";
 
 export default defineComponent({
   name: 'FavouriteServicesTree',
-  components: {Inputter},
+  components: {Inputter, BookStar24Filled},
   setup() {
     const searchQuery = ref('')
     const favServicesStore = useFavouriteServiceStore()
@@ -22,11 +24,16 @@ export default defineComponent({
       return 'default'
     }
 
+    const debounceFetch = useDebounceFn(() => {
+      console.log('debounced')
+      favServicesStore.fetchFavouriteServices(notification)
+    }, 400)
+
     servicesStore.$onAction(({ name, after }) => {
       if (name === "setSelectedService") {
         after(() => {
           console.log('service store watcher setSelectedService')
-          favServicesStore.fetchFavouriteServices(notification)
+          debounceFetch()
         });
       }
     });
@@ -46,30 +53,6 @@ export default defineComponent({
       }
     }
 
-    const handleKeyPress = (event: any) => {
-      if (treeRef.value !== null && treeRef.value.contains(event.target)) {
-        console.log('Key pressed inside component:', event.key);
-      }
-    };
-
-    onMounted(() => {
-      if (treeRef.value) {
-        treeRef.value.addEventListener('keydown', handleKeydown);
-      }
-    });
-
-    onBeforeUnmount(() => {
-      if (treeRef.value) {
-        treeRef.value.removeEventListener('keydown', handleKeydown);
-      }
-    });
-
-    const handleKeydown = (event: KeyboardEvent) => {
-      if (treeRef.value && treeRef.value.contains(document.activeElement)) {
-        console.log('Key pressed:', event.key);
-      }
-    };
-
     return {
       favServicesStore,
       servicesStore,
@@ -78,7 +61,6 @@ export default defineComponent({
       nodeProps,
       searchQuery,
       treeRef,
-      handleKeyPress,
     }
   },
   mounted() {
@@ -89,10 +71,12 @@ export default defineComponent({
 
 <template>
   <Inputter class="inputter"
-            placeholder="Favourite services"
+            placeholder="📦 Favourite services"
             hoverPlaceholder="Enter service or method"
             v-model="searchQuery">
-
+    <NIcon>
+      <BookStar24Filled/>
+    </NIcon>
   </Inputter>
   <n-tree
           ref="tree"
@@ -102,7 +86,6 @@ export default defineComponent({
           :node-props="nodeProps"
           :pattern="searchQuery"
           :show-irrelevant-nodes="false"
-          :default-expanded-keys="['Favourite services']"
           :override-default-node-click-behavior="override"
   />
 </template>

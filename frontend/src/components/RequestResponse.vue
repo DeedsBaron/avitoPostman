@@ -24,13 +24,16 @@ export default defineComponent({
     const notification = useNotification()
 
 
-    function updateUrlQuery() {
+    async function updateUrlQuery() {
       if (envStore.getSelectedEnv) {
         let selectedService = favStore.selectedService ? favStore.selectedService + '/' : ''
         let selectedMethodName = favStore.selectedMethodName ? favStore.selectedMethodName + '/' : ''
         let url: string
         if (envStore.getSelectedEnv.key == LOCAL) {
+          let servicePort = await favStore.fetchServiceStoreToPort(notification)
+          servicePort = servicePort == '' ? '' : servicePort + '/'
           url = envStore.getSelectedEnv.url +
+              servicePort +
               selectedMethodName
         } else {
           url = envStore.getSelectedEnv.url +
@@ -133,7 +136,9 @@ export default defineComponent({
         </n-flex>
       </div>
       <div class ="divider" />
-      <router-view></router-view>
+      <div>
+        <router-view></router-view>
+      </div>
     </template>
     <template #2>
       <div class="header">
@@ -178,7 +183,7 @@ export default defineComponent({
 .resize-group {
   background-color: #231F1F;
   border-radius: 15px;
-  height: 100vh;
+  height: 90vh;
 }
 
 .text-wrap {

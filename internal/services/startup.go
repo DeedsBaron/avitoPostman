@@ -11,6 +11,6 @@ func (a *App) Startup(ctx context.Context) {
 
 	err := a.repo.Init(ctx)
 	if err != nil {
-		log.Fatalf("repo.Init: %v", err)
+		log.Printf("repo.Init: %v", err)
 	}
 }

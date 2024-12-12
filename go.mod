@@ -9,7 +9,6 @@ require (
 	github.com/mattn/go-sqlite3 v1.14.24
 	github.com/wailsapp/wails/v2 v2.9.2
 	go.avito.ru/gl/briefrpc v1.1.1
-	go.avito.ru/gl/dotenv/v2 v2.1.1
 	go.avito.ru/gl/rpc-protocol v1.3.0
 	go.avito.ru/gl/transport-http/v2 v2.15.0
 )
@@ -21,7 +20,6 @@ require (
 	github.com/godbus/dbus/v5 v5.1.0 // indirect
 	github.com/google/uuid v1.3.0 // indirect
 	github.com/jchv/go-winloader v0.0.0-20210711035445-715c2860da7e // indirect
-	github.com/joho/godotenv v1.4.0 // indirect
 	github.com/json-iterator/go v1.1.12 // indirect
 	github.com/labstack/echo/v4 v4.10.2 // indirect
 	github.com/labstack/gommon v0.4.0 // indirect

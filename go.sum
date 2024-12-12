@@ -16,8 +16,6 @@ github.com/google/uuid v1.3.0 h1:t6JiXgmwXMjEs8VusXIJk2BXHsn+wx8BZdTaoZ5fu7I=
 github.com/google/uuid v1.3.0/go.mod h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo=
 github.com/jchv/go-winloader v0.0.0-20210711035445-715c2860da7e h1:Q3+PugElBCf4PFpxhErSzU3/PY5sFL5Z6rfv4AbGAck=
 github.com/jchv/go-winloader v0.0.0-20210711035445-715c2860da7e/go.mod h1:alcuEEnZsY1WQsagKhZDsoPCRoOijYqhZvPwLG0kzVs=
-github.com/joho/godotenv v1.4.0 h1:3l4+N6zfMWnkbPEXKng2o2/MR5mSwTrBih4ZEkkz1lg=
-github.com/joho/godotenv v1.4.0/go.mod h1:f4LDr5Voq0i2e/R5DDNOoa2zzDfwtkZa6DnEwAbqwq4=
 github.com/json-iterator/go v1.1.12 h1:PV8peI4a0ysnczrg+LtxykD8LfKY9ML6u2jnxaEnrnM=
 github.com/json-iterator/go v1.1.12/go.mod h1:e30LSqwooZae/UwlEbR2852Gd8hjQvJoHmT4TnhNGBo=
 github.com/labstack/echo/v4 v4.10.2 h1:n1jAhnq/elIFTHr1EYpiYtyKgx4RW9ccVgkqByZaN2M=
@@ -91,8 +89,6 @@ github.com/wailsapp/wails/v2 v2.9.2 h1:Xb5YRTos1w5N7DTMyYegWaGukCP2fIaX9WF21kPPF
 github.com/wailsapp/wails/v2 v2.9.2/go.mod h1:uehvlCwJSFcBq7rMCGfk4rxca67QQGsbg5Nm4m9UnBs=
 go.avito.ru/gl/briefrpc v1.1.1 h1:pFC+Qt3j32uYb3Fq4MG9LMN2sNmWG35n9HTOuzrvRW8=
 go.avito.ru/gl/briefrpc v1.1.1/go.mod h1:+t/TD8nSRxaG82ZjYjCcbd0qcsMwy6jq3MEfLcLm3+U=
-go.avito.ru/gl/dotenv/v2 v2.1.1 h1:WJjI5ovDhaZ3LPO9uO+AMyuM6MJIRvzkaS77CMG84AU=
-go.avito.ru/gl/dotenv/v2 v2.1.1/go.mod h1:ycb9fr8CIv0GSxX2QcZW45eivua5liYDXfsoWrEU1lQ=
 go.avito.ru/gl/json-dto/v2 v2.2.1 h1:PGqHr2B5K2fQL6evc3rO2N6TuiIgLlrytEMcBuphe+A=
 go.avito.ru/gl/json-dto/v2 v2.2.1/go.mod h1:lzeP/ixmZco3PO6sfViq1T166GS0ybnXgbFRDGOpQ+c=
 go.avito.ru/gl/json-http-protocol/v3 v3.6.2 h1:vxMWVH70SIw6wc4l0lr0TjLgT+WFgHJEsUHwBg80vfM=

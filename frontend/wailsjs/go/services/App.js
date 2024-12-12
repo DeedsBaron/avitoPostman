@@ -18,6 +18,10 @@ export function GetFavouriteServices() {
   return window['go']['services']['App']['GetFavouriteServices']();
 }
 
+export function GetServiceNameToPortMap() {
+  return window['go']['services']['App']['GetServiceNameToPortMap']();
+}
+
 export function GetServices() {
   return window['go']['services']['App']['GetServices']();
 }

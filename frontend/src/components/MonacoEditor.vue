@@ -6,6 +6,7 @@ import {useFavouriteServiceStore} from "@/store/fauvoriteServices";
 import {useResponseStore} from "@/store/response";
 import { useDebounceFn } from "@vueuse/core"
 import {useNotification} from "naive-ui";
+import {BrowserOpenURL} from "../../wailsjs/runtime";
 
 export type Monaco = typeof monacoEditor;
 
@@ -76,6 +77,14 @@ export default defineComponent({
           favStore.setIsValidationSchemeErr(allMarkers.filter(marker => marker.severity === monaco.MarkerSeverity.Error).length > 0);
         });
       }
+
+      monaco.editor.registerLinkOpener({
+        open: (link) => {
+          console.log(link)
+          BrowserOpenURL(link.toString())
+          return true;
+        },
+      });
     }
 
     const debouncedUpdateEditorValue = useDebounceFn((newValue: string) => {
@@ -124,13 +133,13 @@ export default defineComponent({
 <style>
 .monaco-wrap {
   pointer-events:none;
-  height: 100%;
+  height: 90vh;
   width: 100%;
   position: relative;
 }
 .monaco-wrap.enabled {
   pointer-events: auto;
-  height: 100%;
+  height: 90vh;
   width: 100%;
   position: relative;
 }

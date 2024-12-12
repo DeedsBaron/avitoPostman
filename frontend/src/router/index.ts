@@ -3,8 +3,6 @@ import {Postman, Login} from "../pages";
 import RequestHeaders from "@/components/RequestHeaders.vue";
 import MonacoEditor from "@/components/MonacoEditor.vue";
 
-
-
 const routes = [
     {
         path: '/login',

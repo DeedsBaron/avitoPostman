@@ -45,16 +45,6 @@ export default defineComponent({
       this.isLogging = true
       this.loadBar.start()
 
-      IsLogged().then(result => {
-        if (result) {
-          this.isLogging = false
-          this.loadBar.finish()
-          this.router.push('/postman')
-
-          return
-        }
-      })
-
       Init().then(() => {
             this.loadBar.finish()
             this.router.push('/postman')

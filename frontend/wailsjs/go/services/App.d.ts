@@ -11,6 +11,8 @@ export function DeleteServiceFromFavourites(arg1:string):Promise<void>;
 
 export function GetFavouriteServices():Promise<Array<models.Service>>;
 
+export function GetServiceNameToPortMap():Promise<{[key: string]: string}>;
+
 export function GetServices():Promise<{[key: string]: boolean}>;
 
 export function Init():Promise<void>;
