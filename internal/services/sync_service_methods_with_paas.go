@@ -5,13 +5,9 @@ import (
 )
 
 func (a *App) SyncServiceMethodsWithPaas(serviceName string) error {
-	err := a.DeleteServiceFromFavourites(serviceName)
+	err := a.CreateFavouriteService(serviceName)
 	if err != nil {
-		return fmt.Errorf("app.DeleteServiceFromFavourites: %w", err)
-	}
-	err = a.CreateFavouriteService(serviceName)
-	if err != nil {
-		return fmt.Errorf("app.DeleteServiceFromFavourites: %w", err)
+		return fmt.Errorf("app.CreateFavouriteService: %w", err)
 	}
 
 	return nil

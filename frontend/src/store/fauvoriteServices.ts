@@ -1,23 +1,23 @@
 import {defineStore} from 'pinia'
 import {
+    AddCustomHandlerToService,
     DeleteMethodFromFavourites,
     DeleteServiceFromFavourites,
     GetFavouriteServices, GetServiceNameToPortMap,
     SyncServiceMethodsWithPaas, UpdateFavouriteService
 } from "../../wailsjs/go/services/App";
-import {NText, NTooltip, TreeOption, useDialog} from "naive-ui";
+import {NInput, NText, NTooltip, TreeOption, useDialog} from "naive-ui";
 import {NIcon, useNotification} from "naive-ui";
 import {h, ref, shallowRef} from "vue";
-import {BookStar24Filled, MoreHorizontal32Filled} from '@vicons/fluent'
+import {MoreHorizontal32Filled} from '@vicons/fluent'
 import {Kubernetes, Http} from '@vicons/carbon'
 import NotificationError from "../components/NotificationError.vue";
 import {Now} from "@/helpers/utils";
 import {useServicesStore} from "@/store/services";
 import TreeActionsButton from "@/components/TreeActionsButton.vue"
-import {SERVICE_ACTIONS_LIST, ACTION_DELETE, ACTION_SYNC, METHODS_ACTIONS_LIST} from "@/constant/constant";
+import {SERVICE_ACTIONS_LIST, ACTION_DELETE, ACTION_SYNC, METHODS_ACTIONS_LIST, ACTION_ADD_HANDLER} from "@/constant/constant";
 import {models} from "../../wailsjs/go/models";
 import Header = models.Header;
-import {newExpression} from "@babel/types";
 
 export interface TreeNodeOptionsWithJsonSchema extends TreeOption {
     jsonSchema?: {serviceIndex: number, methodIndex: number, jsonSchema: string};
@@ -196,6 +196,39 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                         })
                     })
                     break
+                case ACTION_ADD_HANDLER:
+                    const val = ref('')
+                    dialog.info({
+                        title: 'Add new brief method',
+                        content: () => h(NInput, {
+                            type: 'text',
+                            placeholder: 'Enter method name',
+                            value: val.value,
+                            onInput: (value) => {
+                                val.value = value
+                                console.log('value', value)
+                            }
+                        }),
+                        positiveText: 'Add',
+                        onPositiveClick: () => {
+                            console.log('add custom handler', serviceName, val.value)
+                            AddCustomHandlerToService(serviceName, val.value).then(() => {
+                                this.fetchFavouriteServices(notification)
+                            }).catch(error => {
+                                notification.error({
+                                    title: 'Delete from favourite services',
+                                    content: () =>
+                                        h(NotificationError, {
+                                            error: error,
+                                        }),
+                                    meta: Now(),
+                                    keepAliveOnHover: true,
+                                    closable: true,
+                                })
+                            })
+                        }
+                    })
+                    break
                 default:
                     this.selectedAction = ''
             }
@@ -208,7 +241,15 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                 case ACTION_DELETE:
                     dialog.warning({
                         title: 'Confirm',
-                        content: 'Are you sure?',
+                        content: () => h('div', [
+                            h('span', 'Are you sure? The method '),
+                            h('span', {
+                                style: {
+                                    color: '#8CB4CD',
+                                }
+                            }, methodName),
+                            h('span', ' will be deleted'),
+                        ]),
                         positiveText: 'Sure',
                         negativeText: 'Not Sure',
                         onPositiveClick: () => {
@@ -216,7 +257,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                                 this.fetchFavouriteServices(notification)
                             }).catch(error => {
                                 notification.error({
-                                    title: 'Delete from favourite method',
+                                    title: `Delete ${methodName} from favourite method`,
                                     content: () =>
                                         h(NotificationError, {
                                             error: error,

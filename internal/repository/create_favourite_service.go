@@ -21,6 +21,8 @@ func (r Repo) CreateFavouriteServiceBatch(ctx context.Context, fs []models.Favou
 		qb = qb.Values(fs[i].BriefMethod, fs[i].ServiceName, fs[i].JsonSchema, string(headers))
 	}
 
+	qb = qb.Suffix("ON CONFLICT DO NOTHING")
+
 	query, args, err := qb.ToSql()
 	if err != nil {
 		return fmt.Errorf("pgQb.ToSql: %w", err)

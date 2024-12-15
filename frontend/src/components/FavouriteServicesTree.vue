@@ -1,7 +1,7 @@
 <script lang="ts">
-import {defineComponent, onBeforeUnmount, onMounted, ref, watch} from 'vue'
+import {defineComponent, nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue'
 import {TreeNodeOptionsWithJsonSchema, useFavouriteServiceStore} from "@/store/fauvoriteServices";
-import type {TreeOverrideNodeClickBehavior} from 'naive-ui'
+import {TreeOverrideNodeClickBehavior, useDialog} from 'naive-ui'
 import {useNotification} from "naive-ui";
 import Inputter from "@/components/Inputter.vue";
 import {useServicesStore} from "@/store/services";
@@ -16,7 +16,11 @@ export default defineComponent({
     const favServicesStore = useFavouriteServiceStore()
     const servicesStore = useServicesStore()
     const notification = useNotification()
-    const treeRef = ref<HTMLElement | null>(null)
+    const dialog = useDialog()
+    const showDropdownRef = ref(false)
+    const xRef = ref(0)
+    const yRef = ref(0)
+    const selectedNodeKey = ref('')
     const override: TreeOverrideNodeClickBehavior = ({option}) => {
       if (option.children) {
         return 'toggleExpand'
@@ -50,6 +54,18 @@ export default defineComponent({
             )
           }
         },
+        onContextmenu(e: MouseEvent) {
+          if (!option.children && option.jsonSchema) {
+            e.preventDefault()
+            showDropdownRef.value = false
+            nextTick().then(() => {
+              showDropdownRef.value = true
+              xRef.value = e.clientX
+              yRef.value = e.clientY
+              selectedNodeKey.value = option.key as string
+            })
+          }
+        }
       }
     }
 
@@ -60,7 +76,19 @@ export default defineComponent({
       override,
       nodeProps,
       searchQuery,
-      treeRef,
+      showDropdown: showDropdownRef,
+      x: xRef,
+      y: yRef,
+      dialog,
+      selectedNodeKey
+    }
+  },
+  methods: {
+    onClickOutside() {
+      this.showDropdown = false
+    },
+    handleSelect(key: string | number) {
+      this.favServicesStore.handleSelectedMethodAction(key as string, this.selectedNodeKey, this.dialog, this.notification)
     }
   },
   mounted() {
@@ -87,6 +115,16 @@ export default defineComponent({
           :pattern="searchQuery"
           :show-irrelevant-nodes="false"
           :override-default-node-click-behavior="override"
+  />
+  <n-dropdown
+      placement="bottom-start"
+      trigger="manual"
+      :x="x"
+      :y="y"
+      :options="favServicesStore.methodsActionList"
+      :show="showDropdown"
+      :on-clickoutside="onClickOutside"
+      @select="handleSelect"
   />
 </template>
 

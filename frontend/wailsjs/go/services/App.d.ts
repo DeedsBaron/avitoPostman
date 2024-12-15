@@ -3,6 +3,8 @@
 import {models} from '../models';
 import {dto} from '../models';
 
+export function AddCustomHandlerToService(arg1:string,arg2:string):Promise<void>;
+
 export function CreateFavouriteService(arg1:string):Promise<void>;
 
 export function DeleteMethodFromFavourites(arg1:string):Promise<void>;

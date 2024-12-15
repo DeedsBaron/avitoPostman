@@ -22,6 +22,8 @@ export const ENV_LIST = [
 
 export const ACTION_DELETE = 'delete'
 export const ACTION_SYNC = 'sync'
+export const ACTION_ADD_HANDLER = 'add_handler'
+
 
 export const SERVICE_ACTIONS_LIST = [
     {
@@ -34,6 +36,11 @@ export const SERVICE_ACTIONS_LIST = [
         key: ACTION_DELETE,
         tooltip: ''
     },
+    {
+        label: 'Add custom handler',
+        key: ACTION_ADD_HANDLER,
+        tooltip: ''
+    }
 ]
 
 export const METHODS_ACTIONS_LIST = [

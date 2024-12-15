@@ -13,7 +13,8 @@ func (r Repo) Init(ctx context.Context) error {
 		brief_method_name text,
 		service_name text,
 		json_schema text,
-		headers jsonb
+		headers jsonb,
+		constraint unique_service_method unique (service_name, brief_method_name)
 	);`
 
 	_, err := r.GetDb(ctx).Exec(createBriefMethodsTableSQL)
