@@ -1,8 +1,8 @@
 <script lang="ts">
 import useConfig from "../hooks/useConfig";
 import {useFavouriteServiceStore} from "@/store/fauvoriteServices";
-import {useDialog, useNotification} from "naive-ui";
-import {useDebounceFn} from "@vueuse/core";
+import {useNotification} from "naive-ui";
+import dialogWrap from "@/helpers/dialog_wrap";
 
 export default {
   props: {
@@ -20,14 +20,14 @@ export default {
     // config
     const {theme, changeTheme,} = useConfig()
     const favStore = useFavouriteServiceStore()
-    const dialog = useDialog()
+    const showDialog = dialogWrap()
     const notification = useNotification()
 
     return {
       theme,
       changeTheme,
       favStore,
-      dialog,
+      showDialog,
       notification,
       ...props,
     }
@@ -40,7 +40,7 @@ export default {
 
     handleSelect(key: string | number) {
         if (this.serviceName !== '') {
-          this.favStore.handleSelectedServiceAction(key as string, this.serviceName, this.dialog, this.notification)
+          this.favStore.handleSelectedServiceAction(key as string, this.serviceName, this.showDialog, this.notification)
         }
     },
   },

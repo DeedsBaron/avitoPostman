@@ -2,6 +2,7 @@ export namespace dto {
 	
 	export class UpdateRepository {
 	    JsonSchema?: string;
+	    MethodName?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new UpdateRepository(source);
@@ -10,6 +11,7 @@ export namespace dto {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.JsonSchema = source["JsonSchema"];
+	        this.MethodName = source["MethodName"];
 	    }
 	}
 

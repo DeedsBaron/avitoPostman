@@ -25,4 +25,4 @@ export function SendRequest(arg1:models.HttpRequest):Promise<models.HttpResponse
 
 export function SyncServiceMethodsWithPaas(arg1:string):Promise<void>;
 
-export function UpdateFavouriteService(arg1:string,arg2:dto.UpdateRepository):Promise<void>;
+export function UpdateFavouriteService(arg1:string,arg2:string,arg3:dto.UpdateRepository):Promise<void>;

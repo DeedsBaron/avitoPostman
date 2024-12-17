@@ -18,6 +18,7 @@ import TreeActionsButton from "@/components/TreeActionsButton.vue"
 import {SERVICE_ACTIONS_LIST, ACTION_DELETE, ACTION_SYNC, METHODS_ACTIONS_LIST, ACTION_ADD_HANDLER} from "@/constant/constant";
 import {models} from "../../wailsjs/go/models";
 import Header = models.Header;
+import dialogWrap from "@/helpers/dialog_wrap";
 
 export interface TreeNodeOptionsWithJsonSchema extends TreeOption {
     jsonSchema?: {serviceIndex: number, methodIndex: number, jsonSchema: string};
@@ -51,6 +52,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
         selectedHeaders: [] as Header[],
         defaultExpandedKeys: [] as String[],
         url: "",
+        isMouseInTree: false,
 
         selectedAction: '',
         servicesActionList: wrapWithTooltip(SERVICE_ACTIONS_LIST),
@@ -147,38 +149,13 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
 
         handleSelectedServiceAction(key: string,
                              serviceName: string,
-                             dialog: ReturnType<typeof useDialog>,
+                             showDialog: ReturnType<typeof dialogWrap>,
                              notification: ReturnType<typeof useNotification>) {
             this.selectedAction = key
 
             switch (key) {
                 case ACTION_DELETE:
-                    dialog.warning({
-                        title: 'Confirm',
-                        content: 'Are you sure?',
-                        positiveText: 'Sure',
-                        negativeText: 'Not Sure',
-                        onPositiveClick: () => {
-                            DeleteServiceFromFavourites(serviceName).then(() => {
-                                const servicesStore = useServicesStore()
-                                servicesStore.unFavouriteCurrentService(serviceName)
-                                this.fetchFavouriteServices(notification)
-                            }).catch(error => {
-                                notification.error({
-                                    title: 'Delete from favourite services',
-                                    content: () =>
-                                        h(NotificationError, {
-                                            error: error,
-                                        }),
-                                    meta: Now(),
-                                    keepAliveOnHover: true,
-                                    closable: true,
-                                })
-                            })
-                        },
-                        onNegativeClick: () => {
-                        }
-                    })
+                    this.deleteService(serviceName,showDialog,notification)
                     break
                 case ACTION_SYNC:
                     SyncServiceMethodsWithPaas(serviceName).then(() => {
@@ -198,7 +175,8 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                     break
                 case ACTION_ADD_HANDLER:
                     const val = ref('')
-                    dialog.info({
+                    showDialog({
+                        type: 'info',
                         title: 'Add new brief method',
                         content: () => h(NInput, {
                             type: 'text',
@@ -235,42 +213,11 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
         },
         handleSelectedMethodAction(key: string,
                              methodName: string,
-                             dialog: ReturnType<typeof useDialog>,
+                             showDialog: ReturnType<typeof dialogWrap>,
                              notification: ReturnType<typeof useNotification>) {
             switch (key) {
                 case ACTION_DELETE:
-                    dialog.warning({
-                        title: 'Confirm',
-                        content: () => h('div', [
-                            h('span', 'Are you sure? The method '),
-                            h('span', {
-                                style: {
-                                    color: '#8CB4CD',
-                                }
-                            }, methodName),
-                            h('span', ' will be deleted'),
-                        ]),
-                        positiveText: 'Sure',
-                        negativeText: 'Not Sure',
-                        onPositiveClick: () => {
-                            DeleteMethodFromFavourites(methodName).then(() => {
-                                this.fetchFavouriteServices(notification)
-                            }).catch(error => {
-                                notification.error({
-                                    title: `Delete ${methodName} from favourite method`,
-                                    content: () =>
-                                        h(NotificationError, {
-                                            error: error,
-                                        }),
-                                    meta: Now(),
-                                    keepAliveOnHover: true,
-                                    closable: true,
-                                })
-                            })
-                        },
-                        onNegativeClick: () => {
-                        }
-                    })
+                    this.deleteMethod(methodName,showDialog,notification)
                     break
                 default:
                     this.selectedAction = ''
@@ -287,7 +234,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
         },
 
         setSelectedJsonSchema(newJsonSchema: string, notification: ReturnType<typeof useNotification>) {
-            UpdateFavouriteService(this.selectedMethodName, {
+            UpdateFavouriteService(this.selectedService, this.selectedMethodName, {
                 JsonSchema: newJsonSchema
             }).then(() => {
                 this.selectedJsonSchema.jsonSchema = newJsonSchema
@@ -330,5 +277,108 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                 return ''
             })
         },
+
+        async updateMethodName(newMethodName: string, notification: ReturnType<typeof useNotification>) {
+            return UpdateFavouriteService(this.selectedService, this.selectedMethodName, {
+                MethodName: newMethodName
+            }).then(() => {
+                this.selectedMethodName = newMethodName
+                console.log('UpdateFavouriteService success')
+            }).catch(error => {
+                    notification.error({
+                        title: 'Update favourite service',
+                        content: () =>
+                            h(NotificationError, {
+                                error: error,
+                            }),
+                        meta: Now(),
+                        keepAliveOnHover: true,
+                        closable: true,
+                    });
+                    throw error;
+                });
+        },
+
+        deleteService(serviceName: string,
+                      showDialog: ReturnType<typeof dialogWrap>,
+                      notification: ReturnType<typeof useNotification>) {
+            showDialog({
+                type: 'warning',
+                title: 'Confirm',
+                content: () => h('div', [
+                    h('span', 'Are you sure? The service '),
+                    h('span', {
+                        style: {
+                            color: '#4B78E6',
+                        }
+                    }, serviceName),
+                    h('span', ' and all its methods will be deleted'),
+                ]),
+                positiveText: 'Sure',
+                negativeText: 'Not Sure',
+                onPositiveClick: () => {
+                    DeleteServiceFromFavourites(serviceName).then(() => {
+                        const servicesStore = useServicesStore()
+                        servicesStore.unFavouriteCurrentService(serviceName)
+                        this.fetchFavouriteServices(notification)
+                    }).catch(error => {
+                        notification.error({
+                            title: 'Delete from favourite services',
+                            content: () =>
+                                h(NotificationError, {
+                                    error: error,
+                                }),
+                            meta: Now(),
+                            keepAliveOnHover: true,
+                            closable: true,
+                        })
+                    })
+                },
+                onNegativeClick: () => {
+                }
+            })
+        },
+
+        deleteMethod(methodName: string,
+                     showDialog: ReturnType<typeof dialogWrap>,
+                     notification: ReturnType<typeof useNotification>) {
+            showDialog({
+                type: 'warning',
+                title: 'Confirm',
+                content: () => h('div', [
+                    h('span', 'Are you sure? The method '),
+                    h('span', {
+                        style: {
+                            color: '#8CB4CD',
+                        }
+                    }, methodName),
+                    h('span', ' will be deleted'),
+                ]),
+                positiveText: 'Sure',
+                negativeText: 'Not Sure',
+                onPositiveClick: () => {
+                    DeleteMethodFromFavourites(methodName).then(() => {
+                        this.fetchFavouriteServices(notification)
+                    }).catch(error => {
+                        notification.error({
+                            title: `Delete ${methodName} from favourite method`,
+                            content: () =>
+                                h(NotificationError, {
+                                    error: error,
+                                }),
+                            meta: Now(),
+                            keepAliveOnHover: true,
+                            closable: true,
+                        })
+                    })
+                },
+                onNegativeClick: () => {
+                }
+            })
+        },
+
+        setIsMouseInTree(isMouseInTree: boolean) {
+            this.isMouseInTree = isMouseInTree
+        }
     },
 })

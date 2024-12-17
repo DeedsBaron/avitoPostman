@@ -6,8 +6,7 @@ import RequestResponse from "../components/RequestResponse.vue";
 import FavouriteServicesTree from "@/components/FavouriteServicesTree.vue";
 import ServicesLister from "@/components/ServicesLister.vue";
 import { CashOutline as CashIcon } from '@vicons/ionicons5'
-import {CollapseProps, useNotification} from "naive-ui";
-import {useServicesStore} from "@/store/services";
+import {useNotification} from "naive-ui";
 
 export default {
   name: 'Postman',

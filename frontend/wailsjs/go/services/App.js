@@ -46,6 +46,6 @@ export function SyncServiceMethodsWithPaas(arg1) {
   return window['go']['services']['App']['SyncServiceMethodsWithPaas'](arg1);
 }
 
-export function UpdateFavouriteService(arg1, arg2) {
-  return window['go']['services']['App']['UpdateFavouriteService'](arg1, arg2);
+export function UpdateFavouriteService(arg1, arg2, arg3) {
+  return window['go']['services']['App']['UpdateFavouriteService'](arg1, arg2, arg3);
 }

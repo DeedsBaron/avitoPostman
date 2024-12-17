@@ -16,6 +16,32 @@ export default defineComponent({
     const isLogging = ref(false);
     const isDisabled = ref(true);
 
+    const init = () => {
+      isLogging.value = true
+      loadBar.start()
+
+      Init().then(() => {
+            loadBar.finish()
+            router.push('/postman')
+          }
+      ).catch(error => {
+        let replacedErr = error.replace(/\u001b\[([0-9]{1,2})(;[0-9]{1,2})?m/g, '')
+        console.log('replaced error', replacedErr)
+        notification.error({
+          title: 'Avito login failed',
+          content: () =>
+              h(NotificationError, {
+                error: replacedErr,
+              }),
+          meta: Now(),
+          keepAliveOnHover: true,
+          closable: true,
+        })
+        isLogging.value = false
+        loadBar.error()
+        isDisabled.value = false
+      })
+    }
 
     return {
       isDisabled,
@@ -24,6 +50,7 @@ export default defineComponent({
       router,
       loadBar,
       isLogging,
+      init,
     }
   },
 
@@ -41,32 +68,7 @@ export default defineComponent({
     handleClick() {
       this.init()
     },
-    init() {
-      this.isLogging = true
-      this.loadBar.start()
 
-      Init().then(() => {
-            this.loadBar.finish()
-            this.router.push('/postman')
-          }
-      ).catch(error => {
-        let replacedErr = error.replace(/\u001b\[([0-9]{1,2})(;[0-9]{1,2})?m/g, '')
-        console.log('replaced error', replacedErr)
-        this.notification.error({
-          title: 'Avito login failed',
-          content: () =>
-              h(NotificationError, {
-                error: replacedErr,
-              }),
-          meta: Now(),
-          keepAliveOnHover: true,
-          closable: true,
-        })
-        this.isLogging = false
-        this.loadBar.error()
-        this.isDisabled = false
-      })
-    },
     onEscPress(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         console.log('esc pressed')

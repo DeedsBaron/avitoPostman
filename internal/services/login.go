@@ -29,7 +29,6 @@ func (a *App) Init() error {
 	// init
 	a.user, err = avitoLogin()
 	if err != nil {
-		log.Printf("avitoLogin: %s", err.Error())
 		return err
 	}
 
@@ -97,8 +96,8 @@ func avitoLogin() (*models.User, error) {
 	// Run the command
 	err = cmd.Run()
 	if err != nil {
-		log.Printf("/usr/local/bin/avito stderr: %s", stderr.String())
-		return nil, errors.New(stderr.String())
+		log.Printf("/usr/local/bin/avito stderr: %s, stdout: %s, err: %v", stderr.String(), stdout.String(), err)
+		return nil, errors.New(stdout.String())
 	}
 
 	output := stdout.String()

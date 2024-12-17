@@ -39,7 +39,6 @@ export default defineComponent({
         verticalScrollbarSize: 0
       },
       scrollBeyondLastLine:false,
-      readOnly: isEditorDisabled.value, // Link to reactive state
     }
 
     const handleMount = (editor: monacoEditor.editor.IStandaloneCodeEditor, monaco: Monaco) => {
@@ -105,9 +104,16 @@ export default defineComponent({
     }
   },
   computed: {
-    editorValue() {
-      return this.isRequestEditor ? this.favStore.selectedJsonSchema.jsonSchema : this.responseStore.getJsonSchema
-    }
+    editorValue: {
+      get() {
+        return this.isRequestEditor
+            ? this.favStore.selectedJsonSchema.jsonSchema
+            : this.responseStore.getJsonSchema;
+      },
+      set(newValue: string) {
+        this.debouncedUpdateEditorValue(newValue)
+      }
+    },
   },
   methods: {
     updateEditorValue(newValue: string) {

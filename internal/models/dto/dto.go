@@ -82,4 +82,5 @@ type ConstValue struct {
 
 type UpdateRepository struct {
 	JsonSchema *string
+	MethodName *string
 }

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"time"
 
@@ -43,7 +44,12 @@ func (a *App) SendRequest(request models.HttpRequest) (models.HttpResponse, erro
 
 	err = json.Indent(&prettyJSON, body, "", "  ")
 	if err != nil {
-		return models.HttpResponse{}, fmt.Errorf("json.Indent: %w", err)
+		log.Printf("json.Indent: %v", err)
+		return models.HttpResponse{
+			JsonSchema:   string(body),
+			StatusCode:   resp.StatusCode,
+			ResponseTime: responseDuration.Milliseconds(),
+		}, nil
 	}
 
 	return models.HttpResponse{

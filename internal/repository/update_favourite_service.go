@@ -10,16 +10,21 @@ import (
 	"AvitoPostman/internal/utils"
 )
 
-func (r Repo) UpdateFavouriteService(ctx context.Context, methodName string, update dto.UpdateRepository) error {
+func (r Repo) UpdateFavouriteService(ctx context.Context, serviceName, methodName string, update dto.UpdateRepository) error {
 	qb := utils.PgQb().Update(favouriteTable).
 		Where(sq.Eq{
 			"brief_method_name": methodName,
+			"service_name":      serviceName,
 		})
 
 	updFieldsMap := map[string]any{}
 
 	if update.JsonSchema != nil {
 		updFieldsMap["json_schema"] = *update.JsonSchema
+	}
+
+	if update.MethodName != nil {
+		updFieldsMap["brief_method_name"] = *update.MethodName
 	}
 
 	qb = qb.SetMap(updFieldsMap)
