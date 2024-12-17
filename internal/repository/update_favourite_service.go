@@ -27,6 +27,26 @@ func (r Repo) UpdateFavouriteService(ctx context.Context, serviceName, methodNam
 		updFieldsMap["brief_method_name"] = *update.MethodName
 	}
 
+	if update.Url != nil {
+		var key, value string
+
+		switch {
+		case update.Url.Local != nil:
+			key = "local"
+			value = *update.Url.Local
+		case update.Url.Staging != nil:
+			key = "staging"
+			value = *update.Url.Staging
+		case update.Url.Prod != nil:
+			key = "prod"
+			value = *update.Url.Prod
+		default:
+			return fmt.Errorf("all urls in all envs are nil")
+		}
+
+		updFieldsMap["url"] = sq.Expr("json_set(COALESCE(url, '{}'), ?, ?)", "$."+key, value)
+	}
+
 	qb = qb.SetMap(updFieldsMap)
 
 	query, args, err := qb.ToSql()

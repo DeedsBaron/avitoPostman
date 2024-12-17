@@ -9,8 +9,8 @@ import (
 func (a *App) Startup(ctx context.Context) {
 	a.ctx = ctx
 
-	err := a.repo.Init(ctx)
+	err := a.repo.InitTable(ctx)
 	if err != nil {
-		log.Printf("repo.Init: %v", err)
+		log.Printf("repo.InitTable: %v", err)
 	}
 }

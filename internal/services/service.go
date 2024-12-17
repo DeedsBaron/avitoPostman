@@ -19,7 +19,7 @@ type schemaCli interface {
 }
 
 type repo interface {
-	Init(ctx context.Context) error
+	InitTable(ctx context.Context) error
 	GetFavouriteServicesGroupedByServiceName(ctx context.Context) (map[string]struct{}, error)
 	CreateFavouriteServiceBatch(ctx context.Context, fs []models.FavouriteService) error
 	GetFavouriteServices(ctx context.Context) ([]models.Service, error)

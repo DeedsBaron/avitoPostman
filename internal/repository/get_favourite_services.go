@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"fmt"
 
@@ -11,7 +12,7 @@ import (
 
 func (r Repo) GetFavouriteServices(ctx context.Context) ([]models.Service, error) {
 	qb := utils.PgQb().
-		Select("brief_method_name", "service_name", "json_schema", "headers").
+		Select("brief_method_name", "service_name", "json_schema", "headers", "url").
 		From(favouriteTable).
 		OrderBy("service_name")
 
@@ -30,7 +31,8 @@ func (r Repo) GetFavouriteServices(ctx context.Context) ([]models.Service, error
 
 	for rows.Next() {
 		var methodName, serviceName, jsonSchema, rawHeaders string
-		err := rows.Scan(&methodName, &serviceName, &jsonSchema, &rawHeaders)
+		var rawUrl sql.NullString
+		err := rows.Scan(&methodName, &serviceName, &jsonSchema, &rawHeaders, &rawUrl)
 		if err != nil {
 			return nil, fmt.Errorf("rows.Scan: %w", err)
 		}
@@ -47,10 +49,20 @@ func (r Repo) GetFavouriteServices(ctx context.Context) ([]models.Service, error
 			return nil, fmt.Errorf("json.Unmarshal: %w", err)
 		}
 
+		var url models.Url
+
+		if rawUrl.Valid {
+			err = json.Unmarshal([]byte(rawUrl.String), &url)
+			if err != nil {
+				return nil, fmt.Errorf("json.Unmarshal: %w", err)
+			}
+		}
+
 		service.Methods = append(service.Methods, models.BriefMethods{
 			Name:       methodName,
 			JsonSchema: jsonSchema,
 			Headers:    headers,
+			Url:        &url,
 		})
 	}
 

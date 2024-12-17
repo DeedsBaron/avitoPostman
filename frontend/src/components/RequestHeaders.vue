@@ -18,10 +18,10 @@ export default defineComponent({
       checkAndDeleteHeader(index);
     };
     const checkAndDeleteHeader = (index: number) => {
-      const header = favStore.selectedHeaders[index];
-      if (header.name.trim() === '' && header.value.trim() === '' && favStore.selectedHeaders.length > 1) {
-        favStore.deleteHeader(index);
-      }
+      // const header = favStore.selectedHeaders[index];
+      // if (header.name.trim() === '' && header.value.trim() === '' && favStore.selectedHeaders.length > 1) {
+      //   favStore.deleteHeader(index);
+      // }
     };
 
     const handleDelete = (index: number) => {
@@ -47,7 +47,7 @@ export default defineComponent({
 
 <template>
   <n-flex
-      v-for="(header, index) in favStore.selectedHeaders" :key="header.name"
+      v-for="(header, index) in favStore.selectedNodeInfo.headers" :key="header.name"
       class="header-wrap"
       justify="start"
       :wrap="false"

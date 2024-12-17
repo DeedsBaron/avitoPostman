@@ -1,5 +1,9 @@
 package dto
 
+import (
+	"AvitoPostman/internal/models"
+)
+
 type Docs struct {
 	RpcService RpcDoc `json:"rpcService,omitempty"` // rpc/service.brief
 }
@@ -83,4 +87,5 @@ type ConstValue struct {
 type UpdateRepository struct {
 	JsonSchema *string
 	MethodName *string
+	Url        *models.Url
 }

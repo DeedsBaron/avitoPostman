@@ -3,74 +3,116 @@ import {
     AddCustomHandlerToService,
     DeleteMethodFromFavourites,
     DeleteServiceFromFavourites,
-    GetFavouriteServices, GetServiceNameToPortMap,
-    SyncServiceMethodsWithPaas, UpdateFavouriteService
+    GetFavouriteServices,
+    GetServiceNameToPortMap, SyncJsonSchemaForMethod,
+    SyncServiceMethodsWithPaas,
+    UpdateFavouriteService
 } from "../../wailsjs/go/services/App";
-import {NInput, NText, NTooltip, TreeOption, useDialog} from "naive-ui";
-import {NIcon, useNotification} from "naive-ui";
+import {NIcon, NInput, NText, NTooltip, TreeOption, useNotification} from "naive-ui";
 import {h, ref, shallowRef} from "vue";
 import {MoreHorizontal32Filled} from '@vicons/fluent'
-import {Kubernetes, Http} from '@vicons/carbon'
+import {Http, Kubernetes} from '@vicons/carbon'
 import NotificationError from "../components/NotificationError.vue";
 import {Now} from "@/helpers/utils";
 import {useServicesStore} from "@/store/services";
 import TreeActionsButton from "@/components/TreeActionsButton.vue"
-import {SERVICE_ACTIONS_LIST, ACTION_DELETE, ACTION_SYNC, METHODS_ACTIONS_LIST, ACTION_ADD_HANDLER} from "@/constant/constant";
-import {models} from "../../wailsjs/go/models";
-import Header = models.Header;
+import {
+    ACTION_ADD_HANDLER,
+    ACTION_DELETE,
+    ACTION_SYNC, ENV_LIST,
+    LOCAL,
+    METHODS_ACTIONS_LIST,
+    PROD,
+    SERVICE_ACTIONS_LIST,
+    STAGING,
+} from "@/constant/constant";
+import {dto, models} from "../../wailsjs/go/models";
 import dialogWrap from "@/helpers/dialog_wrap";
+import Header = models.Header;
+import UpdateRepository = dto.UpdateRepository;
+import {useDebounceFn} from "@vueuse/core";
 
-export interface TreeNodeOptionsWithJsonSchema extends TreeOption {
-    jsonSchema?: {serviceIndex: number, methodIndex: number, jsonSchema: string};
-    serviceName?: string;
-    headers?: Header[]
+interface EnvToUrlMap {
+    [key: string]: string | null;
 }
 
-const wrapWithTooltip = (actions: { key: string; label: string; tooltip: string }[]) => {
+export interface NodeInfo {
+    serviceIndex: number,
+    methodIndex: number,
+    methodName: string,
+    serviceName: string,
+    jsonSchema: string,
+    headers?: Header[],
+    envToUrlMap: EnvToUrlMap
+}
+
+export interface TreeNodeOptionsWithJsonSchema extends TreeOption {
+    nodeInfo?: NodeInfo;
+}
+
+const wrapWithTooltip = (actions: { key: string; label: string; tooltip?: string }[]) => {
     return actions.map((action) => ({
         key: action.key,
-        label: () =>
+        label: action.tooltip ? () =>
             h(
                 NTooltip,
-                { trigger: "hover", placement: "right" },
+                {trigger: "hover", placement: "right"},
                 {
                     default: () => action.tooltip,
                     trigger: () =>
-                        h(NText, { strong: true }, action.label)
+                        h(NText, {strong: true}, action.label)
                 }
-            ),
+            ) : action.label
     }));
 };
 
 export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
     state: () => ({
         treeData: shallowRef([] as TreeNodeOptionsWithJsonSchema[]),
-        selectedJsonSchema: {serviceIndex: 0, methodIndex: 0, jsonSchema: "{\n}"},
+        selectedNodeInfo: {
+            serviceIndex: 0,
+            methodIndex: 0,
+            methodName: '',
+            serviceName: '',
+            jsonSchema: "{\n}",
+            headers: null as Header[] | null,
+            envToUrlMap:{} as EnvToUrlMap,
+        } as NodeInfo,
         isValidationSchemeErr: false,
-        selectedMethodName: "",
-        selectedService: "",
-        selectedHeaders: [] as Header[],
+
         defaultExpandedKeys: [] as String[],
-        url: "",
         isMouseInTree: false,
 
         selectedAction: '',
         servicesActionList: wrapWithTooltip(SERVICE_ACTIONS_LIST),
         methodsActionList: METHODS_ACTIONS_LIST,
+
+        selectedEnv: null as {label: string, key: string, url: string} | null,
+        env: ENV_LIST
     }),
 
     getters: {
         getTreeData: (state) => state.treeData,
-        getSelectedJsonSchema: (state) => state.selectedJsonSchema,
-        getSelectedMethodName: (state) => state.selectedMethodName,
+        getSelectedNodeInfo: (state) => state.selectedNodeInfo,
+        getSelectedMethodName: (state) => state.selectedNodeInfo.methodName,
         getIsValidationSchemeErr: (state) => state.isValidationSchemeErr,
         getSelectedAction: (state) => state.selectedAction,
         getServicesActionList: (state) => state.servicesActionList,
         getMethodsActionList: (state) => state.methodsActionList,
-        getUrl: (state) => state.url,
+        getSelectedEnv: (state) => state.selectedEnv,
+        getEnv: (state) => state.env,
+        getUrl: (state) => {
+            if (state.selectedEnv?.key && state.selectedNodeInfo?.envToUrlMap) {
+               return state.selectedNodeInfo.envToUrlMap[state.selectedEnv.key];
+            }
+        }
     },
 
     actions: {
+        setSelectedEnv(env: {label: string, key: string, url: string}) {
+            this.selectedEnv = env;
+        },
+
         fetchFavouriteServices(notification: ReturnType<typeof useNotification>) {
             GetFavouriteServices().then(result => {
                 console.log('getfauvouriteservices success', result)
@@ -78,15 +120,13 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                     this.treeData = []
                     return
                 }
-                this.treeData = [...result].
-                sort((a, b) => a.Name.localeCompare(b.Name)).
-                map((service, serviceIndex) => {
+                this.treeData = [...result].sort((a, b) => a.Name.localeCompare(b.Name)).map((service, serviceIndex) => {
                     this.defaultExpandedKeys.push(service.Name)
                     return {
                         key: service.Name,
                         label: service.Name,
                         prefix: () =>
-                            h(NIcon, {color:'#4B78E6'}, {
+                            h(NIcon, {color: '#4B78E6'}, {
                                 default: () => h(Kubernetes)
                             }),
                         suffix: () =>
@@ -97,23 +137,31 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                                 },
                             }, {
                                 default: () =>
-                                    h(NIcon, { color: "#404043" }, {
+                                    h(NIcon, {color: "#404043"}, {
                                         default: () => h(MoreHorizontal32Filled),
                                     }),
                             }),
-                        children: service.Methods.
-                        sort((a, b) => a.Name.localeCompare(b.Name)).
-                        map((method, methodIndex) => {
+                        children: service.Methods.sort((a, b) => a.Name.localeCompare(b.Name)).map((method, methodIndex) => {
                             return {
                                 key: method.Name,
                                 label: method.Name,
                                 prefix: () =>
-                                    h(NIcon, {color:'#FFA24E'}, {
+                                    h(NIcon, {color: '#FFA24E'}, {
                                         default: () => h(Http)
                                     }),
-                                jsonSchema: {serviceIndex: serviceIndex, methodIndex: methodIndex, jsonSchema: method.JsonSchema},
-                                serviceName: service.Name,
-                                headers: method.Headers,
+                                nodeInfo: {
+                                    serviceIndex: serviceIndex,
+                                    methodIndex: methodIndex,
+                                    methodName: method.Name,
+                                    jsonSchema: method.JsonSchema,
+                                    envToUrlMap: {
+                                        local: method.Url?.local || null,
+                                        staging: method.Url?.staging || null,
+                                        prod: method.Url?.prod || null,
+                                    } as EnvToUrlMap,
+                                    serviceName: service.Name,
+                                    headers: method.Headers,
+                                },
                             }
                         })
                     }
@@ -132,15 +180,8 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
             })
         },
 
-        setSelected(jsonSchema: {serviceIndex: number, methodIndex: number, jsonSchema: string},
-                    methodName: string, selectedService:
-                    string, headers: Header[]) {
-            if (this.selectedJsonSchema) {
-                this.selectedJsonSchema = jsonSchema
-            }
-            this.selectedMethodName = methodName
-            this.selectedService = selectedService
-            this.selectedHeaders = headers
+        setSelectedNodeInfo(selectedNodeInfo: NodeInfo) {
+            this.selectedNodeInfo = selectedNodeInfo
         },
 
         setIsValidationSchemeErr(value: boolean) {
@@ -148,14 +189,14 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
         },
 
         handleSelectedServiceAction(key: string,
-                             serviceName: string,
-                             showDialog: ReturnType<typeof dialogWrap>,
-                             notification: ReturnType<typeof useNotification>) {
+                                    serviceName: string,
+                                    showDialog: ReturnType<typeof dialogWrap>,
+                                    notification: ReturnType<typeof useNotification>) {
             this.selectedAction = key
 
             switch (key) {
                 case ACTION_DELETE:
-                    this.deleteService(serviceName,showDialog,notification)
+                    this.deleteService(serviceName, showDialog, notification)
                     break
                 case ACTION_SYNC:
                     SyncServiceMethodsWithPaas(serviceName).then(() => {
@@ -212,33 +253,38 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
             }
         },
         handleSelectedMethodAction(key: string,
-                             methodName: string,
-                             showDialog: ReturnType<typeof dialogWrap>,
-                             notification: ReturnType<typeof useNotification>) {
+                                   serviceName: string,
+                                   methodName: string,
+                                   showDialog: ReturnType<typeof dialogWrap>,
+                                   notification: ReturnType<typeof useNotification>) {
             switch (key) {
                 case ACTION_DELETE:
-                    this.deleteMethod(methodName,showDialog,notification)
+                    this.deleteMethod(methodName, showDialog, notification)
+                    break
+                case ACTION_SYNC:
+                    this.syncJSONForMethod(serviceName, methodName, notification)
                     break
                 default:
                     this.selectedAction = ''
             }
         },
         updateHeader(index: number, field: keyof Header, value: string) {
-            this.selectedHeaders[index][field] = value;
         },
+
         deleteHeader(index: number) {
-            this.selectedHeaders.splice(index, 1);
         },
+
         addHeader() {
-            this.selectedHeaders.push({name: '', value: ''});
         },
 
         setSelectedJsonSchema(newJsonSchema: string, notification: ReturnType<typeof useNotification>) {
-            UpdateFavouriteService(this.selectedService, this.selectedMethodName, {
-                JsonSchema: newJsonSchema
-            }).then(() => {
-                this.selectedJsonSchema.jsonSchema = newJsonSchema
-            }).catch( error => {
+            UpdateFavouriteService(this.selectedNodeInfo.serviceName, this.selectedNodeInfo.methodName,
+                new UpdateRepository({
+                    JsonSchema: newJsonSchema
+                })
+            ).then(() => {
+                this.selectedNodeInfo.jsonSchema = newJsonSchema
+            }).catch(error => {
                 notification.error({
                     title: 'Update favourite service',
                     content: () =>
@@ -253,17 +299,44 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
         },
 
         setUrl(url: string) {
-            this.url = url
+            if (this.selectedEnv?.key && this.selectedNodeInfo?.envToUrlMap) {
+                this.selectedNodeInfo.envToUrlMap[this.selectedEnv.key] = url;
+            }
         },
 
         updateUrl(url: string) {
-            this.url = url
+            if (this.selectedEnv?.key && this.selectedNodeInfo?.envToUrlMap) {
+                this.selectedNodeInfo.envToUrlMap[this.selectedEnv.key] = url;
+            }
+        },
+
+        updateFavouriteService(url: string, env: string, notification: ReturnType<typeof useNotification>) {
+            UpdateFavouriteService(this.selectedNodeInfo.serviceName, this.selectedNodeInfo.methodName,
+                new UpdateRepository({
+                    Url: new models.Url({
+                        ...(env === LOCAL && {local: url}),
+                        ...(env === STAGING && {staging: url}),
+                        ...(env === PROD && {prod: url}),
+                    })
+                })
+            ).then().catch(error => {
+                notification.error({
+                    title: 'Update favourite service',
+                    content: () =>
+                        h(NotificationError, {
+                            error: error,
+                        }),
+                    meta: Now(),
+                    keepAliveOnHover: true,
+                    closable: true,
+                });
+            });
         },
 
         async fetchServiceStoreToPort(notification: ReturnType<typeof useNotification>): Promise<string> {
-           return GetServiceNameToPortMap().then((result) => {
-                return result[this.selectedService] || ''
-            }).catch( error => {
+            return GetServiceNameToPortMap().then((result) => {
+                return result[this.selectedNodeInfo.serviceName] || ''
+            }).catch(error => {
                 notification.error({
                     title: 'fetch service name to port map',
                     content: () =>
@@ -279,24 +352,26 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
         },
 
         async updateMethodName(newMethodName: string, notification: ReturnType<typeof useNotification>) {
-            return UpdateFavouriteService(this.selectedService, this.selectedMethodName, {
-                MethodName: newMethodName
-            }).then(() => {
-                this.selectedMethodName = newMethodName
+            return UpdateFavouriteService(this.selectedNodeInfo.serviceName, this.selectedNodeInfo.methodName,
+                new UpdateRepository({
+                    MethodName: newMethodName
+                })
+            ).then(() => {
+                this.selectedNodeInfo.methodName = newMethodName
                 console.log('UpdateFavouriteService success')
             }).catch(error => {
-                    notification.error({
-                        title: 'Update favourite service',
-                        content: () =>
-                            h(NotificationError, {
-                                error: error,
-                            }),
-                        meta: Now(),
-                        keepAliveOnHover: true,
-                        closable: true,
-                    });
-                    throw error;
+                notification.error({
+                    title: 'Update favourite service',
+                    content: () =>
+                        h(NotificationError, {
+                            error: error,
+                        }),
+                    meta: Now(),
+                    keepAliveOnHover: true,
+                    closable: true,
                 });
+                throw error;
+            });
         },
 
         deleteService(serviceName: string,
@@ -335,6 +410,9 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                     })
                 },
                 onNegativeClick: () => {
+                },
+                onAfterEnter: ()=> {
+                    this.isMouseInTree = true
                 }
             })
         },
@@ -373,12 +451,96 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                     })
                 },
                 onNegativeClick: () => {
+                },
+                onAfterEnter: ()=> {
+                    this.isMouseInTree = true
                 }
             })
         },
 
+        syncJSONForMethod(serviceName: string, methodName: string,
+                     notification: ReturnType<typeof useNotification>) {
+            SyncJsonSchemaForMethod(serviceName, methodName)
+                .then((result) => {
+                    this.selectedNodeInfo.jsonSchema = result
+                    useDebounceFn(() => {
+                        this.fetchFavouriteServices(notification)
+                    }, 300)()
+                })
+                .catch(error => {
+                notification.error({
+                    title: 'Update favourite service',
+                    content: () =>
+                        h(NotificationError, {
+                            error: error,
+                        }),
+                    meta: Now(),
+                    keepAliveOnHover: true,
+                    closable: true,
+                });
+            });
+        },
+
         setIsMouseInTree(isMouseInTree: boolean) {
             this.isMouseInTree = isMouseInTree
+        },
+
+        async updateUrlQuery(notification: ReturnType<typeof useNotification>) {
+            if (this.getSelectedEnv) {
+                let selectedService = this.selectedNodeInfo.serviceName ? this.selectedNodeInfo.serviceName + '/' : ''
+                let selectedMethodName = this.selectedNodeInfo.methodName ? this.selectedNodeInfo.methodName + '/' : ''
+                let url: string = ''
+                console.log('updateUrlQuery before map', this.selectedNodeInfo.envToUrlMap, 'raw data ', JSON.stringify(this.selectedNodeInfo.envToUrlMap))
+
+                // пробуем достать из бд url
+                let envKey = this.getSelectedEnv?.key;
+                let nullableUrl = envKey && this.selectedNodeInfo?.envToUrlMap?.[envKey];
+
+                if (nullableUrl != null) { // Explicit null/undefined check
+                    this.setUrl(nullableUrl);
+                    return;
+                }
+
+                // если пользователь не менял урл, отображаемый дефолтный
+                if (this.getSelectedEnv.key == LOCAL) {
+                    let servicePort = await this.fetchServiceStoreToPort(notification)
+                    servicePort = servicePort == '' ? '' : servicePort + '/'
+                    url = this.getSelectedEnv.url +
+                        servicePort +
+                        selectedMethodName
+                } else {
+                    url = this.getSelectedEnv.url +
+                        "service-" +
+                        selectedService +
+                        selectedMethodName
+                }
+
+                this.setUrl(url)
+            }
+        },
+
+        async setDefaultUrlQuery(notification: ReturnType<typeof useNotification>) {
+            if (this.getSelectedEnv) {
+                let selectedService = this.selectedNodeInfo.serviceName ? this.selectedNodeInfo.serviceName + '/' : ''
+                let selectedMethodName = this.selectedNodeInfo.methodName ? this.selectedNodeInfo.methodName + '/' : ''
+                let url: string = ''
+
+                // если пользователь не менял урл, отображаемый дефолтный
+                if (this.getSelectedEnv.key == LOCAL) {
+                    let servicePort = await this.fetchServiceStoreToPort(notification)
+                    servicePort = servicePort == '' ? '' : servicePort + '/'
+                    url = this.getSelectedEnv.url +
+                        servicePort +
+                        selectedMethodName
+                } else {
+                    url = this.getSelectedEnv.url +
+                        "service-" +
+                        selectedService +
+                        selectedMethodName
+                }
+
+                this.setUrl(url)
+            }
         }
     },
 })

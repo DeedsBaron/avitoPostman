@@ -25,18 +25,6 @@ export default {
       notification,
     };
   },
-  methods: {
-    onEscPress(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        console.log('esc pressed')
-        this.notification.destroyAll()
-      }
-    },
-
-  },
-  mounted() {
-    window.addEventListener('keydown', this.onEscPress);
-  }
 }
 </script>
 

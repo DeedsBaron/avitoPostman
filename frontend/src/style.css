@@ -10,10 +10,3 @@ a {
 body .n-layout-sider-scroll-container {
     padding-right: 0 !important;
 }
-
-body .input {
-    -webkit-text-security: none;
-    -webkit-autocorrect: off;
-    -webkit-spellcheck: false;
-    text-security: none;
-}

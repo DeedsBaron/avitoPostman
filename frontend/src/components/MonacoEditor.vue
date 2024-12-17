@@ -107,7 +107,7 @@ export default defineComponent({
     editorValue: {
       get() {
         return this.isRequestEditor
-            ? this.favStore.selectedJsonSchema.jsonSchema
+            ? this.favStore.selectedNodeInfo.jsonSchema
             : this.responseStore.getJsonSchema;
       },
       set(newValue: string) {
@@ -125,7 +125,7 @@ export default defineComponent({
 
 <template>
   <div class="monaco-wrap"
-       :class="favStore.selectedMethodName!='' ? 'enabled' : ''"
+       :class="favStore.selectedNodeInfo.methodName!='' ? 'enabled' : ''"
   >
     <vue-monaco-editor
         @mount="handleMount"

@@ -1,6 +1,6 @@
 <script lang="ts">
 import useConfig from "../hooks/useConfig";
-import {useEnvStore} from "@/store/env";
+import {useFavouriteServiceStore} from "@/store/fauvoriteServices";
 import {onMounted, ref, stop} from "vue";
 
 export default {
@@ -8,7 +8,7 @@ export default {
   data: function () {
     // config
     const {theme, changeTheme,} = useConfig()
-    const envStore = useEnvStore()
+    const favStore = useFavouriteServiceStore()
     const isFlashing = ref(false);
     let startIntervalId: NodeJS.Timeout | null = null;
 
@@ -20,30 +20,35 @@ export default {
       }
     };
 
-    envStore.$subscribe(() => {
-      stopFlashing();
+    favStore.$onAction(({ name, after }) => {
+      if (name === "setSelectedEnv") {
+        after(() => {
+          console.log("fav store setSelectedEnv updated: stopping to flash");
+          stopFlashing()
+        });
+      }
     });
 
     onMounted(() => {
       startIntervalId = setInterval(() => {
-        isFlashing.value = !isFlashing.value; // Toggle flashing state
+        isFlashing.value = !isFlashing.value;
       }, 2000);
     });
 
     return {
       theme,
       changeTheme,
-      envStore,
+      favStore,
       startIntervalId,
       isFlashing
     }
   },
   methods: {
     handleSelect(key: string | number) {
-      console.log(key)
-      const selectedEnv = this.envStore.getEnv.find((method) => method.key === key)
+      const selectedEnv = this.favStore.getEnv.find((method) => method.key === key)
       if (selectedEnv) {
-        this.envStore.setSelectedEnv(selectedEnv)
+        this.favStore.setSelectedEnv(selectedEnv)
+        console.log('handleSelectEnv key', key, 'selectedEnv', selectedEnv)
       }
     },
   },
@@ -54,12 +59,12 @@ export default {
 <template>
   <n-dropdown
       trigger="click"
-      :options=envStore.env
+      :options=favStore.env
       @select=handleSelect>
     <n-button class="button"
               :class="isFlashing ? 'flashing' : ''"
         round size="large">
-      {{envStore.getSelectedEnv == null ? 'ENV' : envStore.getSelectedEnv.label }}
+      {{favStore.getSelectedEnv == null ? 'ENV' : favStore.getSelectedEnv.label }}
     </n-button>
   </n-dropdown>
 </template>

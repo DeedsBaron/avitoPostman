@@ -2,7 +2,6 @@ import { useDialog } from "naive-ui";
 import { onMounted, onUnmounted } from "vue";
 import {useFavouriteServiceStore} from "@/store/fauvoriteServices";
 
-// Global stack to track active dialogs
 const dialogStack: { onPositiveClick: () => void; closeDialog: () => void }[] = [];
 
 const useGlobalDialogHandler = () => {
@@ -20,10 +19,10 @@ const useGlobalDialogHandler = () => {
             if (dialogStack.length > 0) {
                 const latestDialog = dialogStack[dialogStack.length - 1];
 
-                // Safeguard: Ensure onPositiveClick and closeDialog are still valid
                 if (latestDialog.onPositiveClick) {
                     latestDialog.onPositiveClick();
                 }
+
                 if (latestDialog.closeDialog) {
                     latestDialog.closeDialog();
                 }
@@ -62,6 +61,7 @@ export default function dialogWrap() {
                 negativeText = "Cancel",
                 onPositiveClick,
                 onNegativeClick,
+                onAfterEnter,
             }: {
         type?: "info" | "warning" | "success" | "error";
         title: string;
@@ -70,6 +70,7 @@ export default function dialogWrap() {
         negativeText?: string;
         onPositiveClick: () => void;
         onNegativeClick?: () => void;
+        onAfterEnter?: () => void;
     }) => {
         const closeDialog = () => {
             if (dialogStack.length > 0) {
@@ -95,6 +96,9 @@ export default function dialogWrap() {
                 closeDialog();
             },
             onClose: closeDialog,
+            onAfterEnter: () => {
+                onAfterEnter?.();
+            }
         });
 
         // Push to the dialog stack

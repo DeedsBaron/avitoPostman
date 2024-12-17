@@ -34,12 +34,10 @@ export const SERVICE_ACTIONS_LIST = [
     {
         label: 'Delete',
         key: ACTION_DELETE,
-        tooltip: ''
     },
     {
         label: 'Add custom handler',
         key: ACTION_ADD_HANDLER,
-        tooltip: ''
     }
 ]
 
@@ -47,7 +45,10 @@ export const METHODS_ACTIONS_LIST = [
     {
         label: 'Delete',
         key: ACTION_DELETE,
-        tooltip: ''
+    },
+    {
+        label: 'Sync JSON',
+        key: ACTION_SYNC,
     },
 ]
 

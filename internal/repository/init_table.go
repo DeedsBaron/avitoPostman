@@ -6,7 +6,7 @@ import (
 	"log"
 )
 
-func (r Repo) Init(ctx context.Context) error {
+func (r Repo) InitTable(ctx context.Context) error {
 	createBriefMethodsTableSQL := `
 		create table if not exists favourite (
 		id integer primary key,
@@ -14,6 +14,7 @@ func (r Repo) Init(ctx context.Context) error {
 		service_name text,
 		json_schema text,
 		headers jsonb,
+		url jsonb,
 		constraint unique_service_method unique (service_name, brief_method_name)
 	);`
 

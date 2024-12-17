@@ -3,6 +3,7 @@ export namespace dto {
 	export class UpdateRepository {
 	    JsonSchema?: string;
 	    MethodName?: string;
+	    Url?: models.Url;
 	
 	    static createFrom(source: any = {}) {
 	        return new UpdateRepository(source);
@@ -12,13 +13,48 @@ export namespace dto {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.JsonSchema = source["JsonSchema"];
 	        this.MethodName = source["MethodName"];
+	        this.Url = this.convertValues(source["Url"], models.Url);
 	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
 	}
 
 }
 
 export namespace models {
 	
+	export class Url {
+	    local?: string;
+	    staging?: string;
+	    prod?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Url(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.local = source["local"];
+	        this.staging = source["staging"];
+	        this.prod = source["prod"];
+	    }
+	}
 	export class Header {
 	    name: string;
 	    value: string;
@@ -37,6 +73,7 @@ export namespace models {
 	    Name: string;
 	    JsonSchema: string;
 	    Headers: Header[];
+	    Url?: Url;
 	
 	    static createFrom(source: any = {}) {
 	        return new BriefMethods(source);
@@ -47,6 +84,7 @@ export namespace models {
 	        this.Name = source["Name"];
 	        this.JsonSchema = source["JsonSchema"];
 	        this.Headers = this.convertValues(source["Headers"], Header);
+	        this.Url = this.convertValues(source["Url"], Url);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

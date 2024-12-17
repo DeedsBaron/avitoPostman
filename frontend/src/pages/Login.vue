@@ -71,7 +71,7 @@ export default defineComponent({
 
     onEscPress(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        console.log('esc pressed')
+        event.preventDefault()
         this.notification.destroyAll()
       }
     },

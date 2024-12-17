@@ -14,6 +14,7 @@ type BriefMethods struct {
 	Name       string
 	JsonSchema string
 	Headers    []Header
+	Url        *Url
 }
 
 type FavouriteList struct {
@@ -43,4 +44,10 @@ type HttpResponse struct {
 	JsonSchema   string
 	StatusCode   int
 	ResponseTime int64
+}
+
+type Url struct {
+	Local   *string `json:"local,omitempty"`
+	Staging *string `json:"staging,omitempty"`
+	Prod    *string `json:"prod,omitempty"`
 }

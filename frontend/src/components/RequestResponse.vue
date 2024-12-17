@@ -5,17 +5,15 @@ import {useFavouriteServiceStore} from "@/store/fauvoriteServices";
 import {useResponseStore} from "@/store/response";
 import EnvChooser from "@/components/EnvChooser.vue";
 import Inputter from "@/components/Inputter.vue";
-import {useEnvStore} from "@/store/env";
 import {useNotification} from "naive-ui";
 import MonacoEditor from "@/components/MonacoEditor.vue";
 import UrlInputter from "@/components/UrlInputter.vue";
-import {LOCAL} from "@/constant/constant";
+import {LOCAL, STAGING, PROD} from "@/constant/constant";
 
 export default defineComponent({
   components: {UrlInputter, MonacoEditor, Inputter, EnvChooser},
   name: 'RequestResponse',
   setup() {
-    const envStore = useEnvStore()
     const favStore = useFavouriteServiceStore()
     const responseStore = useResponseStore()
     const {theme, changeTheme} = useConfig()
@@ -23,42 +21,11 @@ export default defineComponent({
     const inputQuery = ref('')
     const notification = useNotification()
 
-
-    async function updateUrlQuery() {
-      if (envStore.getSelectedEnv) {
-        let selectedService = favStore.selectedService ? favStore.selectedService + '/' : ''
-        let selectedMethodName = favStore.selectedMethodName ? favStore.selectedMethodName + '/' : ''
-        let url: string
-        if (envStore.getSelectedEnv.key == LOCAL) {
-          let servicePort = await favStore.fetchServiceStoreToPort(notification)
-          servicePort = servicePort == '' ? '' : servicePort + '/'
-          url = envStore.getSelectedEnv.url +
-              servicePort +
-              selectedMethodName
-        } else {
-          url = envStore.getSelectedEnv.url +
-              "service-" +
-              selectedService +
-              selectedMethodName
-        }
-        favStore.setUrl(url)
-      }
-    }
-
-    envStore.$onAction(({ name, after }) => {
-      if (name === "setSelectedEnv") {
-        after(() => {
-          console.log("env store setSelectedEnv updated:");
-          updateUrlQuery()
-        });
-      }
-    });
-
     favStore.$onAction(({ name, after }) => {
-      if (name === "setSelected") {
+      if (name === "setSelectedNodeInfo" || name === "setSelectedEnv") {
         after(() => {
           console.log("fav store setSelected updated:");
-          updateUrlQuery()
+          favStore.updateUrlQuery(notification)
         });
       }
     });
@@ -68,7 +35,6 @@ export default defineComponent({
       changeTheme,
       favStore,
       resizerSelected,
-      envStore,
       inputQuery,
       responseStore,
       notification,
@@ -76,7 +42,10 @@ export default defineComponent({
   },
   methods: {
     handleClick() {
-      this.responseStore.fetchResponse(this.favStore.url, this.favStore.selectedJsonSchema.jsonSchema, this.notification)
+      const url = this.favStore.getUrl
+      if (url) {
+        this.responseStore.fetchResponse(url, this.favStore.selectedNodeInfo.jsonSchema, this.notification)
+      }
     }
   },
 })
@@ -172,9 +141,9 @@ export default defineComponent({
         </n-flex>
       </div>
       <div class ="divider" />
-      <MonacoEditor
-          :is-request-editor="false"
-      ></MonacoEditor>
+        <MonacoEditor
+            :isRequestEditor="false"
+        ></MonacoEditor>
     </template>
   </n-split>
 </template>

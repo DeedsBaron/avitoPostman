@@ -2,11 +2,15 @@
 import {ref} from "vue";
 import {splitByFirstOccurrence} from "@/helpers/utils.js"
 import {useFavouriteServiceStore} from "@/store/fauvoriteServices";
+import {useNotification} from "naive-ui";
+import {Reload} from "@vicons/ionicons5";
+
 import {SplitterGroup} from "radix-vue";
+import {useDebounceFn} from "@vueuse/core";
 
 export default {
   name: "UrlInputter",
-  components: {SplitterGroup},
+  components: {SplitterGroup, Reload},
   props: {
     placeholder: {
       type: String,
@@ -23,6 +27,7 @@ export default {
     const isEmpty = ref(true);
     const currentPlaceholder = ref(props.placeholder)
     const favStore = useFavouriteServiceStore();
+    const notification= useNotification();
 
     const tokensColors = {
       noToken: '#4B78E6',
@@ -45,7 +50,7 @@ export default {
 
       let highlightedHTML = "";
 
-      const content = favStore.url;
+      const content = favStore.getUrl || "";
       
       const firstToken = content.includes("://") ? content.split("://")[0] : "";
       const secondToken = content.includes("://") ? "://" : "";
@@ -101,9 +106,8 @@ export default {
     favStore.$onAction(({ name, after }) => {
       if (name === "setUrl") {
         after(() => {
-          console.log("setUrl updated:");
           updateHTML(false);
-          isEmpty.value = favStore.url.length === 0;
+          isEmpty.value = favStore.getUrl?.length === 0;
         });
         focused.value =false
       }
@@ -153,11 +157,12 @@ export default {
       favStore,
       updateHTML,
       ...props,
+      notification
     };
   },
   methods: {
     handleMouseOver() {
-      console.log('mouse over', 'focused', this.focused, 'empty', this.isEmpty)
+      // console.log('mouse over', 'focused', this.focused, 'empty', this.isEmpty)
       if (this.focused || !this.isEmpty) {
           return
       }
@@ -166,7 +171,7 @@ export default {
       this.editableStyles.border = "1px solid #73DC8C"
     },
     handleMouseOut() {
-      console.log('mouse out', 'focused', this.focused, 'empty', this.isEmpty)
+      // console.log('mouse out', 'focused', this.focused, 'empty', this.isEmpty)
       if (this.focused || !this.isEmpty) {
         return
       }
@@ -198,9 +203,21 @@ export default {
       this.$emit("update:value", text);
       this.isEmpty = text.length === 0;
       console.log('handle input', text)
-      this.favStore.updateUrl(text)
+      this.favStore.updateUrl(text);
       this.updateHTML(true);
+
+      useDebounceFn(() => {
+        console.log('updateFavouriteService debounced')
+        this.favStore.updateFavouriteService(text,
+            this.favStore.getSelectedEnv ? this.favStore.getSelectedEnv.key : '', this.notification)
+      }, 1500)()
     },
+  },
+  computed: {
+    disabled() {
+      console.log('computed disabled', !this.favStore.getSelectedEnv || this.favStore.selectedNodeInfo.methodName == '')
+      return !this.favStore.getSelectedEnv || this.favStore.selectedNodeInfo.methodName == '';
+    }
   },
   mounted() {
     this.updateHTML(false)
@@ -212,19 +229,45 @@ export default {
   <div class="urlInputterWrap"
        @mouseover="handleMouseOver"
        @mouseout="handleMouseOut"
-  >
+       :class="disabled ? 'disabled' : ''">
       <div
-          contenteditable="true"
+          :contenteditable="disabled ? 'false' : 'true'"
           class="urlInputter"
           :class="isEmpty ? 'empty' : ''"
           @input="(event: any) => handleInput(event)"
           :data-placeholder="currentPlaceholder"
           ref="editableDiv">
       </div>
+      <n-tooltip trigger="hover">
+        <template #trigger>
+          <n-button
+              class="reload-button"
+              text
+              style="font-size: 24px"
+              @mousedown.prevent
+              @click="favStore.setDefaultUrlQuery"
+          >
+            <n-icon>
+              <Reload />
+            </n-icon>
+          </n-button>
+        </template>
+        Cгенерировать URL
+      </n-tooltip>
   </div>
 </template>
 
 <style scoped>
+
+.reload-button {
+  --n-text-color-hover: #73DC8C !important;
+  padding-left: 5px;
+}
+
+.urlInputterWrap.disabled{
+  pointer-events: none;
+  opacity: 0.5;
+}
 
 .urlInputterWrap:focus-within {
   box-shadow: 0 0 8px 0 rgba(99, 226, 183, 0.3);
@@ -247,6 +290,7 @@ export default {
   padding-left: 14px;
   padding-right: 14px;
   border: 1px solid #231F1F;
+  width: 100%;
 }
 
 .urlInputter {
@@ -257,6 +301,10 @@ export default {
   caret-color: #63e2b7;
   border: none;
   outline: none;
+  overflow: hidden;
+  text-overflow: fade;
+  white-space: nowrap;
+  flex: 1;
 }
 
 .urlInputter.empty::before {

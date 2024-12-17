@@ -52,6 +52,13 @@ export default defineComponent({
   },
   mounted() {
     this.router.push('/login')
+
+    document.querySelectorAll('.n-input input, .n-textarea textarea, .n-input [contenteditable="true"]').forEach(el => {
+      el.setAttribute('spellcheck', 'false');
+      el.setAttribute('autocomplete', 'off');
+      el.setAttribute('autocorrect', 'off');
+      el.setAttribute('autocapitalize', 'off');
+    });
   }
 })
 </script>
