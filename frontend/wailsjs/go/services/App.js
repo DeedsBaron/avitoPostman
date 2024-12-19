@@ -18,6 +18,10 @@ export function DeleteServiceFromFavourites(arg1) {
   return window['go']['services']['App']['DeleteServiceFromFavourites'](arg1);
 }
 
+export function GenerateCurlToClipboard(arg1, arg2, arg3, arg4) {
+  return window['go']['services']['App']['GenerateCurlToClipboard'](arg1, arg2, arg3, arg4);
+}
+
 export function GetFavouriteServices() {
   return window['go']['services']['App']['GetFavouriteServices']();
 }

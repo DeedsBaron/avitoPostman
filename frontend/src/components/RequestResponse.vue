@@ -8,10 +8,13 @@ import Inputter from "@/components/Inputter.vue";
 import {useNotification} from "naive-ui";
 import MonacoEditor from "@/components/MonacoEditor.vue";
 import UrlInputter from "@/components/UrlInputter.vue";
-import {LOCAL, STAGING, PROD} from "@/constant/constant";
+import {Copy, CopyOutline} from '@vicons/ionicons5'
+import {BookStar24Filled} from "@vicons/fluent";
+import {DoneOutlineSharp} from "@vicons/material";
+import {useDebounceFn} from "@vueuse/core";
 
 export default defineComponent({
-  components: {UrlInputter, MonacoEditor, Inputter, EnvChooser},
+  components: {BookStar24Filled, UrlInputter, MonacoEditor, Inputter, EnvChooser, Copy, CopyOutline,DoneOutlineSharp},
   name: 'RequestResponse',
   setup() {
     const favStore = useFavouriteServiceStore()
@@ -20,8 +23,10 @@ export default defineComponent({
     const resizerSelected = ref(false)
     const inputQuery = ref('')
     const notification = useNotification()
+    const isCopyIconHovered = ref(false)
+    const isCopyIconClicked = ref(false)
 
-    favStore.$onAction(({ name, after }) => {
+    favStore.$onAction(({name, after}) => {
       if (name === "setSelectedNodeInfo" || name === "setSelectedEnv") {
         after(() => {
           console.log("fav store setSelected updated:");
@@ -38,6 +43,17 @@ export default defineComponent({
       inputQuery,
       responseStore,
       notification,
+      isCopyIconHovered,
+      isCopyIconClicked,
+      Copy,
+      CopyOutline,
+      DoneOutlineSharp,
+    }
+  },
+  computed: {
+    disabled() {
+      console.log('disabled count ', this.favStore.getSelectedEnv != null && this.favStore.selectedNodeInfo.methodName != '')
+      return this.favStore.getSelectedEnv == null || this.favStore.selectedNodeInfo.methodName == ''
     }
   },
   methods: {
@@ -46,104 +62,119 @@ export default defineComponent({
       if (url) {
         this.responseStore.fetchResponse(url, this.favStore.selectedNodeInfo.jsonSchema, this.notification)
       }
+    },
+    generateCurl() {
+      if (this.favStore.selectedEnv) {
+        this.isCopyIconClicked = true
+
+        this.favStore.generateCurl(this.favStore.selectedEnv.key, this.notification)
+
+        useDebounceFn(() => {
+          this.isCopyIconClicked = false
+        }, 2000)()
+      }
     }
   },
 })
 </script>
 
 <template>
-  <n-flex
-      justify="space-between"
-      :wrap="false"
-      align="center"
-  >
+  <n-flex justify="space-between"
+          :wrap="false"
+          align="center">
     <div>
-      <EnvChooser>
-      </EnvChooser>
+      <EnvChooser></EnvChooser>
     </div>
-    <UrlInputter />
+    <UrlInputter/>
     <n-button class="button"
-              round size="large"
-              @click="handleClick"
-    >
+              round
+              size="large"
+              @click="handleClick">
       Send
     </n-button>
   </n-flex>
-  <n-split class="resize-group">
+  <n-split class="resize-group"
+           :min="0.25"
+           :max="0.75">
     <template #1>
       <div class="header">
-        <n-flex
-                justify="start"
+        <n-flex justify="start"
                 :wrap="false"
                 align="center"
-                :size="1"
-        >
+                :size="1">
           <div class="text-wrap">
-              <div class="text">
-                <router-link to="/postman/headers">
+            <div class="text">
+              <router-link to="/postman/headers">
                 Headers
-                </router-link>
-              </div>
+              </router-link>
             </div>
+          </div>
           <div class="text-wrap">
-            <n-flex
-                justify="start"
-                :wrap="false"
-                align="center"
-                :size="1"
-            >
+            <n-flex justify="start"
+                    :wrap="false"
+                    align="center"
+                    :size="1">
               <div class="bodyText">
                 <router-link to="/postman/body">
                   Body
                 </router-link>
               </div>
               <div class="bodyState"
-                   :class="favStore.isValidationSchemeErr ? 'bodyStateErr' : ''"
-              ></div>
+                   :class="favStore.isValidationSchemeErr ? 'bodyStateErr' : ''"></div>
             </n-flex>
           </div>
         </n-flex>
       </div>
-      <div class ="divider" />
+      <div class="divider"/>
       <div>
         <router-view></router-view>
       </div>
     </template>
     <template #2>
       <div class="header">
-        <n-flex
-            justify="start"
-            :wrap="false"
-            align="center"
-            :size="1"
-        >
-          <div class="text-wrap">
-            <n-flex
-                justify="start"
+        <n-flex justify="space-between"
                 :wrap="false"
                 align="center"
-                :size="1"
-            >
+                :size="1">
+          <div class="text-wrap response">
+            <n-flex justify="start"
+                    :wrap="false"
+                    align="center"
+                    :size="1">
               <div class="bodyText">
-                  Response
+                Response
               </div>
               <div class="statusCode"
-                   :class="responseStore.getStatusCode != 200 ? 'statusCodeNot200' : ''"
-              >
-                {{responseStore.getStatusCode}}
+                   :class="responseStore.getStatusCode != 200 ? 'statusCodeNot200' : ''">
+                {{ responseStore.getStatusCode }}
               </div>
-              <div class="responseTime"
-              >
-                {{responseStore.getResponseTime}}ms
+              <div class="responseTime">
+                {{ responseStore.getResponseTime }}ms
               </div>
+            </n-flex>
+          </div>
+          <div class="text-wrap"
+               :class="disabled ? 'disabled' : ''"
+               @click="generateCurl"
+               @mouseover="disabled ? '' : isCopyIconHovered = true"
+               @mouseleave="disabled ? '' : isCopyIconHovered = false">
+            <n-flex justify="start"
+                    :wrap="false"
+                    align="center"
+                    :size="1">
+              <div class="bodyText">
+                cURL
+              </div>
+              <n-icon class="curl-icon smooth-icon"
+                      :component="isCopyIconClicked ? DoneOutlineSharp : isCopyIconHovered ? Copy : CopyOutline"
+                      color="#73DC8C"
+              />
             </n-flex>
           </div>
         </n-flex>
       </div>
-      <div class ="divider" />
-        <MonacoEditor
-            :isRequestEditor="false"
-        ></MonacoEditor>
+      <div class="divider"/>
+      <MonacoEditor :isRequestEditor="false"></MonacoEditor>
     </template>
   </n-split>
 </template>
@@ -156,7 +187,13 @@ export default defineComponent({
 }
 
 .text-wrap {
+  user-select: none;
+  cursor: pointer;
   border-radius: 10px;
+}
+
+.text-wrap.response{
+  cursor: default;
 }
 
 .text-wrap:hover {
@@ -178,7 +215,7 @@ export default defineComponent({
 }
 
 .statusCode.statusCodeNot200 {
-  color:#FFA24E;
+  color: #FFA24E;
 }
 
 .responseTime {
@@ -205,6 +242,26 @@ export default defineComponent({
 
 .bodyState.bodyStateErr {
   background-color: #FFA24E;
+}
+
+.curl-icon {
+  margin-right: 10px;
+}
+
+.text-wrap:hover .curl-icon {
+  transform: scale(1.3); /* Slight zoom effect */
+  opacity: 0.8; /* Optional fade effect */
+  transition: transform 1s ease, opacity 0.3s ease;
+}
+
+.text-wrap:active .curl-icon {
+  transform: scale(0.7); /* Slight shrink effect on click */
+  transition: transform 1s ease;
+}
+
+.text-wrap.disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 </style>

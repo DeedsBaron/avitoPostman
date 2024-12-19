@@ -39,6 +39,11 @@ export default defineComponent({
         verticalScrollbarSize: 0
       },
       scrollBeyondLastLine:false,
+      readOnly: !props.isRequestEditor,
+      wordWrap: "on", // Enable soft wrapping
+      wordWrapColumn: 0, // Wrap text at the container's edge
+      wordWrapMinified: true, // Wrap text even if the file is minified
+      wrappingIndent: "same", // Align wrapped lines with the first line
     }
 
     const handleMount = (editor: monacoEditor.editor.IStandaloneCodeEditor, monaco: Monaco) => {
@@ -47,6 +52,13 @@ export default defineComponent({
           lineComment: '//'
         }
       })
+
+      monaco.editor.addKeybindingRules([
+        {
+          keybinding: monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyW,
+          command: "editor.action.smartSelect.expand",
+        },
+      ]);
 
       monaco.languages.json.jsonDefaults.setDiagnosticsOptions({
         comments:"ignore"
@@ -106,12 +118,16 @@ export default defineComponent({
   computed: {
     editorValue: {
       get() {
+        console.log('im monaco with request editor', this.isRequestEditor)
         return this.isRequestEditor
             ? this.favStore.selectedNodeInfo.jsonSchema
-            : this.responseStore.getJsonSchema;
+            : this.responseStore.response?.JsonSchema;
       },
       set(newValue: string) {
-        this.debouncedUpdateEditorValue(newValue)
+        if (this.isRequestEditor) {
+          console.log('computed set called', this.isRequestEditor)
+          this.debouncedUpdateEditorValue(newValue)
+        }
       }
     },
   },
@@ -138,7 +154,7 @@ export default defineComponent({
 
 <style>
 .monaco-wrap {
-  pointer-events:none;
+  pointer-events: none;
   height: 90vh;
   width: 100%;
   position: relative;
@@ -149,4 +165,5 @@ export default defineComponent({
   width: 100%;
   position: relative;
 }
+.monaco-editor-overlaymessage { display: none !important; }
 </style>

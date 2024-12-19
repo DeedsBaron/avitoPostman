@@ -2,7 +2,7 @@ import {defineStore} from 'pinia'
 import {
     AddCustomHandlerToService,
     DeleteMethodFromFavourites,
-    DeleteServiceFromFavourites,
+    DeleteServiceFromFavourites, GenerateCurlToClipboard,
     GetFavouriteServices,
     GetServiceNameToPortMap, SyncJsonSchemaForMethod,
     SyncServiceMethodsWithPaas,
@@ -245,6 +245,9 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                                     closable: true,
                                 })
                             })
+                        },
+                        onAfterEnter: () => {
+                            this.isMouseInTree = true
                         }
                     })
                     break
@@ -541,6 +544,26 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
 
                 this.setUrl(url)
             }
+        },
+
+        generateCurl(env: string, notification: ReturnType<typeof useNotification>) {
+            GenerateCurlToClipboard(env,
+                this.selectedNodeInfo.serviceName,
+                this.selectedNodeInfo.methodName,
+                this.selectedNodeInfo.jsonSchema,
+                ).then().catch(error => {
+                notification.error({
+                    title: 'fetch service name to port map',
+                    content: () =>
+                        h(NotificationError, {
+                            error: error,
+                        }),
+                    meta: Now(),
+                    keepAliveOnHover: true,
+                    closable: true,
+                })
+                return ''
+            })
         }
     },
 })
