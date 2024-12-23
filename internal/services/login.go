@@ -89,7 +89,7 @@ func avitoLogin() (*models.User, error) {
 		return nil, fmt.Errorf("error getting home directory: %w", err)
 	}
 
-	cmd := exec.Command("/usr/local/bin/avito", "login")
+	cmd := exec.Command("/bin/sh", "-c", "avito login")
 	cmd.Dir = homeDir
 
 	var stdout, stderr bytes.Buffer
