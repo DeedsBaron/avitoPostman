@@ -25,7 +25,7 @@ import (
 	"AvitoPostman/internal/utils/client_factory"
 )
 
-func (a *App) Init() error {
+func (a *App) Login() error {
 	var err error
 
 	// init
@@ -84,29 +84,45 @@ func avitoLogin() (*models.User, error) {
 		login, crtPath, keyPath string
 	)
 
-	homeDir, err := os.UserHomeDir()
-	if err != nil {
-		return nil, fmt.Errorf("error getting home directory: %w", err)
-	}
-
-	cmd := exec.Command("/bin/sh", "-c", "avito login")
-	cmd.Dir = homeDir
-
 	var stdout, stderr bytes.Buffer
-	cmd.Stdout = &stdout
-	cmd.Stderr = &stderr
 
-	// Run the command
-	err = cmd.Run()
+	err := os.Setenv("PATH", "/usr/bin:/bin:/usr/sbin:/sbin:~/bin:/usr/local/bin")
 	if err != nil {
-		log.Printf("/usr/local/bin/avito stderr: %s, stdout: %s, err: %v", stderr.String(), stdout.String(), err)
-		return nil, errors.New(stdout.String())
+		return nil, fmt.Errorf("os.Setenv: %w", err)
+	}
+	log.Printf("PATH: %s", os.Getenv("PATH"))
+
+	whichAvito := exec.Command("/bin/sh", "-c", "which avito")
+	whichAvito.Stdout = &stdout
+	whichAvito.Stderr = &stderr
+	whichAvito.Env = append(os.Environ(), "PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:~/bin")
+
+	err = whichAvito.Run()
+	stdOutMsg := stdout.String()
+	stdErrMsg := stderr.String()
+	if err != nil {
+		log.Printf("which avito stdout: %s, stderr: %s, err: %v", stdOutMsg, stdErrMsg, err)
+		return nil, errors.New("avito command not found in sh $PATH, please add it and reload the app")
 	}
 
-	output := stdout.String()
+	loginCmd := exec.Command("/bin/sh", "-c", "avito login")
+	stdout.Reset()
+	stderr.Reset()
+	loginCmd.Stdout = &stdout
+	loginCmd.Stderr = &stderr
+
+	err = loginCmd.Run()
+	stdOutMsg = stdout.String()
+	stdErrMsg = stderr.String()
+	if err != nil {
+		log.Printf("avito login stderr: %s, err: %v", stdErrMsg, err)
+		return nil, errors.New(stdOutMsg)
+	}
+
+	log.Printf("avito login stdOut: %s", stdOutMsg)
 
 	re := regexp.MustCompile(`Привет, \x1b\[33m([^\x1b ]+)`)
-	match := re.FindStringSubmatch(output)
+	match := re.FindStringSubmatch(stdout.String())
 	if len(match) < 2 {
 		return nil, errors.New("could not extract the name from the output")
 	}
@@ -115,7 +131,7 @@ func avitoLogin() (*models.User, error) {
 
 	re = regexp.MustCompile(`\x1b\[35m([^\x1b]+)\x1b\[0m`)
 
-	matches := re.FindAllStringSubmatch(output, -1)
+	matches := re.FindAllStringSubmatch(stdout.String(), -1)
 
 	if len(matches) < 2 {
 		return nil, errors.New("no certificates paths were found")

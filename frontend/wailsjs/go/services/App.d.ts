@@ -23,9 +23,9 @@ export function GetServiceNameToPortMap():Promise<{[key: string]: string}>;
 
 export function GetServices():Promise<{[key: string]: boolean}>;
 
-export function Init():Promise<void>;
-
 export function IsLogged():Promise<boolean>;
+
+export function Login():Promise<void>;
 
 export function SendRequest(arg1:models.HttpRequest):Promise<models.HttpResponse>;
 

@@ -1,9 +1,9 @@
 <script lang="ts">
 import {useLoadingBar, useNotification} from 'naive-ui'
-import {defineComponent, h, ref} from 'vue'
+import {defineComponent, h, ref, nextTick} from 'vue'
 import {useRouter} from 'vue-router';
 import {LOGIN_TEXT} from "@/constant/constant";
-import {Init, IsLogged} from "../../wailsjs/go/services/App";
+import {Login, IsLogged} from "../../wailsjs/go/services/App";
 import {Now} from "@/helpers/utils";
 import NotificationError from "@/components/NotificationError.vue";
 
@@ -16,15 +16,15 @@ export default defineComponent({
     const isLogging = ref(false);
     const isDisabled = ref(true);
 
-    const init = () => {
+    const login = () => {
       isLogging.value = true
       loadBar.start()
 
-      Init().then(() => {
+      Login().then(() => {
             loadBar.finish()
             router.push('/postman')
-          }
-      ).catch(error => {
+        console.log('router pushed to postman')
+      }).catch(error => {
         let replacedErr = error.replace(/\u001b\[([0-9]{1,2})(;[0-9]{1,2})?m/g, '')
         console.log('replaced error', replacedErr)
         notification.error({
@@ -50,7 +50,7 @@ export default defineComponent({
       router,
       loadBar,
       isLogging,
-      init,
+      login,
     }
   },
 
@@ -66,7 +66,7 @@ export default defineComponent({
       }
     },
     handleClick() {
-      this.init()
+      this.login()
     },
 
     onEscPress(event: KeyboardEvent) {
@@ -78,7 +78,9 @@ export default defineComponent({
   },
 
   mounted() {
-    this.init()
+    nextTick(() => {
+      this.login();
+    });
 
     setInterval(() => {
       if (this.isLogging) {

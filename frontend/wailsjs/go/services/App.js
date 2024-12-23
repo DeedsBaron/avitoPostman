@@ -42,12 +42,12 @@ export function GetServices() {
   return window['go']['services']['App']['GetServices']();
 }
 
-export function Init() {
-  return window['go']['services']['App']['Init']();
-}
-
 export function IsLogged() {
   return window['go']['services']['App']['IsLogged']();
+}
+
+export function Login() {
+  return window['go']['services']['App']['Login']();
 }
 
 export function SendRequest(arg1) {

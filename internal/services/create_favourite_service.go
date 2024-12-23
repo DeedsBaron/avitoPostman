@@ -36,6 +36,11 @@ func (a *App) CreateFavouriteService(serviceName string) error {
 		return fmt.Errorf("schemaCli.ListBriefMethodsByServiceName: %w", err)
 	}
 
+	err = a.TryToParseApicoHandlers(serviceName)
+	if err != nil {
+		log.Printf("для указанного сервиса не удалось получить данные об apico ручках: %v", err)
+	}
+
 	favServices := make([]models.FavouriteService, 0, len(docs.RpcService.Methods))
 	for _, method := range docs.RpcService.Methods {
 		jsonSchema := dtoToString(docs.RpcService, method.In, 0)
