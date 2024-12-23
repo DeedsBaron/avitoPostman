@@ -72,7 +72,7 @@ jobs:
       - name: Build App
         if: runner.os == 'Linux'
         working-directory: ${{ matrix.app-working-directory }}
-        run: wails build -tags webkit2_41 --platform ${{matrix.build-platform}} -webview2 ${{matrix.wails-build-webview2}} -o ${{matrix.build-name}}
+        run: wails build -m -tags webkit2_41 --platform ${{matrix.build-platform}} -webview2 ${{matrix.wails-build-webview2}} -o ${{matrix.build-name}}
         shell: bash
       - name: Build Windows App
         if: runner.os == 'Windows' && matrix.nsis == 'false'

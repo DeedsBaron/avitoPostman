@@ -1,0 +1,9 @@
+[[actions]]
+on = ["fmt"]
+runner = "docker@avito/actions-golang:1.20"
+run = "fmt v1.54"
+
+[[actions]]
+on = ["lint", "ci-lint"]
+runner = "docker@avito/actions-golang:1.20"
+run = "lint v1.54"

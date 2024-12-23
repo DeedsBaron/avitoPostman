@@ -42,4 +42,14 @@ amd64_build:
 
 prod_builds: amd64_build build
 
+image:
+	docker build --build-arg SSH_KEY="$$(cat ~/.ssh/id_rsa)" \
+	--build-arg SSH_PUB_KEY="$$(cat ~/.ssh/id_rsa.pub)" \
+	--build-arg KNOWN_HOSTS="$$(cat ~/.ssh/known_hosts)" \
+	-f ./build/linux/Dockerfile -t myimage .
+
+run:
+	docker run myimage
+
+
 .PHONY: dev build

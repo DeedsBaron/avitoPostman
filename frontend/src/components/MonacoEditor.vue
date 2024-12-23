@@ -101,7 +101,7 @@ export default defineComponent({
       }
 
       monaco.editor.registerLinkOpener({
-        open: (link) => {
+        open: (link: any) => {
           console.log(link)
           BrowserOpenURL(link.toString())
           return true;
