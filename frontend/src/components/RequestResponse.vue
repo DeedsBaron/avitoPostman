@@ -1,5 +1,5 @@
 <script lang="ts">
-import {defineComponent, ref} from "vue";
+import {computed, defineComponent, ref, onMounted} from "vue";
 import useConfig from "@/hooks/useConfig";
 import {useFavouriteServiceStore} from "@/store/fauvoriteServices";
 import {useResponseStore} from "@/store/response";
@@ -36,6 +36,30 @@ export default defineComponent({
       }
     });
 
+    const disabled = computed(() => {
+      console.log('disabled count:', favStore.getSelectedEnv != null && favStore.selectedNodeInfo.methodName != '');
+      return favStore.getSelectedEnv == null || favStore.selectedNodeInfo.methodName == '';
+    });
+
+    const handleKeydown = (e: KeyboardEvent) => {
+      if (!disabled.value && ((e.metaKey || e.ctrlKey) && e.key === "Enter")){
+        console.log('req response handle key', e, disabled)
+        handleClick()
+      }
+    };
+
+    const handleClick = () => {
+      const url = favStore.getUrl
+      if (url) {
+        responseStore.fetchResponse(url, favStore.selectedNodeInfo.jsonSchema,
+            favStore.selectedNodeInfo.headers as models.Header[], notification)
+      }
+    }
+
+    onMounted(() => {
+      document.addEventListener("keydown", handleKeydown);
+    });
+
     return {
       theme,
       changeTheme,
@@ -49,22 +73,12 @@ export default defineComponent({
       Copy,
       CopyOutline,
       Checkmark12Filled,
-    }
-  },
-  computed: {
-    disabled() {
-      console.log('disabled count ', this.favStore.getSelectedEnv != null && this.favStore.selectedNodeInfo.methodName != '')
-      return this.favStore.getSelectedEnv == null || this.favStore.selectedNodeInfo.methodName == ''
+      disabled,
+      handleClick,
+      handleKeydown,
     }
   },
   methods: {
-    handleClick() {
-      const url = this.favStore.getUrl
-      if (url) {
-        this.responseStore.fetchResponse(url, this.favStore.selectedNodeInfo.jsonSchema,
-            this.favStore.selectedNodeInfo.headers as models.Header[], this.notification)
-      }
-    },
     generateCurl() {
       if (this.favStore.selectedEnv) {
         this.isCopyIconClicked = true
@@ -89,6 +103,7 @@ export default defineComponent({
     </div>
     <UrlInputter/>
     <n-button class="button"
+              :class="disabled ? 'disabled' : ''"
               round
               size="large"
               @click="handleClick">
@@ -262,6 +277,11 @@ export default defineComponent({
 }
 
 .text-wrap.disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.button.disabled {
   cursor: not-allowed;
   opacity: 0.5;
 }

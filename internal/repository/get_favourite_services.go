@@ -12,7 +12,7 @@ import (
 
 func (r Repo) GetFavouriteServices(ctx context.Context) ([]models.Service, error) {
 	qb := utils.PgQb().
-		Select("brief_method_name", "service_name", "json_schema", "headers", "url", "method_type", "is_apico").
+		Select("method_name", "service_name", "json_schema", "headers", "url", "method_type", "is_apico").
 		From(favouriteTable).
 		OrderBy("service_name")
 
@@ -59,7 +59,7 @@ func (r Repo) GetFavouriteServices(ctx context.Context) ([]models.Service, error
 			}
 		}
 
-		service.Methods = append(service.Methods, models.BriefMethods{
+		service.Methods = append(service.Methods, models.Methods{
 			Name:       methodName,
 			JsonSchema: jsonSchema,
 			Headers:    headers,

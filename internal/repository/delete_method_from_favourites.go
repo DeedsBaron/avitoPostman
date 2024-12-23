@@ -12,7 +12,7 @@ import (
 func (r Repo) DeleteMethodFromFavourites(ctx context.Context, methodName string) error {
 	qb := utils.PgQb().Delete(favouriteTable).
 		Where(sq.Eq{
-			"brief_method_name": methodName,
+			"method_name": methodName,
 		})
 
 	query, args, err := qb.ToSql()

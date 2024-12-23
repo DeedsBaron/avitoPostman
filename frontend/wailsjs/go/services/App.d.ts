@@ -9,6 +9,8 @@ export function CreateCustomService(arg1:string):Promise<void>;
 
 export function CreateFavouriteService(arg1:string):Promise<void>;
 
+export function CreateFavouriteServiceFromCURL(arg1:string):Promise<void>;
+
 export function DeleteMethodFromFavourites(arg1:string):Promise<void>;
 
 export function DeleteServiceFromFavourites(arg1:string):Promise<void>;

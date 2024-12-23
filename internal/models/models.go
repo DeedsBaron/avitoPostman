@@ -7,10 +7,10 @@ type ServiceList struct {
 
 type Service struct {
 	Name    string
-	Methods []BriefMethods
+	Methods []Methods
 }
 
-type BriefMethods struct {
+type Methods struct {
 	Name       string
 	JsonSchema string
 	Headers    []Header
@@ -25,7 +25,7 @@ type FavouriteList struct {
 
 type FavouriteService struct {
 	ServiceName    string
-	BriefMethod    string
+	MethodName     string
 	JsonSchema     string
 	DefaultHeaders []Header
 	MethodType     string

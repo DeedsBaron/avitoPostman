@@ -19,7 +19,7 @@ func (a *App) GetServiceNameToPortMap() (map[string]string, error) {
 		return nil, fmt.Errorf("error getting home directory: %w", err)
 	}
 
-	golandAppPids := exec.Command("/bin/sh", "-c", "/bin/ps aux | grep -v 'grep' | grep '___1go_bu' | awk '{print $2}'")
+	golandAppPids := exec.Command("/bin/sh", "-c", "/bin/ps aux | grep -v 'grep' | grep GoLand | awk '{print $2}'")
 	golandAppPids.Dir = homeDir
 	golandAppPids.Stdout = &stdout
 	golandAppPids.Stderr = &stderr

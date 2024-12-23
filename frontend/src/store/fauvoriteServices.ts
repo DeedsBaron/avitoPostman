@@ -1,6 +1,6 @@
 import {defineStore} from 'pinia'
 import {
-    AddCustomHandlerToService, CreateCustomService,
+    AddCustomHandlerToService, CreateCustomService, CreateFavouriteService, CreateFavouriteServiceFromCURL,
     DeleteMethodFromFavourites,
     DeleteServiceFromFavourites, GenerateCurlToClipboard,
     GetFavouriteServices,
@@ -69,6 +69,50 @@ const wrapWithTooltip = (actions: { key: string; label: string; tooltip?: string
 };
 
 export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
+    state: () => ({
+        treeData: shallowRef([] as TreeNodeOptionsWithJsonSchema[]),
+        selectedNodeInfo: {
+            serviceIndex: 0,
+            methodIndex: 0,
+            methodName: '',
+            methodType: '',
+            isApico: false,
+            serviceName: '',
+            jsonSchema: "{\n}",
+            headers: null as Header[] | null,
+            envToUrlMap:{} as EnvToUrlMap,
+        } as NodeInfo,
+        isValidationSchemeErr: false,
+
+        defaultExpandedKeys: [] as String[],
+        isMouseInTree: false,
+
+        selectedAction: '',
+        servicesActionList: wrapWithTooltip(SERVICE_ACTIONS_LIST),
+        methodsActionList: METHODS_ACTIONS_LIST,
+        addingActionList: ADDING_ACTIONS_LIST,
+
+        selectedEnv: null as {label: string, key: string, url: string} | null,
+        env: ENV_LIST
+    }),
+
+    getters: {
+        getTreeData: (state) => state.treeData,
+        getSelectedNodeInfo: (state) => state.selectedNodeInfo,
+        getSelectedMethodName: (state) => state.selectedNodeInfo.methodName,
+        getIsValidationSchemeErr: (state) => state.isValidationSchemeErr,
+        getSelectedAction: (state) => state.selectedAction,
+        getServicesActionList: (state) => state.servicesActionList,
+        getMethodsActionList: (state) => state.methodsActionList,
+        getSelectedEnv: (state) => state.selectedEnv,
+        getEnv: (state) => state.env,
+        getUrl: (state) => {
+            if (state.selectedEnv?.key && state.selectedNodeInfo?.envToUrlMap) {
+               return state.selectedNodeInfo.envToUrlMap[state.selectedEnv.key];
+            }
+        }
+    },
+
     actions: {
         setSelectedEnv(env: {label: string, key: string, url: string}) {
             this.selectedEnv = env;
@@ -283,6 +327,48 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                     })
                     break
                 case ACTION_IMPORT_FROM_CURL:
+                    const curlVal = ref('')
+                    showDialog({
+                        type: 'info',
+                        title: 'Add new service',
+                        content: () => h(NInput, {
+                            type: "textarea",
+                            size: "small",
+                            autosize:{
+                                minRows: 3,
+                                maxRows: 20,
+                            },
+                            placeholder: 'Enter cURL query',
+                            value: curlVal.value,
+                            onInput: (value) => {
+                                curlVal.value = value
+                            },
+                            style: {
+                                width: '400px'
+                            }
+                        }),
+                        positiveText: 'Add',
+                        onPositiveClick: () => {
+                            console.log('add cURL service',curlVal.value)
+                            CreateFavouriteServiceFromCURL(curlVal.value).then(() => {
+                                this.fetchFavouriteServices(notification)
+                            }).catch(error => {
+                                notification.error({
+                                    title: 'Add cURL service',
+                                    content: () =>
+                                        h(NotificationError, {
+                                            error: error,
+                                        }),
+                                    meta: Now(),
+                                    keepAliveOnHover: true,
+                                    closable: true,
+                                })
+                            })
+                        },
+                        onAfterEnter: () => {
+                            this.isMouseInTree = true
+                        }
+                    })
                     break
             }
         },
@@ -316,7 +402,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                 this.selectedNodeInfo.headers.splice(index, 1)
                 UpdateFavouriteService(this.selectedNodeInfo.serviceName, this.selectedNodeInfo.methodName,
                     new UpdateRepository({
-                       Headers: this.selectedNodeInfo.headers
+                        Headers: this.selectedNodeInfo.headers
                     })
                 ).then(() => {
                 }).catch(error => {
@@ -626,50 +712,6 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                 })
                 return ''
             })
-        }
-    },
-
-    state: () => ({
-        treeData: shallowRef([] as TreeNodeOptionsWithJsonSchema[]),
-        selectedNodeInfo: {
-            serviceIndex: 0,
-            methodIndex: 0,
-            methodName: '',
-            methodType: '',
-            isApico: false,
-            serviceName: '',
-            jsonSchema: "{\n}",
-            headers: null as Header[] | null,
-            envToUrlMap:{} as EnvToUrlMap,
-        } as NodeInfo,
-        isValidationSchemeErr: false,
-
-        defaultExpandedKeys: [] as String[],
-        isMouseInTree: false,
-
-        selectedAction: '',
-        servicesActionList: wrapWithTooltip(SERVICE_ACTIONS_LIST),
-        methodsActionList: METHODS_ACTIONS_LIST,
-        addingActionList: ADDING_ACTIONS_LIST,
-
-        selectedEnv: null as {label: string, key: string, url: string} | null,
-        env: ENV_LIST
-    }),
-
-    getters: {
-        getTreeData: (state) => state.treeData,
-        getSelectedNodeInfo: (state) => state.selectedNodeInfo,
-        getSelectedMethodName: (state) => state.selectedNodeInfo.methodName,
-        getIsValidationSchemeErr: (state) => state.isValidationSchemeErr,
-        getSelectedAction: (state) => state.selectedAction,
-        getServicesActionList: (state) => state.servicesActionList,
-        getMethodsActionList: (state) => state.methodsActionList,
-        getSelectedEnv: (state) => state.selectedEnv,
-        getEnv: (state) => state.env,
-        getUrl: (state) => {
-            if (state.selectedEnv?.key && state.selectedNodeInfo?.envToUrlMap) {
-               return state.selectedNodeInfo.envToUrlMap[state.selectedEnv.key];
-            }
         }
     },
 })

@@ -14,8 +14,8 @@ import (
 func (r Repo) UpdateFavouriteService(ctx context.Context, serviceName, methodName string, update dto.UpdateRepository) error {
 	qb := utils.PgQb().Update(favouriteTable).
 		Where(sq.Eq{
-			"brief_method_name": methodName,
-			"service_name":      serviceName,
+			"method_name":  methodName,
+			"service_name": serviceName,
 		})
 
 	updFieldsMap := map[string]any{}
@@ -25,7 +25,7 @@ func (r Repo) UpdateFavouriteService(ctx context.Context, serviceName, methodNam
 	}
 
 	if update.MethodName != nil {
-		updFieldsMap["brief_method_name"] = *update.MethodName
+		updFieldsMap["method_name"] = *update.MethodName
 	}
 
 	if update.Headers != nil {

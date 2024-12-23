@@ -7,6 +7,7 @@ import {useResponseStore} from "@/store/response";
 import { useDebounceFn } from "@vueuse/core"
 import {useNotification} from "naive-ui";
 import {BrowserOpenURL} from "../../wailsjs/runtime";
+import {models} from "../../wailsjs/go/models";
 
 export type Monaco = typeof monacoEditor;
 
@@ -52,6 +53,16 @@ export default defineComponent({
           lineComment: '//'
         }
       })
+
+      editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
+        if (!(favStore.getSelectedEnv == null || favStore.selectedNodeInfo.methodName == '')) {
+          const url = favStore.getUrl
+          if (url) {
+            responseStore.fetchResponse(url, favStore.selectedNodeInfo.jsonSchema,
+                favStore.selectedNodeInfo.headers as models.Header[], notification)
+          }
+        }
+      });
 
       monaco.editor.addKeybindingRules([
         {

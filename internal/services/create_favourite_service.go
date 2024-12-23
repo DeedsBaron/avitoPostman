@@ -49,7 +49,7 @@ func (a *App) CreateFavouriteService(serviceName string) error {
 
 		favServices = append(favServices, models.FavouriteService{
 			ServiceName:    serviceName,
-			BriefMethod:    method.Name,
+			MethodName:     method.Name,
 			JsonSchema:     prettyJSON.String(),
 			DefaultHeaders: a.makeDefaultHeaders(),
 			IsApico:        false,
@@ -267,7 +267,7 @@ func (a *App) parseDoc(doc *openapi3.T, serviceName string) []models.FavouriteSe
 			operationKey := fmt.Sprintf("%s %s", method, path)
 
 			favService.MethodType = method
-			favService.BriefMethod = strings.TrimPrefix(path, "/")
+			favService.MethodName = strings.TrimPrefix(path, "/")
 
 			// Extract request body
 			if operation.RequestBody != nil && operation.RequestBody.Value != nil {

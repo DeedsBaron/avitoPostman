@@ -8,8 +8,8 @@ import (
 )
 
 const (
-	addParamsForMtls = `--key "$(avito login personal-key-path)" \\
---cert "$(avito login personal-cert-path)" \\`
+	addParamsForMtls = `--key "$(avito login personal-key-path)" \
+--cert "$(avito login personal-cert-path)" \`
 	cURLTemplate = `curl %s --location --request POST \
 'https://%s.k.avito.ru/%s%s' \
 --header 'X-Source: %s' \
@@ -26,7 +26,7 @@ func (a *App) GenerateCurlToClipboard(env, serviceName, methodName, dataRaw stri
 
 	mtlsParams := ""
 	if env == "prod" {
-		mtlsParams = addParamsForMtls
+		mtlsParams = addParamsForMtls + "\n"
 	}
 
 	cURL := fmt.Sprintf(cURLTemplate, mtlsParams, env, serviceName, path, a.user.Login, dataRaw)

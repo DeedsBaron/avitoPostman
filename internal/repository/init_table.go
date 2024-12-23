@@ -10,14 +10,14 @@ func (r Repo) InitTable(ctx context.Context) error {
 	createBriefMethodsTableSQL := `
 		create table if not exists favourite (
 		id integer primary key,
-		brief_method_name text,
+		method_name text,
 		service_name text,
 		json_schema text,
 		headers jsonb,
 		url jsonb,
 		method_type text,
 		is_apico boolean default false,
-		constraint unique_service_method unique (service_name, brief_method_name)
+		constraint unique_service_method unique (service_name, method_name)
 	);`
 
 	_, err := r.GetDb(ctx).Exec(createBriefMethodsTableSQL)

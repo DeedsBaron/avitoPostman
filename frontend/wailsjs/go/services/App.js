@@ -14,6 +14,10 @@ export function CreateFavouriteService(arg1) {
   return window['go']['services']['App']['CreateFavouriteService'](arg1);
 }
 
+export function CreateFavouriteServiceFromCURL(arg1) {
+  return window['go']['services']['App']['CreateFavouriteServiceFromCURL'](arg1);
+}
+
 export function DeleteMethodFromFavourites(arg1) {
   return window['go']['services']['App']['DeleteMethodFromFavourites'](arg1);
 }

@@ -41,22 +41,6 @@ export namespace dto {
 
 export namespace models {
 	
-	export class Url {
-	    local?: string;
-	    staging?: string;
-	    prod?: string;
-	
-	    static createFrom(source: any = {}) {
-	        return new Url(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.local = source["local"];
-	        this.staging = source["staging"];
-	        this.prod = source["prod"];
-	    }
-	}
 	export class Header {
 	    name: string;
 	    value: string;
@@ -71,47 +55,6 @@ export namespace models {
 	        this.value = source["value"];
 	    }
 	}
-	export class BriefMethods {
-	    Name: string;
-	    JsonSchema: string;
-	    Headers: Header[];
-	    Url?: Url;
-	    MethodType: string;
-	    IsApico: boolean;
-	
-	    static createFrom(source: any = {}) {
-	        return new BriefMethods(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.Name = source["Name"];
-	        this.JsonSchema = source["JsonSchema"];
-	        this.Headers = this.convertValues(source["Headers"], Header);
-	        this.Url = this.convertValues(source["Url"], Url);
-	        this.MethodType = source["MethodType"];
-	        this.IsApico = source["IsApico"];
-	    }
-	
-		convertValues(a: any, classs: any, asMap: boolean = false): any {
-		    if (!a) {
-		        return a;
-		    }
-		    if (a.slice && a.map) {
-		        return (a as any[]).map(elem => this.convertValues(elem, classs));
-		    } else if ("object" === typeof a) {
-		        if (asMap) {
-		            for (const key of Object.keys(a)) {
-		                a[key] = new classs(a[key]);
-		            }
-		            return a;
-		        }
-		        return new classs(a);
-		    }
-		    return a;
-		}
-	}
-	
 	export class HttpRequest {
 	    Url: string;
 	    RequestBody: string;
@@ -162,9 +105,65 @@ export namespace models {
 	        this.ResponseTime = source["ResponseTime"];
 	    }
 	}
+	export class Url {
+	    local?: string;
+	    staging?: string;
+	    prod?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Url(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.local = source["local"];
+	        this.staging = source["staging"];
+	        this.prod = source["prod"];
+	    }
+	}
+	export class Methods {
+	    Name: string;
+	    JsonSchema: string;
+	    Headers: Header[];
+	    Url?: Url;
+	    MethodType: string;
+	    IsApico: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Methods(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.Name = source["Name"];
+	        this.JsonSchema = source["JsonSchema"];
+	        this.Headers = this.convertValues(source["Headers"], Header);
+	        this.Url = this.convertValues(source["Url"], Url);
+	        this.MethodType = source["MethodType"];
+	        this.IsApico = source["IsApico"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class Service {
 	    Name: string;
-	    Methods: BriefMethods[];
+	    Methods: Methods[];
 	
 	    static createFrom(source: any = {}) {
 	        return new Service(source);
@@ -173,7 +172,7 @@ export namespace models {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.Name = source["Name"];
-	        this.Methods = this.convertValues(source["Methods"], BriefMethods);
+	        this.Methods = this.convertValues(source["Methods"], Methods);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

@@ -28,7 +28,7 @@ func (a *App) CreateCustomService(createStr string) error {
 	favService := []models.FavouriteService{
 		{
 			ServiceName:    serviceName,
-			BriefMethod:    methodName,
+			MethodName:     methodName,
 			JsonSchema:     defaultJsonSchema,
 			DefaultHeaders: a.makeDefaultHeaders(),
 		},

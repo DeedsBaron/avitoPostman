@@ -10,7 +10,7 @@ func (a *App) AddCustomHandlerToService(serviceName string, methodName string, m
 	err := a.repo.CreateFavouriteServiceBatch(a.ctx, []models.FavouriteService{
 		{
 			ServiceName:    serviceName,
-			BriefMethod:    methodName,
+			MethodName:     methodName,
 			JsonSchema:     "{\n}",
 			DefaultHeaders: a.makeDefaultHeaders(),
 			MethodType:     methodType,
