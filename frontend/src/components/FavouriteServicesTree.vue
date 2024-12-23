@@ -5,14 +5,14 @@ import {TreeNodeOptionsWithJsonSchema, useFavouriteServiceStore} from "@/store/f
 import {NInput, TreeOption, TreeOverrideNodeClickBehavior, useNotification} from 'naive-ui'
 import Inputter from "@/components/Inputter.vue";
 import {useServicesStore} from "@/store/services";
-import {BookStar24Filled} from '@vicons/fluent'
+import {BookStar24Filled, Add12Filled} from '@vicons/fluent'
 import {useDebounceFn} from "@vueuse/core";
 import dialogWrap from "@/helpers/dialog_wrap";
 
 
 export default defineComponent({
   name: 'FavouriteServicesTree',
-  components: {Inputter, BookStar24Filled},
+  components: {Inputter, BookStar24Filled, Add12Filled},
   setup() {
     const searchQuery = ref('')
     const favServicesStore = useFavouriteServiceStore()
@@ -206,6 +206,15 @@ export default defineComponent({
             this.notification)
       }
       this.showDropdown = false
+    },
+    handleSelectAdding(key: string | number) {
+      this.favServicesStore.setIsMouseInTree(true)
+      this.favServicesStore.handleSelectedAddingAction(key as string,
+          this.selectedNodeKey.serviceName,
+          this.selectedNodeKey.key,
+          this.showWarningDialog,
+          this.notification)
+      this.showDropdown = false
     }
   },
   computed: {
@@ -222,14 +231,32 @@ export default defineComponent({
 </script>
 
 <template>
-  <Inputter class="inputter"
-            placeholder="📦 Favourite services"
-            hoverPlaceholder="Enter service or method"
-            v-model="searchQuery">
-    <NIcon>
-      <BookStar24Filled/>
-    </NIcon>
-  </Inputter>
+  <n-flex
+      justify="space-between"
+      :wrap="false"
+      align="center"
+      :size="'small'"
+  >
+    <Inputter class="inputter"
+              placeholder="📦 Favourite services"
+              hoverPlaceholder="Enter service or method"
+              v-model="searchQuery">
+      <NIcon>
+        <BookStar24Filled/>
+      </NIcon>
+    </Inputter>
+    <n-dropdown trigger="hover"
+                :options="favServicesStore.addingActionList"
+                @select="handleSelectAdding">
+      <n-button
+          text class="rotating-button"
+          style="font-size: 28px">
+        <n-icon>
+          <Add12Filled class="rotating-icon" />
+        </n-icon>
+      </n-button>
+    </n-dropdown>
+  </n-flex>
   <n-tree @mouseover="handleMouseOver"
           @mouseout="handleMouseOut"
           class="tree"
@@ -254,7 +281,8 @@ export default defineComponent({
 
 <style>
 .tree {
-  user-select: none
+  user-select: none;
+  padding-top: 5px;
 }
 
 .n-tree-node:focus {
@@ -265,5 +293,22 @@ export default defineComponent({
   outline: none;
 }
 
+
+.rotating-button {
+  color: #404043;
+  margin-right: 4px;
+  --n-color-pressed: #73DC8C !important;
+}
+
+.rotating-icon {
+  display: inline-block; /* Necessary for transform to work */
+  transition: transform 0.7s ease-in-out; /* Smooth rotation animation */
+}
+
+/* Trigger the rotation on button hover */
+.rotating-button:hover .rotating-icon {
+  transform: rotate(90deg);
+  color: #73DC8C;
+}
 
 </style>

@@ -3,7 +3,9 @@
 import {models} from '../models';
 import {dto} from '../models';
 
-export function AddCustomHandlerToService(arg1:string,arg2:string):Promise<void>;
+export function AddCustomHandlerToService(arg1:string,arg2:string,arg3:string):Promise<void>;
+
+export function CreateCustomService(arg1:string):Promise<void>;
 
 export function CreateFavouriteService(arg1:string):Promise<void>;
 
@@ -28,5 +30,7 @@ export function SendRequest(arg1:models.HttpRequest):Promise<models.HttpResponse
 export function SyncJsonSchemaForMethod(arg1:string,arg2:string):Promise<string>;
 
 export function SyncServiceMethodsWithPaas(arg1:string):Promise<void>;
+
+export function TryToParseApicoHandlers(arg1:string):Promise<void>;
 
 export function UpdateFavouriteService(arg1:string,arg2:string,arg3:dto.UpdateRepository):Promise<void>;

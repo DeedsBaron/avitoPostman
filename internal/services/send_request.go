@@ -20,8 +20,9 @@ func (a *App) SendRequest(request models.HttpRequest) (models.HttpResponse, erro
 	}
 
 	// Set headers
-	req.Header.Set("X-Source", a.user.Login)
-	req.Header.Set("Content-Type", "application/json")
+	for _, header := range request.Headers {
+		req.Header.Set(header.Name, header.Value)
+	}
 
 	start := time.Now()
 	// Send the request

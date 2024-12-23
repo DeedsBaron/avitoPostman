@@ -38,7 +38,7 @@ export default {
           :show-collapsed-content=false
           collapse-mode="width"
           :collapsed-width="0"
-          :width="300"
+          :width="340"
           show-trigger="bar"
           content-style="padding: 24px;"
       >

@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 
 	sq "github.com/Masterminds/squirrel"
@@ -25,6 +26,15 @@ func (r Repo) UpdateFavouriteService(ctx context.Context, serviceName, methodNam
 
 	if update.MethodName != nil {
 		updFieldsMap["brief_method_name"] = *update.MethodName
+	}
+
+	if update.Headers != nil {
+		headers, err := json.Marshal(update.Headers)
+		if err != nil {
+			return fmt.Errorf("error with headers marshaling: %w", err)
+		}
+
+		updFieldsMap["headers"] = string(headers)
 	}
 
 	if update.Url != nil {

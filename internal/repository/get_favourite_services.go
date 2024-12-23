@@ -12,7 +12,7 @@ import (
 
 func (r Repo) GetFavouriteServices(ctx context.Context) ([]models.Service, error) {
 	qb := utils.PgQb().
-		Select("brief_method_name", "service_name", "json_schema", "headers", "url").
+		Select("brief_method_name", "service_name", "json_schema", "headers", "url", "method_type", "is_apico").
 		From(favouriteTable).
 		OrderBy("service_name")
 
@@ -30,9 +30,10 @@ func (r Repo) GetFavouriteServices(ctx context.Context) ([]models.Service, error
 	services := make(map[string]*models.Service)
 
 	for rows.Next() {
-		var methodName, serviceName, jsonSchema, rawHeaders string
+		var methodName, serviceName, jsonSchema, rawHeaders, methodType string
+		var isApico bool
 		var rawUrl sql.NullString
-		err := rows.Scan(&methodName, &serviceName, &jsonSchema, &rawHeaders, &rawUrl)
+		err := rows.Scan(&methodName, &serviceName, &jsonSchema, &rawHeaders, &rawUrl, &methodType, &isApico)
 		if err != nil {
 			return nil, fmt.Errorf("rows.Scan: %w", err)
 		}
@@ -63,6 +64,8 @@ func (r Repo) GetFavouriteServices(ctx context.Context) ([]models.Service, error
 			JsonSchema: jsonSchema,
 			Headers:    headers,
 			Url:        &url,
+			MethodType: methodType,
+			IsApico:    isApico,
 		})
 	}
 

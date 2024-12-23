@@ -76,6 +76,11 @@ func setEnvs() error {
 		return err
 	}
 
+	err = os.Setenv("SERVICE_API_COMPOSITION_STORAGE_URL", "https://prod.k.avito.ru/service-api-composition-storage")
+	if err != nil {
+		return err
+	}
+
 	return nil
 }
 

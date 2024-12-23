@@ -6,3 +6,6 @@ name = "atlas"
 
 [[dependencies]]
 name = "service-schema"
+
+[[dependencies]]
+name = "api-composition-storage"

@@ -14,8 +14,10 @@ import (
 	"go.avito.ru/gl/briefrpc"
 	"go.avito.ru/gl/transport-http/v2"
 
+	acsClient "AvitoPostman/internal/clients/api-composition-storage"
 	atlasClient "AvitoPostman/internal/clients/atlas"
 	schemaClient "AvitoPostman/internal/clients/service-schema"
+	"AvitoPostman/internal/generated/rpc/clients/api_composition_storage"
 	"AvitoPostman/internal/generated/rpc/clients/atlas"
 	"AvitoPostman/internal/generated/rpc/clients/service_schema"
 	"AvitoPostman/internal/models"
@@ -42,6 +44,7 @@ func (a *App) Init() error {
 	// а логин инициализируется только после полного запуска фронта
 	a.atlasClient = atlasClient.New(client_factory.New[atlas.Server](transoptOption))
 	a.schemaCli = schemaClient.New(client_factory.New[service_schema.Server](transoptOption))
+	a.apiSchemaStorageCli = acsClient.New(client_factory.New[api_composition_storage.Server](transoptOption))
 
 	err = a.initHttpClientExecutor()
 	if err != nil {

@@ -4,6 +4,7 @@ export namespace dto {
 	    JsonSchema?: string;
 	    MethodName?: string;
 	    Url?: models.Url;
+	    Headers: models.Header[];
 	
 	    static createFrom(source: any = {}) {
 	        return new UpdateRepository(source);
@@ -14,6 +15,7 @@ export namespace dto {
 	        this.JsonSchema = source["JsonSchema"];
 	        this.MethodName = source["MethodName"];
 	        this.Url = this.convertValues(source["Url"], models.Url);
+	        this.Headers = this.convertValues(source["Headers"], models.Header);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -74,6 +76,8 @@ export namespace models {
 	    JsonSchema: string;
 	    Headers: Header[];
 	    Url?: Url;
+	    MethodType: string;
+	    IsApico: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new BriefMethods(source);
@@ -85,6 +89,8 @@ export namespace models {
 	        this.JsonSchema = source["JsonSchema"];
 	        this.Headers = this.convertValues(source["Headers"], Header);
 	        this.Url = this.convertValues(source["Url"], Url);
+	        this.MethodType = source["MethodType"];
+	        this.IsApico = source["IsApico"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -109,7 +115,7 @@ export namespace models {
 	export class HttpRequest {
 	    Url: string;
 	    RequestBody: string;
-	    Headers: string[];
+	    Headers: Header[];
 	
 	    static createFrom(source: any = {}) {
 	        return new HttpRequest(source);
@@ -119,8 +125,26 @@ export namespace models {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.Url = source["Url"];
 	        this.RequestBody = source["RequestBody"];
-	        this.Headers = source["Headers"];
+	        this.Headers = this.convertValues(source["Headers"], Header);
 	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
 	}
 	export class HttpResponse {
 	    JsonSchema: string;

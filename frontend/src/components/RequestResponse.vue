@@ -9,12 +9,13 @@ import {useNotification} from "naive-ui";
 import MonacoEditor from "@/components/MonacoEditor.vue";
 import UrlInputter from "@/components/UrlInputter.vue";
 import {Copy, CopyOutline} from '@vicons/ionicons5'
-import {BookStar24Filled} from "@vicons/fluent";
-import {DoneOutlineSharp} from "@vicons/material";
+import {BookStar24Filled,Checkmark12Filled} from "@vicons/fluent";
 import {useDebounceFn} from "@vueuse/core";
+import {models} from "../../wailsjs/go/models";
+
 
 export default defineComponent({
-  components: {BookStar24Filled, UrlInputter, MonacoEditor, Inputter, EnvChooser, Copy, CopyOutline,DoneOutlineSharp},
+  components: {BookStar24Filled, UrlInputter, MonacoEditor, Inputter, EnvChooser, Copy, CopyOutline,Checkmark12Filled},
   name: 'RequestResponse',
   setup() {
     const favStore = useFavouriteServiceStore()
@@ -47,7 +48,7 @@ export default defineComponent({
       isCopyIconClicked,
       Copy,
       CopyOutline,
-      DoneOutlineSharp,
+      Checkmark12Filled,
     }
   },
   computed: {
@@ -60,7 +61,8 @@ export default defineComponent({
     handleClick() {
       const url = this.favStore.getUrl
       if (url) {
-        this.responseStore.fetchResponse(url, this.favStore.selectedNodeInfo.jsonSchema, this.notification)
+        this.responseStore.fetchResponse(url, this.favStore.selectedNodeInfo.jsonSchema,
+            this.favStore.selectedNodeInfo.headers as models.Header[], this.notification)
       }
     },
     generateCurl() {
@@ -166,7 +168,7 @@ export default defineComponent({
                 cURL
               </div>
               <n-icon class="curl-icon smooth-icon"
-                      :component="isCopyIconClicked ? DoneOutlineSharp : isCopyIconHovered ? Copy : CopyOutline"
+                      :component="isCopyIconClicked ? Checkmark12Filled : isCopyIconHovered ? Copy : CopyOutline"
                       color="#73DC8C"
               />
             </n-flex>

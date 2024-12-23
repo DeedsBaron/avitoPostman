@@ -15,6 +15,8 @@ func (r Repo) InitTable(ctx context.Context) error {
 		json_schema text,
 		headers jsonb,
 		url jsonb,
+		method_type text,
+		is_apico boolean default false,
 		constraint unique_service_method unique (service_name, brief_method_name)
 	);`
 

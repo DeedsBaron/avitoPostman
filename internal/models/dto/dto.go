@@ -88,4 +88,5 @@ type UpdateRepository struct {
 	JsonSchema *string
 	MethodName *string
 	Url        *models.Url
+	Headers    []models.Header
 }

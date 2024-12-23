@@ -3,17 +3,36 @@ package services
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"log"
+	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
+	"github.com/getkin/kin-openapi/openapi3"
+
+	"AvitoPostman/internal/clients/service-schema"
 	"AvitoPostman/internal/models"
 	"AvitoPostman/internal/models/dto"
+)
+
+const (
+	schemaYamlKey = "schema.yaml"
 )
 
 func (a *App) CreateFavouriteService(serviceName string) error {
 	docs, err := a.schemaCli.ListBriefMethodsByServiceName(a.ctx, serviceName)
 	if err != nil {
+		if errors.Is(service_schema.ErrBriefMethodsNotExist, err) {
+			err = a.TryToParseApicoHandlers(serviceName)
+			if err != nil {
+				return fmt.Errorf("для указанного сервиса не удалось получить данные об apico ручках: %w", err)
+			}
+
+			return nil
+		}
 		return fmt.Errorf("schemaCli.ListBriefMethodsByServiceName: %w", err)
 	}
 
@@ -33,6 +52,8 @@ func (a *App) CreateFavouriteService(serviceName string) error {
 			BriefMethod:    method.Name,
 			JsonSchema:     prettyJSON.String(),
 			DefaultHeaders: a.makeDefaultHeaders(),
+			IsApico:        false,
+			MethodType:     http.MethodPost,
 		})
 	}
 
@@ -109,6 +130,10 @@ func dtoToString(service dto.RpcDoc, dto string, level int) string {
 }
 
 func (a *App) makeDefaultHeaders() []models.Header {
+	if a.user == nil {
+		return nil
+	}
+
 	return []models.Header{
 		{Name: models.HeaderNameContentType, Value: models.HeaderValueApplicationJSON},
 		{Name: models.HeaderNameXSource, Value: a.user.Login},
@@ -179,3 +204,169 @@ func (a *App) makeDefaultHeaders() []models.Header {
 //
 //	return res.String()
 //}
+
+func (a *App) TryToParseApicoHandlers(serviceName string) error {
+	pathToApicoSchema, err := a.apiSchemaStorageCli.GetApicoFileMappingByServiceName(a.ctx, serviceName)
+	if err != nil {
+		return fmt.Errorf("apiSchemaStorageCli.GetApicoFileMappingByServiceName: %w", err)
+	}
+
+	loader := openapi3.NewLoader()
+	loader.IsExternalRefsAllowed = true
+
+	// устанавливаем кастомную рид функцию для того, чтобы все $ref в файликах могли быть зарезолвлены
+	loader.ReadFromURIFunc = readFromURIFunc(pathToApicoSchema)
+
+	// проходимся по всем путям
+	for k, _ := range pathToApicoSchema {
+		if k != "/"+schemaYamlKey {
+			continue
+		}
+
+		// нас интересует только содержимое schema.yaml, тк именно там указаны все пути, все $ref будут подтянуты именно
+		// в этот файлик
+		doc, err := loader.LoadFromFile(k)
+		if err != nil {
+			return fmt.Errorf("не удалось получить информацию из schema.yaml: %w", err)
+		}
+
+		favServices := a.parseDoc(doc, serviceName)
+
+		if err := a.repo.CreateFavouriteServiceBatch(a.ctx, favServices); err != nil {
+			return fmt.Errorf("CreateFavouriteServiceBatch: %w", err)
+		}
+	}
+
+	return nil
+}
+
+func readFromURIFunc(base64Files map[string]models.ApicoSchema) openapi3.ReadFromURIFunc {
+	return func(loader *openapi3.Loader, ref *url.URL) ([]byte, error) {
+		path := ref.String()
+
+		apicoSchema, exists := base64Files[path]
+		if !exists {
+			return nil, fmt.Errorf("file not found in memory: %s", path)
+		}
+
+		return apicoSchema.Base64File, nil
+	}
+}
+
+// parseDoc extracts and resolves JSON examples for request bodies from the OpenAPI document, parses headers and params info
+func (a *App) parseDoc(doc *openapi3.T, serviceName string) []models.FavouriteService {
+	favServices := make([]models.FavouriteService, 0, len(doc.Paths))
+
+	for path, pathItem := range doc.Paths {
+		for method, operation := range pathItem.Operations() {
+			favService := models.FavouriteService{
+				ServiceName: serviceName,
+				IsApico:     true,
+			}
+
+			operationKey := fmt.Sprintf("%s %s", method, path)
+
+			favService.MethodType = method
+			favService.BriefMethod = strings.TrimPrefix(path, "/")
+
+			// Extract request body
+			if operation.RequestBody != nil && operation.RequestBody.Value != nil {
+				for mediaType, content := range operation.RequestBody.Value.Content {
+					if mediaType == "application/json" {
+						example, err := generateExample(content.Schema)
+						if err != nil {
+							log.Printf("Error generating request example for %s: %v", operationKey, err)
+							continue
+						}
+
+						exampleJSON, err := json.MarshalIndent(example, "", "  ")
+						if err != nil {
+							log.Printf("Error marshaling request example for %s: %v", operationKey, err)
+							continue
+						}
+
+						favService.JsonSchema = string(exampleJSON)
+					}
+				}
+			}
+
+			// Extract query parameters
+			queryParams := make(map[string]interface{})
+			headerParams := make([]models.Header, 0, len(operation.Parameters))
+			for _, paramRef := range operation.Parameters {
+				if paramRef.Value == nil {
+					continue
+				}
+				param := paramRef.Value
+				if param.In == "query" {
+					// Handle query parameter
+					defaultValue := param.Schema.Value.Default
+					queryParams[param.Name] = defaultValue
+					if len(param.Schema.Value.Enum) > 0 {
+						queryParams[param.Name] = param.Schema.Value.Enum[0]
+					}
+				} else if param.In == "header" {
+					// Handle header parameter
+					headerParams = append(headerParams, models.Header{
+						Name:  param.Name,
+						Value: fmt.Sprintf("%v", param.Schema.Value.Type),
+					})
+				}
+			}
+
+			favService.DefaultHeaders = append(a.makeDefaultHeaders(), headerParams...)
+
+			favServices = append(favServices, favService)
+		}
+	}
+
+	return favServices
+}
+
+func generateExample(schema *openapi3.SchemaRef) (interface{}, error) {
+	if schema == nil || schema.Value == nil {
+		return nil, nil
+	}
+
+	schemaValue := schema.Value
+	switch schemaValue.Type {
+	case "object":
+		result := make(map[string]interface{})
+		for prop, propSchema := range schemaValue.Properties {
+			propExample, err := generateExample(propSchema)
+			if err != nil {
+				return nil, err
+			}
+			result[prop] = propExample
+		}
+		return result, nil
+
+	case "array":
+		if schemaValue.Items != nil {
+			itemExample, err := generateExample(schemaValue.Items)
+			if err != nil {
+				return nil, err
+			}
+			return []interface{}{itemExample}, nil
+		}
+		return []interface{}{}, nil
+
+	case "string":
+		if len(schemaValue.Enum) > 0 {
+			return schemaValue.Enum[0], nil
+		}
+		return "", nil
+
+	case "number":
+		return 0.0, nil
+
+	case "integer":
+		return 0, nil
+
+	case "boolean":
+		return false, nil
+
+	default:
+		return nil, nil
+	}
+}

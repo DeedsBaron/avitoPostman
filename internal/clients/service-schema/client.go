@@ -1,13 +1,16 @@
-package atlas
+package service_schema
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	schemaClient "AvitoPostman/internal/generated/rpc/clients/service_schema"
 	"AvitoPostman/internal/models/dto"
 	"AvitoPostman/internal/utils"
 )
+
+var ErrBriefMethodsNotExist = errors.New("для указанного сервиса бриф схема не существует")
 
 type Client struct {
 	client schemaClient.Client
@@ -38,12 +41,8 @@ func (c *Client) ListBriefMethodsByServiceName(ctx context.Context, serviceName 
 		}
 	}
 
-	if resp.Docs == nil {
-		return dto.Docs{}, fmt.Errorf("для указанного сервиса бриф схема не существует")
-	}
-
-	if resp.Docs.RpcService == nil {
-		return dto.Docs{}, fmt.Errorf("resp.Docs.RpcService is nil")
+	if resp.Docs == nil || resp.Docs.RpcService == nil {
+		return dto.Docs{}, ErrBriefMethodsNotExist
 	}
 
 	return convertDocsToDto(resp.Docs), nil

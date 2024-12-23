@@ -15,6 +15,8 @@ type BriefMethods struct {
 	JsonSchema string
 	Headers    []Header
 	Url        *Url
+	MethodType string
+	IsApico    bool
 }
 
 type FavouriteList struct {
@@ -26,6 +28,8 @@ type FavouriteService struct {
 	BriefMethod    string
 	JsonSchema     string
 	DefaultHeaders []Header
+	MethodType     string
+	IsApico        bool
 }
 
 type User struct {
@@ -37,7 +41,7 @@ type User struct {
 type HttpRequest struct {
 	Url         string
 	RequestBody string
-	Headers     []string
+	Headers     []Header
 }
 
 type HttpResponse struct {

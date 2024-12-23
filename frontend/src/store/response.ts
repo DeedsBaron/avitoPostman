@@ -21,12 +21,14 @@ export const useResponseStore = defineStore('responseStore', {
         fetchResponse(
             url: string,
             requestBody: string,
+            headers: models.Header[],
             notification: ReturnType<typeof useNotification>) {
-            SendRequest({
+
+            SendRequest(new models.HttpRequest({
                 Url: url,
                 RequestBody: requestBody,
-                Headers: [],
-            }).then(result => {
+                Headers: headers,
+            })).then(result => {
                 console.log('send req', result)
                 this.response = result
             }).catch(error => {

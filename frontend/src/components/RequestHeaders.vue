@@ -5,6 +5,7 @@ import {useFavouriteServiceStore} from "@/store/fauvoriteServices";
 import {models} from "../../wailsjs/go/models";
 import Header = models.Header;
 import {TrashCan} from '@vicons/carbon'
+import {useNotification} from "naive-ui";
 
 export default defineComponent({
   components: {TrashCan},
@@ -12,20 +13,14 @@ export default defineComponent({
   setup() {
     const {theme, changeTheme} = useConfig()
     const favStore = useFavouriteServiceStore()
+    const notification = useNotification()
     const updateHeader = (index: number, field: keyof Header , value: string) => {
       console.log('called update HEader', index, field, value)
-      favStore.updateHeader(index, field, value);
-      checkAndDeleteHeader(index);
-    };
-    const checkAndDeleteHeader = (index: number) => {
-      // const header = favStore.selectedHeaders[index];
-      // if (header.name.trim() === '' && header.value.trim() === '' && favStore.selectedHeaders.length > 1) {
-      //   favStore.deleteHeader(index);
-      // }
+      favStore.updateHeader(index, field, value, notification);
     };
 
     const handleDelete = (index: number) => {
-      favStore.deleteHeader(index);
+      favStore.deleteHeader(index, notification);
     };
 
     const handleAdd = () => {
@@ -35,7 +30,6 @@ export default defineComponent({
     return {
       handleAdd,
       handleDelete,
-      checkAndDeleteHeader,
       updateHeader,
       theme,
       changeTheme,
@@ -47,7 +41,7 @@ export default defineComponent({
 
 <template>
   <n-flex
-      v-for="(header, index) in favStore.selectedNodeInfo.headers" :key="header.name"
+      v-for="(header, index) in favStore.selectedNodeInfo.headers" :key="index"
       class="header-wrap"
       justify="start"
       :wrap="false"
@@ -57,11 +51,14 @@ export default defineComponent({
     <n-input round
              placeholder="Name"
              :value="header.name"
-             @update:value="(newName: any) => updateHeader(index, 'name', newName)"
+             :key="'name-' + index"
+             @update:value="(newValue: any) => updateHeader(index, 'name', newValue)"
     >
     </n-input>
     <n-input round
+             placeholder="Value"
              :value="header.value"
+             :key="'value-' + index"
              @update:value="(newValue: any) => updateHeader(index, 'value', newValue)"
     >
     </n-input>

@@ -23,6 +23,9 @@ export const ENV_LIST = [
 export const ACTION_DELETE = 'delete'
 export const ACTION_SYNC = 'sync'
 export const ACTION_ADD_HANDLER = 'add_handler'
+export const ACTION_ADD_SERVICE = 'add_service'
+export const ACTION_IMPORT_FROM_CURL = 'import_from_curl'
+
 
 
 export const SERVICE_ACTIONS_LIST = [
@@ -39,6 +42,17 @@ export const SERVICE_ACTIONS_LIST = [
         label: 'Add custom handler',
         key: ACTION_ADD_HANDLER,
     }
+]
+
+export const ADDING_ACTIONS_LIST = [
+    {
+        label: 'Add custom service',
+        key: ACTION_ADD_SERVICE,
+    },
+    {
+        label: 'Import from cURL',
+        key: ACTION_IMPORT_FROM_CURL,
+    },
 ]
 
 export const METHODS_ACTIONS_LIST = [

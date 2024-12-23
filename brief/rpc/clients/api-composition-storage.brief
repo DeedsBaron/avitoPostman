@@ -1,0 +1,14 @@
+service "api-composition-storage"
+
+//brief:tag info
+idempotent rpc getServiceSchema (GetServiceSchemaIn) GetServiceSchemaOut `get raw service schema files`
+
+message GetServiceSchemaIn {
+    appName string `i.e. layout`
+}
+message GetServiceSchemaOut {
+    serviceSchema *ServiceSchema
+}
+message ServiceSchema {
+    schema map[string]bytes `fs (absolute file path -> content), file "/schema.yaml" must be in root`
+}

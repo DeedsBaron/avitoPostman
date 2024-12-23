@@ -18,6 +18,10 @@ type schemaCli interface {
 	ListBriefMethodsByServiceName(ctx context.Context, serviceName string) (dto.Docs, error)
 }
 
+type apiSchemaStorageCli interface {
+	GetApicoFileMappingByServiceName(ctx context.Context, serviceName string) (map[string]models.ApicoSchema, error)
+}
+
 type repo interface {
 	InitTable(ctx context.Context) error
 	GetFavouriteServicesGroupedByServiceName(ctx context.Context) (map[string]struct{}, error)
@@ -34,11 +38,12 @@ type httpClientExecutor interface {
 
 // App struct
 type App struct {
-	ctx          context.Context
-	repo         repo
-	atlasClient  atlasCli
-	schemaCli    schemaCli
-	httpExecutor httpClientExecutor
+	ctx                 context.Context
+	repo                repo
+	atlasClient         atlasCli
+	schemaCli           schemaCli
+	apiSchemaStorageCli apiSchemaStorageCli
+	httpExecutor        httpClientExecutor
 
 	user *models.User
 
