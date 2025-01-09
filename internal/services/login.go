@@ -5,14 +5,13 @@ import (
 	"crypto/tls"
 	"errors"
 	"fmt"
+	"go.avito.ru/gl/transport-http/v2"
 	"log"
 	"net/http"
 	"os"
 	"os/exec"
 	"regexp"
-
-	"go.avito.ru/gl/briefrpc"
-	"go.avito.ru/gl/transport-http/v2"
+	"time"
 
 	acsClient "AvitoPostman/internal/clients/api-composition-storage"
 	atlasClient "AvitoPostman/internal/clients/atlas"
@@ -23,6 +22,7 @@ import (
 	"AvitoPostman/internal/models"
 	"AvitoPostman/internal/utils"
 	"AvitoPostman/internal/utils/client_factory"
+	"go.avito.ru/gl/briefrpc"
 )
 
 func (a *App) Login() error {
@@ -35,16 +35,23 @@ func (a *App) Login() error {
 	}
 
 	// Clients
-	transoptOption := briefrpc.WithAppendTransportOptions(
+	transportOption := briefrpc.WithAppendTransportOptions(
 		transport.WithAppName(a.user.Login),
 		transport.WithTLSCertificateFiles(a.user.CrtCertPath, a.user.KeyCertPath),
+		transport.WithBreakerEnabled(false),
+		transport.WithTimeout(60*time.Second),
+		transport.WithConnectionTimeout(3*time.Second),
+		transport.WithTLSHandshakeTimeout(5*time.Second),
+		transport.WithKeepAliveTimeout(5*time.Minute),
+		transport.WithDnsResolveTimeout(3*time.Second),
+		transport.WithOnlyIPV4(true),
 	)
 
 	// инициализация клиентов происходит тут а не в Startup, поскольку нужны серты, а их можно достать только после логина,
 	// а логин инициализируется только после полного запуска фронта
-	a.atlasClient = atlasClient.New(client_factory.New[atlas.Server](transoptOption))
-	a.schemaCli = schemaClient.New(client_factory.New[service_schema.Server](transoptOption))
-	a.apiSchemaStorageCli = acsClient.New(client_factory.New[api_composition_storage.Server](transoptOption))
+	a.atlasClient = atlasClient.New(client_factory.New[atlas.Server](transportOption))
+	a.schemaCli = schemaClient.New(client_factory.New[service_schema.Server](transportOption))
+	a.apiSchemaStorageCli = acsClient.New(client_factory.New[api_composition_storage.Server](transportOption))
 
 	err = a.initHttpClientExecutor()
 	if err != nil {
@@ -105,7 +112,7 @@ func avitoLogin() (*models.User, error) {
 		return nil, errors.New("avito command not found in sh $PATH, please add it and reload the app")
 	}
 
-	loginCmd := exec.Command("/bin/sh", "-c", "avito login")
+	loginCmd := exec.Command("/bin/sh", "-c", "avito login --skip-self-update")
 	stdout.Reset()
 	stderr.Reset()
 	loginCmd.Stdout = &stdout
