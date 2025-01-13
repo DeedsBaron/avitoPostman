@@ -164,15 +164,14 @@ export default defineComponent({
 <style>
 .monaco-wrap {
   pointer-events: none;
-  height: 90vh;
+  height: 83vh;
   width: 100%;
   position: relative;
+  overflow: hidden;
 }
+
 .monaco-wrap.enabled {
   pointer-events: auto;
-  height: 90vh;
-  width: 100%;
-  position: relative;
 }
 .monaco-editor-overlaymessage { display: none !important; }
 </style>

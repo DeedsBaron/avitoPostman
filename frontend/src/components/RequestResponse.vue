@@ -111,7 +111,8 @@ export default defineComponent({
   </n-flex>
   <n-split class="resize-group"
            :min="0.25"
-           :max="0.75">
+           :max="0.75"
+  >
     <template #1>
       <div class="header">
         <n-flex justify="start"
@@ -198,8 +199,10 @@ export default defineComponent({
 <style>
 .resize-group {
   background-color: #231F1F;
-  border-radius: 15px;
-  height: 90vh;
+  border-top-left-radius: 15px;
+  border-top-right-radius: 15px;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .text-wrap {

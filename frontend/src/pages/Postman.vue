@@ -29,42 +29,32 @@ export default {
 </script>
 
 <template>
-    <n-layout
-        class="layout"
-        has-sider
-        :native-scrollbar="true"
-    >
+  <n-layout style="height: 100vh">
+    <n-layout has-sider position="absolute">
       <n-layout-sider
           :show-collapsed-content=false
           collapse-mode="width"
           :collapsed-width="0"
           :width="340"
           show-trigger="bar"
-          content-style="padding: 24px;"
+          content-style="padding: 24px 0px 0px 24px"
+          :native-scrollbar="false"
       >
-        <n-scrollbar style="max-height: 95vh">
-            <ServicesLister></ServicesLister>
-            <FavouriteServicesTree></FavouriteServicesTree>
-        </n-scrollbar>
+        <ServicesLister></ServicesLister>
+        <FavouriteServicesTree></FavouriteServicesTree>
       </n-layout-sider>
       <n-layout-content
-          content-style="padding: 24px;">
+          class="content"
+          content-style="padding: 24px 24px 0px 24px; overflow: hidden"
+          :native-scrollbar="true"
+      >
         <n-flex vertical justify="space-around" :size="10">
           <RequestResponse class="rr"></RequestResponse>
         </n-flex>
       </n-layout-content>
     </n-layout>
+  </n-layout>
 </template>
 
 <style scoped>
-
-.sider {
-  display: flex;
-  flex-direction: column;
-  overflow: auto;
-}
-
-.rr{
-  max-height: 100vh;
-}
 </style>
