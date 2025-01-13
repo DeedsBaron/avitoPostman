@@ -278,6 +278,9 @@ func (a *App) parseDoc(doc *openapi3.T, serviceName string) []models.FavouriteSe
 			if operation.RequestBody != nil && operation.RequestBody.Value != nil {
 				for mediaType, content := range operation.RequestBody.Value.Content {
 					if mediaType == "application/json" {
+						if path == "/web/1/abd/management/applications/partner/action/apply" {
+							fmt.Printf("zalupa")
+						}
 						example, err := generateExample(content.Schema)
 						if err != nil {
 							log.Printf("Error generating request example for %s: %v", operationKey, err)

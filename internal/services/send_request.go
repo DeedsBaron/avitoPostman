@@ -13,8 +13,8 @@ import (
 )
 
 func (a *App) SendRequest(request models.HttpRequest) (models.HttpResponse, error) {
-	// Create HTTP POST request
-	req, err := http.NewRequest("POST", request.Url, bytes.NewBuffer([]byte(request.RequestBody)))
+	// Create HTTP request
+	req, err := http.NewRequest(request.MethodType, request.Url, bytes.NewBuffer([]byte(request.RequestBody)))
 	if err != nil {
 		return models.HttpResponse{}, fmt.Errorf("newRequest: %w", err)
 	}

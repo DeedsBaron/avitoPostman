@@ -51,8 +51,7 @@ export default defineComponent({
     const handleClick = () => {
       const url = favStore.getUrl
       if (url) {
-        responseStore.fetchResponse(url, favStore.selectedNodeInfo.jsonSchema,
-            favStore.selectedNodeInfo.headers as models.Header[], notification)
+        responseStore.fetchResponse(url, favStore.selectedNodeInfo, notification)
       }
     }
 

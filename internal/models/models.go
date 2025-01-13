@@ -41,6 +41,7 @@ type User struct {
 type HttpRequest struct {
 	Url         string
 	RequestBody string
+	MethodType  string
 	Headers     []Header
 }
 

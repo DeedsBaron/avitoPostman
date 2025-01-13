@@ -85,6 +85,13 @@ export default defineComponent({
   font-style: normal;
 }
 
+@font-face {
+  font-family: 'SansSerif';
+  src: url('./assets/fonts/MartianMono-StdLt.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+}
+
 body {
   font-family: 'Mono', monospace;
   background-color: #1C1818;

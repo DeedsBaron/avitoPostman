@@ -5,6 +5,7 @@ import {h} from "vue";
 import NotificationError from "../components/NotificationError.vue";
 import {Now} from "@/helpers/utils";
 import {models} from "../../wailsjs/go/models";
+import {NodeInfo} from "@/store/fauvoriteServices";
 
 export const useResponseStore = defineStore('responseStore', {
     state: () => ({
@@ -20,14 +21,14 @@ export const useResponseStore = defineStore('responseStore', {
     actions: {
         fetchResponse(
             url: string,
-            requestBody: string,
-            headers: models.Header[],
+            nodeInfo: NodeInfo,
             notification: ReturnType<typeof useNotification>) {
-
+            console.log('node info ', nodeInfo)
             SendRequest(new models.HttpRequest({
                 Url: url,
-                RequestBody: requestBody,
-                Headers: headers,
+                RequestBody: nodeInfo.jsonSchema,
+                Headers: nodeInfo.headers,
+                MethodType: nodeInfo.methodType,
             })).then(result => {
                 console.log('send req', result)
                 this.response = result

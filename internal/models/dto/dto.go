@@ -87,6 +87,7 @@ type ConstValue struct {
 type UpdateRepository struct {
 	JsonSchema *string
 	MethodName *string
+	MethodType *string
 	Url        *models.Url
 	Headers    []models.Header
 }

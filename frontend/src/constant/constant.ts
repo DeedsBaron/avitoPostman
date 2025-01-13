@@ -1,3 +1,6 @@
+import {h} from "vue";
+import {NInput} from "naive-ui";
+
 export const LOCAL = 'local'
 export const STAGING = 'staging'
 export const PROD = 'prod'
@@ -26,7 +29,32 @@ export const ACTION_ADD_HANDLER = 'add_handler'
 export const ACTION_ADD_SERVICE = 'add_service'
 export const ACTION_IMPORT_FROM_CURL = 'import_from_curl'
 
+export const METHOD_TYPE_GET = 'GET'
+export const METHOD_TYPE_HEAD = 'HEAD'
+export const METHOD_TYPE_POST = 'POST'
+export const METHOD_TYPE_PUT = 'PUT'
+export const METHOD_TYPE_PATCH = 'PATCH'
+export const METHOD_TYPE_DELETE = 'DELETE'
+export const METHOD_TYPE_OPTIONS = 'OPTIONS'
 
+export const METHOD_TYPE_COLOR_MAP: { [key: string]: string } = {
+    [METHOD_TYPE_GET]: '#73DC8C',
+    [METHOD_TYPE_HEAD]: '#73DC8C',
+    [METHOD_TYPE_POST]: '#DCDE52',
+    [METHOD_TYPE_PUT]: '#FFA24E',
+    [METHOD_TYPE_PATCH]: '#FFA24E',
+    [METHOD_TYPE_DELETE]: '#FF665B',
+    [METHOD_TYPE_OPTIONS]: '#8CB4CD',
+}
+
+export const METHODS_TYPE = Object.keys(METHOD_TYPE_COLOR_MAP).map((key: string) => ({
+    label: () => h("span", {
+        style: {
+            color: METHOD_TYPE_COLOR_MAP[key]
+        },
+    }, key),
+    key,
+}))
 
 export const SERVICE_ACTIONS_LIST = [
     {

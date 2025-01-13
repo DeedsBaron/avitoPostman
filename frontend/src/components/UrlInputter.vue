@@ -4,13 +4,15 @@ import {splitByFirstOccurrence} from "@/helpers/utils.js"
 import {useFavouriteServiceStore} from "@/store/fauvoriteServices";
 import {useNotification} from "naive-ui";
 import {Reload} from "@vicons/ionicons5";
+import {ArrowDropDownOutlined} from "@vicons/material";
 
 import {SplitterGroup} from "radix-vue";
 import {useDebounceFn} from "@vueuse/core";
+import {METHOD_TYPE_COLOR_MAP, METHOD_TYPE_GET} from "@/constant/constant";
 
 export default {
   name: "UrlInputter",
-  components: {SplitterGroup, Reload},
+  components: {SplitterGroup, Reload, ArrowDropDownOutlined},
   props: {
     placeholder: {
       type: String,
@@ -212,12 +214,27 @@ export default {
             this.favStore.getSelectedEnv ? this.favStore.getSelectedEnv.key : '', this.notification)
       }, 1500)()
     },
+    methodType() {
+      if (this.favStore.selectedNodeInfo.methodType)
+        return this.favStore.selectedNodeInfo.methodType
+      return METHOD_TYPE_GET
+    },
+    handleSelect(key: string | number) {
+      if (key) {
+        if (this.favStore.selectedNodeInfo.methodType !== key) {
+          this.favStore.updateMethodType(key as string, this.notification)
+        }
+      }
+    },
   },
   computed: {
+    METHOD_TYPE_COLOR_MAP() {
+      return METHOD_TYPE_COLOR_MAP
+    },
     disabled() {
       console.log('computed disabled', !this.favStore.getSelectedEnv || this.favStore.selectedNodeInfo.methodName == '')
       return !this.favStore.getSelectedEnv || this.favStore.selectedNodeInfo.methodName == '';
-    }
+    },
   },
   mounted() {
     this.updateHTML(false)
@@ -230,30 +247,55 @@ export default {
        @mouseover="handleMouseOver"
        @mouseout="handleMouseOut"
        :class="disabled ? 'disabled' : ''">
-      <div
-          :contenteditable="disabled ? 'false' : 'true'"
-          class="urlInputter"
-          :class="isEmpty ? 'empty' : ''"
-          @input="(event: any) => handleInput(event)"
-          :data-placeholder="currentPlaceholder"
-          ref="editableDiv">
-      </div>
-      <n-tooltip trigger="hover">
-        <template #trigger>
-          <n-button
-              class="reload-button"
-              text
-              style="font-size: 24px"
-              @mousedown.prevent
-              @click="favStore.setDefaultUrlQuery"
+    <n-dropdown
+        class="method-dropdown"
+        trigger="click"
+        :options=favStore.methodTypes
+        @select=handleSelect
+        :show-arrow="true"
+    >
+      <div class="text-wrap-method">
+        <div class="text-method-type">
+          <n-flex
+              :size=0
+              align="center"
           >
-            <n-icon>
-              <Reload />
-            </n-icon>
-          </n-button>
-        </template>
-        Cгенерировать URL
-      </n-tooltip>
+            <span class="text-method-span"
+                  :style="{color: disabled ? '' : METHOD_TYPE_COLOR_MAP[methodType()]}">
+              {{methodType()}}
+            </span>
+            <NIcon :size=20
+                   :color="disabled ? '' : METHOD_TYPE_COLOR_MAP[methodType()]">
+              <ArrowDropDownOutlined/>
+            </NIcon>
+          </n-flex>
+        </div>
+      </div>
+    </n-dropdown>
+    <div
+        :contenteditable="disabled ? 'false' : 'true'"
+        class="urlInputter"
+        :class="isEmpty ? 'empty' : ''"
+        @input="(event: any) => handleInput(event)"
+        :data-placeholder="currentPlaceholder"
+        ref="editableDiv">
+    </div>
+    <n-tooltip trigger="hover">
+      <template #trigger>
+        <n-button
+            class="reload-button"
+            text
+            style="font-size: 24px"
+            @mousedown.prevent
+            @click="favStore.setDefaultUrlQuery"
+        >
+          <n-icon>
+            <Reload />
+          </n-icon>
+        </n-button>
+      </template>
+      Cгенерировать URL
+    </n-tooltip>
   </div>
 </template>
 
@@ -313,6 +355,27 @@ export default {
   pointer-events: none;
   user-select: none;
   position: absolute;
+}
+
+.text-wrap-method {
+  user-select: none;
+  cursor: pointer;
+  border-radius: 10px;
+  padding-left: 5px;
+  margin-right: 5px;
+}
+
+.text-wrap-method:hover {
+  background-color: #323030;
+}
+
+.text-method-type {
+  margin: 1px 1px;
+}
+
+.text-method-span,
+.method-dropdown {
+  font-family: 'SansSerif', sans-serif;
 }
 
 </style>

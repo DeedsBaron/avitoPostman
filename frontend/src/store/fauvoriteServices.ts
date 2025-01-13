@@ -24,6 +24,7 @@ import {
     METHODS_ACTIONS_LIST,
     PROD,
     SERVICE_ACTIONS_LIST,
+    METHODS_TYPE,
     STAGING,
 } from "@/constant/constant";
 import {dto, models} from "../../wailsjs/go/models";
@@ -91,6 +92,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
         servicesActionList: wrapWithTooltip(SERVICE_ACTIONS_LIST),
         methodsActionList: METHODS_ACTIONS_LIST,
         addingActionList: ADDING_ACTIONS_LIST,
+        methodTypes: METHODS_TYPE,
 
         selectedEnv: null as {label: string, key: string, url: string} | null,
         env: ENV_LIST
@@ -108,9 +110,10 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
         getEnv: (state) => state.env,
         getUrl: (state) => {
             if (state.selectedEnv?.key && state.selectedNodeInfo?.envToUrlMap) {
-               return state.selectedNodeInfo.envToUrlMap[state.selectedEnv.key];
+                return state.selectedNodeInfo.envToUrlMap[state.selectedEnv.key];
             }
-        }
+        },
+        getMethodType: (state) => state.methodTypes,
     },
 
     actions: {
@@ -520,6 +523,28 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                     closable: true,
                 });
                 throw error;
+            });
+        },
+
+        updateMethodType(newMethodType: string, notification: ReturnType<typeof useNotification>) {
+            this.selectedNodeInfo.methodType = newMethodType
+            UpdateFavouriteService(this.selectedNodeInfo.serviceName, this.selectedNodeInfo.methodName,
+                new UpdateRepository({
+                    MethodType: newMethodType,
+                })
+            ).then(() => {
+                console.log('UpdateFavouriteService success')
+            }).catch(error => {
+                notification.error({
+                    title: 'Update favourite service',
+                    content: () =>
+                        h(NotificationError, {
+                            error: error,
+                        }),
+                    meta: Now(),
+                    keepAliveOnHover: true,
+                    closable: true,
+                });
             });
         },
 
