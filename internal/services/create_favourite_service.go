@@ -98,7 +98,7 @@ func dtoToString(service dto.RpcDoc, dto string, level int) string {
 			case field.Type == "int":
 				res.WriteString(`0`)
 			case field.Type == "datetime":
-				res.WriteString(fmt.Sprintf(`"%s"`, time.Now().Format(time.RFC3339)))
+				res.WriteString(fmt.Sprintf(`"%s"`, time.Now().Format("2006-01-02T15:04:05.000Z07:00")))
 			case field.Type == "bool":
 				res.WriteString(`false`)
 			case field.Type == "bytes":
