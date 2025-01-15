@@ -4,7 +4,6 @@ import {GlobalThemeOverrides, NConfigProvider, NMessageProvider, useNotification
 
 import {Login} from "./pages";
 import useConfig from './hooks/useConfig'
-import Postman from "@/pages/Postman.vue";
 import {useRouter} from "vue-router";
 
 const themeOverrides: GlobalThemeOverrides = {
@@ -34,12 +33,15 @@ const themeOverrides: GlobalThemeOverrides = {
   Split: {
     resizableTriggerColor: '#2D2929',
     resizableTriggerColorHover: '#73DC8C',
+  },
+  Scrollbar: {
+    railInsetHorizontal: '2px 3px 3px auto',
   }
 }
 
 export default defineComponent({
   name: 'App',
-  components: {Postman, Login, NConfigProvider, NMessageProvider},
+  components: {Login, NConfigProvider, NMessageProvider},
   setup() {
     const {theme, changeTheme} = useConfig()
     const router = useRouter();

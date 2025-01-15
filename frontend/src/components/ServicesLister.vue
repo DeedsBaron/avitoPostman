@@ -90,11 +90,13 @@ export default {
 }
 
 .inputter {
+  background-color:#2C2827;
   border-top-left-radius: 15px;
   border-top-right-radius: 15px;
 }
 
 .list {
+  background-color: #2C2827;
   border-bottom-left-radius: 15px;
   border-bottom-right-radius: 15px;
 }

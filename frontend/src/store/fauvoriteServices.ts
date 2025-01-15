@@ -11,7 +11,7 @@ import {
 import {NIcon, NInput, NText, NTooltip, TreeOption, useNotification} from "naive-ui";
 import {h, ref, shallowRef} from "vue";
 import {MoreHorizontal32Filled} from '@vicons/fluent'
-import {Http, Kubernetes} from '@vicons/carbon'
+import {Kubernetes} from '@vicons/carbon'
 import NotificationError from "../components/NotificationError.vue";
 import {Now} from "@/helpers/utils";
 import {useServicesStore} from "@/store/services";
@@ -26,12 +26,15 @@ import {
     SERVICE_ACTIONS_LIST,
     METHODS_TYPE,
     STAGING,
+    METHOD_TYPE_COLOR_MAP,
 } from "@/constant/constant";
 import {dto, models} from "../../wailsjs/go/models";
 import dialogWrap from "@/helpers/dialog_wrap";
 import Header = models.Header;
 import UpdateRepository = dto.UpdateRepository;
 import {useDebounceFn} from "@vueuse/core";
+import GetIcon from "@/icons/Get.vue"
+import PostIcon from "@/icons/Post.vue"
 
 interface EnvToUrlMap {
     [key: string]: string | null;
@@ -156,8 +159,15 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                                 key: method.Name,
                                 label: method.Name,
                                 prefix: () =>
-                                    h(NIcon, {color: '#FFA24E'}, {
-                                        default: () => h(Http)
+                                    h(NIcon, {color: METHOD_TYPE_COLOR_MAP[method.MethodType]}, {
+                                        default: () => {
+                                            switch (method.MethodType) {
+                                                case 'GET':
+                                                    return h(GetIcon)
+                                                case 'POST':
+                                                    return h(PostIcon)
+                                            }
+                                        }
                                     }),
                                 nodeInfo: {
                                     serviceIndex: serviceIndex,

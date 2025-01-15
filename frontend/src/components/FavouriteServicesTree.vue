@@ -153,14 +153,24 @@ export default defineComponent({
             });
           }
         },
-        onMouseenter() {
+        onMouseenter(event: MouseEvent) {
           hoveredNodeKey.value = {
             key: option.key as string,
             isMethodNode: (!option.children && option.nodeInfo) as boolean,
           };
+
+          const target = event.currentTarget as HTMLElement;
+          const textElement = target.querySelector('.n-tree-node-content__text') as HTMLElement;
+
+          if (textElement.clientWidth != textElement.scrollWidth){
+            target.setAttribute('title', option.label as string); // Set title only if overflow
+          }
         },
-        onMouseleave() {
+        onMouseleave(event: MouseEvent) {
           hoveredNodeKey.value = null;
+
+          const target = event.currentTarget as HTMLElement;
+          target.removeAttribute('title');
         },
       }
     }
@@ -237,14 +247,16 @@ export default defineComponent({
       align="center"
       :size="'small'"
   >
-    <Inputter class="inputter"
-              placeholder="📦 Favourite services"
-              hoverPlaceholder="Enter service or method"
-              v-model="searchQuery">
-      <NIcon>
-        <BookStar24Filled/>
-      </NIcon>
-    </Inputter>
+    <div class="left-input-wrap">
+      <Inputter class="inputter"
+                placeholder="📦 Favourite services"
+                hoverPlaceholder="Enter service or method"
+                v-model="searchQuery">
+        <NIcon>
+          <BookStar24Filled/>
+        </NIcon>
+      </Inputter>
+    </div>
     <n-dropdown trigger="hover"
                 :options="favServicesStore.addingActionList"
                 @select="handleSelectAdding">
@@ -280,6 +292,7 @@ export default defineComponent({
 </template>
 
 <style>
+
 .tree {
   user-select: none;
   padding-top: 5px;
@@ -309,6 +322,20 @@ export default defineComponent({
 .rotating-button:hover .rotating-icon {
   transform: rotate(90deg);
   color: #73DC8C;
+}
+
+.left-input-wrap .n-input {
+  --n-color: #2C2827 !important;
+}
+
+.left-input-wrap {
+  width: 100%;
+}
+
+.n-tree-node-content__text{
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 </style>
