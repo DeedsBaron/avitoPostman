@@ -1,5 +1,5 @@
-import {h} from "vue";
-import {NInput} from "naive-ui";
+import {h, VNode} from "vue";
+import {GetIcon, HeadIcon, PostIcon,PatchIcon,PutIcon,OptionsIcon,DeleteIcon} from "@/icons";
 
 export const LOCAL = 'local'
 export const STAGING = 'staging'
@@ -45,6 +45,16 @@ export const METHOD_TYPE_COLOR_MAP: { [key: string]: string } = {
     [METHOD_TYPE_PATCH]: '#FFA24E',
     [METHOD_TYPE_DELETE]: '#FF665B',
     [METHOD_TYPE_OPTIONS]: '#8CB4CD',
+}
+
+export const METHOD_TYPE_RENDER_ICON: { [key: string]: VNode } = {
+    [METHOD_TYPE_GET]: h(GetIcon),
+    [METHOD_TYPE_HEAD]: h(HeadIcon),
+    [METHOD_TYPE_POST]: h(PostIcon),
+    [METHOD_TYPE_PUT]: h(PutIcon),
+    [METHOD_TYPE_PATCH]: h(PatchIcon),
+    [METHOD_TYPE_DELETE]: h(DeleteIcon),
+    [METHOD_TYPE_OPTIONS]: h(OptionsIcon),
 }
 
 export const METHODS_TYPE = Object.keys(METHOD_TYPE_COLOR_MAP).map((key: string) => ({

@@ -2,12 +2,14 @@
 import {defineComponent, h, nextTick, ref} from 'vue'
 import type {NodeInfo} from "@/store/fauvoriteServices"
 import {TreeNodeOptionsWithJsonSchema, useFavouriteServiceStore} from "@/store/fauvoriteServices";
-import {NInput, TreeOption, TreeOverrideNodeClickBehavior, useNotification} from 'naive-ui'
+import {NIcon, NInput, TreeOption, TreeOverrideNodeClickBehavior, useNotification} from 'naive-ui'
 import Inputter from "@/components/Inputter.vue";
 import {useServicesStore} from "@/store/services";
 import {BookStar24Filled, Add12Filled} from '@vicons/fluent'
 import {useDebounceFn} from "@vueuse/core";
 import dialogWrap from "@/helpers/dialog_wrap";
+import {METHOD_TYPE_COLOR_MAP, METHOD_TYPE_RENDER_ICON} from "@/constant/constant";
+import {Kubernetes} from "@vicons/carbon";
 
 
 export default defineComponent({
@@ -20,6 +22,7 @@ export default defineComponent({
     const notification = useNotification()
     const showWarningDialog = dialogWrap();
     const showDropdownRef = ref(false)
+    const triggerRender = ref(false)
     const xRef = ref(0)
     const yRef = ref(0)
     const selectedNodeKey = ref({key: '', isMethodNode: false, serviceName: ''})
@@ -63,6 +66,20 @@ export default defineComponent({
       }
 
       return `${option.label}`
+    }
+
+    function renderPrefix({option}: { option: TreeNodeOptionsWithJsonSchema }) {
+      // костыль для того чтобы стригерить ре-рендер ноды дерева с нужной свг метода
+      if (triggerRender.value) {}
+
+      console.log('render-prefix ', option)
+      if (option.nodeInfo) {
+        return h(NIcon, {color: METHOD_TYPE_COLOR_MAP[option.nodeInfo.methodType], size: 30}, {
+          default: METHOD_TYPE_RENDER_ICON[option.nodeInfo.methodType]
+        });
+      }
+
+      return h(NIcon, {color: '#4B78E6', size: 25}, {default: () => h(Kubernetes)})
     }
 
     const saveName = async (node: any) => {
@@ -175,6 +192,14 @@ export default defineComponent({
       }
     }
 
+    favServicesStore.$onAction(({name, after}) => {
+      if (name === "updateMethodType") {
+        after(() => {
+          triggerRender.value = !triggerRender.value;
+        });
+      }
+    });
+
     return {
       favServicesStore,
       servicesStore,
@@ -188,6 +213,8 @@ export default defineComponent({
       showWarningDialog,
       selectedNodeKey,
       renderLabel,
+      renderPrefix,
+      triggerRender,
       handleKeydown,
     }
   },
@@ -280,7 +307,9 @@ export default defineComponent({
           :pattern="searchQuery"
           :show-irrelevant-nodes="false"
           :override-default-node-click-behavior="override"
-          :render-label="renderLabel"/>
+          :render-label="renderLabel"
+          :render-prefix="renderPrefix"
+  />
   <n-dropdown placement="bottom-start"
               trigger="manual"
               :x="x"

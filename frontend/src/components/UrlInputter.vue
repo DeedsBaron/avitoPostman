@@ -220,6 +220,7 @@ export default {
       return METHOD_TYPE_GET
     },
     handleSelect(key: string | number) {
+      console.log('handle selecet method type key', key)
       if (key) {
         if (this.favStore.selectedNodeInfo.methodType !== key) {
           this.favStore.updateMethodType(key as string, this.notification)

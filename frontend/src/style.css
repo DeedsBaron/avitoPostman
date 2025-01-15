@@ -2,6 +2,11 @@ body .n-layout-sider .n-layout-toggle-bar {
     top: calc(50vh - 38px) !important;
 }
 
+body .n-layout-toggle-button {
+    background-color: #373333 !important;
+    color: #D7D7D7 !important;
+}
+
 a {
     text-decoration: none;
     color: inherit;

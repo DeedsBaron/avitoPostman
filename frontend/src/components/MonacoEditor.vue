@@ -167,7 +167,6 @@ export default defineComponent({
   height: 83vh;
   width: 100%;
   position: relative;
-  overflow: hidden;
 }
 
 .monaco-wrap.enabled {

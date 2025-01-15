@@ -131,15 +131,13 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                     this.treeData = []
                     return
                 }
-                this.treeData = [...result].sort((a, b) => a.Name.localeCompare(b.Name)).map((service, serviceIndex) => {
+                this.treeData = [...result].
+                sort((a, b) => a.Name.localeCompare(b.Name)).
+                map((service, serviceIndex) => {
                     this.defaultExpandedKeys.push(service.Name)
                     return {
                         key: service.Name,
                         label: service.Name,
-                        prefix: () =>
-                            h(NIcon, {color: '#4B78E6'}, {
-                                default: () => h(Kubernetes)
-                            }),
                         suffix: () =>
                             h(TreeActionsButton, {
                                 serviceName: service.Name,
@@ -158,17 +156,6 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                             return {
                                 key: method.Name,
                                 label: method.Name,
-                                prefix: () =>
-                                    h(NIcon, {color: METHOD_TYPE_COLOR_MAP[method.MethodType]}, {
-                                        default: () => {
-                                            switch (method.MethodType) {
-                                                case 'GET':
-                                                    return h(GetIcon)
-                                                case 'POST':
-                                                    return h(PostIcon)
-                                            }
-                                        }
-                                    }),
                                 nodeInfo: {
                                     serviceIndex: serviceIndex,
                                     methodIndex: methodIndex,

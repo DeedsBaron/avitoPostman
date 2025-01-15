@@ -27,8 +27,4 @@ export default {
 </script>
 
 <style scoped>
-.post-icon {
-  display: inline-block;
-  vertical-align: middle;
-}
 </style>

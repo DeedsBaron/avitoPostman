@@ -2,15 +2,16 @@
         xmlns="http://www.w3.org/1999/html">
 import useConfig from "../hooks/useConfig"
 import {useNotification} from "naive-ui";
-import {NewReleasesOutlined, NewReleasesTwotone, SignpostOutlined, SignpostTwotone} from "@vicons/material"
+import {NewReleasesOutlined, NewReleasesTwotone, SignpostOutlined, SignpostTwotone, HttpFilled} from "@vicons/material"
 import {Bus} from "@vicons/fa";
 import {ref} from "vue";
 import {useRouter} from "vue-router";
+import {AvitoIcon} from "@/icons"
 
 export default {
   name: 'MainMenu',
   components: {
-    NewReleasesOutlined, NewReleasesTwotone, SignpostOutlined, SignpostTwotone, Bus
+    NewReleasesOutlined, NewReleasesTwotone, SignpostOutlined, SignpostTwotone, Bus, HttpFilled, AvitoIcon
   },
 
   setup() {
@@ -30,6 +31,8 @@ export default {
       NewReleasesOutlined,
       SignpostOutlined,
       SignpostTwotone,
+      HttpFilled,
+      AvitoIcon,
       router,
     };
   },
@@ -52,18 +55,18 @@ export default {
                 justify="center"
                 align="center">
           <n-icon class="menu-icon"
-                  @mouseover="isIconHovered = true"
-                  @mouseleave="isIconHovered = false"
+                  @mouseover="isFirstIconHovered = true"
+                  @mouseleave="isFirstIconHovered = false"
                   @click="router.push('/main/patch-notes')"
                   :size=40
                   color="#73DC8C"
-                  :component="isFirstIconHovered ? NewReleasesTwotone : NewReleasesOutlined"></n-icon>
+                  :component="AvitoIcon"></n-icon>
           <n-icon class="menu-icon"
-                  @mouseover="isIconHovered = true"
-                  @mouseleave="isIconHovered = false"
+                  @mouseover="isSecondIconHovered = true"
+                  @mouseleave="isSecondIconHovered = false"
                   @click="router.push('/main/postman/body')"
                   :size=40
-                  :component="isSecondIconHovered ? SignpostTwotone : SignpostOutlined"></n-icon>
+                  :component="isSecondIconHovered ? HttpFilled : HttpFilled"></n-icon>
           <n-tooltip trigger="hover"
                      placement="bottom">
             <template #trigger>
@@ -95,12 +98,12 @@ export default {
 }
 
 .menu-icon:hover {
-  transform: scale(1.3); /* Slight zoom effect */
+  transform: scale(1.1); /* Slight zoom effect */
   opacity: 0.8; /* Optional fade effect */
 }
 
 .menu-icon:active {
-  transform: scale(0.7); /* Slight shrink effect on click */
+  transform: scale(0.9); /* Slight shrink effect on click */
   transition: transform 0.4s cubic-bezier(0.33, 1, 0.68, 1); /* Faster response for clicks */
 }
 
