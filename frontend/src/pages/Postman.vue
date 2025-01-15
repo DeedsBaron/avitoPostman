@@ -1,70 +1,57 @@
 <script lang="ts">
-import useConfig from "../hooks/useConfig"
-import EnvChooser from "../components/EnvChooser.vue";
-import Inputter from "../components/Inputter.vue";
 import RequestResponse from "../components/RequestResponse.vue";
 import FavouriteServicesTree from "@/components/FavouriteServicesTree.vue";
 import ServicesLister from "@/components/ServicesLister.vue";
-import { CashOutline as CashIcon } from '@vicons/ionicons5'
-import {useNotification} from "naive-ui";
+import useConfig from "@/hooks/useConfig";
 
 export default {
   name: 'Postman',
-  components: {
-    FavouriteServicesTree,
-    RequestResponse, Inputter, EnvChooser,
-    ServicesLister, CashIcon,},
+  components: {RequestResponse, FavouriteServicesTree, ServicesLister},
 
   setup() {
     const {theme, changeTheme} = useConfig()
-    const notification = useNotification()
 
     return {
       theme,
       changeTheme,
-      notification,
     };
   },
 }
 </script>
 
 <template>
-    <n-layout
-        class="layout"
-        has-sider
-        :native-scrollbar="true"
-    >
-      <n-layout-sider
-          :show-collapsed-content=false
-          collapse-mode="width"
-          :collapsed-width="0"
-          :width="340"
-          show-trigger="bar"
-          content-style="padding: 24px;"
-      >
-        <n-scrollbar style="max-height: 95vh">
-            <ServicesLister></ServicesLister>
-            <FavouriteServicesTree></FavouriteServicesTree>
+  <n-split direction="horizontal"
+           style="height: 100%"
+           :max="0.75"
+           :min="0.25">
+    <template #1>
+      <div class="left-scrollbar-container-wrap">
+        <n-scrollbar style="height: 99vh;"
+                     content-style="padding: 15px">
+          <ServicesLister></ServicesLister>
+          <FavouriteServicesTree></FavouriteServicesTree>
         </n-scrollbar>
-      </n-layout-sider>
-      <n-layout-content
-          content-style="padding: 24px;">
-        <n-flex vertical justify="space-around" :size="10">
+      </div>
+    </template>
+    <template #2>
+      <n-layout-content class="content"
+                        content-style="padding: 10px 24px 0px 24px; overflow: hidden;"
+                        :native-scrollbar="true">
+        <n-flex vertical
+                justify="space-around"
+                :size="10">
           <RequestResponse class="rr"></RequestResponse>
         </n-flex>
       </n-layout-content>
-    </n-layout>
+    </template>
+  </n-split>
+
 </template>
 
-<style scoped>
-
-.sider {
-  display: flex;
-  flex-direction: column;
-  overflow: auto;
-}
-
-.rr{
-  max-height: 100vh;
+<style>
+.left-scrollbar-container-wrap {
+  background-color: #231F1F;
+  height: 100vh;
+  box-sizing: border-box;
 }
 </style>

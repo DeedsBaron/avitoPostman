@@ -3,6 +3,7 @@ export namespace dto {
 	export class UpdateRepository {
 	    JsonSchema?: string;
 	    MethodName?: string;
+	    MethodType?: string;
 	    Url?: models.Url;
 	    Headers: models.Header[];
 	
@@ -14,6 +15,7 @@ export namespace dto {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.JsonSchema = source["JsonSchema"];
 	        this.MethodName = source["MethodName"];
+	        this.MethodType = source["MethodType"];
 	        this.Url = this.convertValues(source["Url"], models.Url);
 	        this.Headers = this.convertValues(source["Headers"], models.Header);
 	    }
@@ -58,6 +60,7 @@ export namespace models {
 	export class HttpRequest {
 	    Url: string;
 	    RequestBody: string;
+	    MethodType: string;
 	    Headers: Header[];
 	
 	    static createFrom(source: any = {}) {
@@ -68,6 +71,7 @@ export namespace models {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.Url = source["Url"];
 	        this.RequestBody = source["RequestBody"];
+	        this.MethodType = source["MethodType"];
 	        this.Headers = this.convertValues(source["Headers"], Header);
 	    }
 	

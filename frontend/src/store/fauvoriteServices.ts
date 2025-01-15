@@ -11,7 +11,7 @@ import {
 import {NIcon, NInput, NText, NTooltip, TreeOption, useNotification} from "naive-ui";
 import {h, ref, shallowRef} from "vue";
 import {MoreHorizontal32Filled} from '@vicons/fluent'
-import {Http, Kubernetes} from '@vicons/carbon'
+import {Kubernetes} from '@vicons/carbon'
 import NotificationError from "../components/NotificationError.vue";
 import {Now} from "@/helpers/utils";
 import {useServicesStore} from "@/store/services";
@@ -24,13 +24,17 @@ import {
     METHODS_ACTIONS_LIST,
     PROD,
     SERVICE_ACTIONS_LIST,
+    METHODS_TYPE,
     STAGING,
+    METHOD_TYPE_COLOR_MAP,
 } from "@/constant/constant";
 import {dto, models} from "../../wailsjs/go/models";
 import dialogWrap from "@/helpers/dialog_wrap";
 import Header = models.Header;
 import UpdateRepository = dto.UpdateRepository;
 import {useDebounceFn} from "@vueuse/core";
+import GetIcon from "@/icons/Get.vue"
+import PostIcon from "@/icons/Post.vue"
 
 interface EnvToUrlMap {
     [key: string]: string | null;
@@ -91,6 +95,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
         servicesActionList: wrapWithTooltip(SERVICE_ACTIONS_LIST),
         methodsActionList: METHODS_ACTIONS_LIST,
         addingActionList: ADDING_ACTIONS_LIST,
+        methodTypes: METHODS_TYPE,
 
         selectedEnv: null as {label: string, key: string, url: string} | null,
         env: ENV_LIST
@@ -108,9 +113,10 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
         getEnv: (state) => state.env,
         getUrl: (state) => {
             if (state.selectedEnv?.key && state.selectedNodeInfo?.envToUrlMap) {
-               return state.selectedNodeInfo.envToUrlMap[state.selectedEnv.key];
+                return state.selectedNodeInfo.envToUrlMap[state.selectedEnv.key];
             }
-        }
+        },
+        getMethodType: (state) => state.methodTypes,
     },
 
     actions: {
@@ -125,15 +131,13 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                     this.treeData = []
                     return
                 }
-                this.treeData = [...result].sort((a, b) => a.Name.localeCompare(b.Name)).map((service, serviceIndex) => {
+                this.treeData = [...result].
+                sort((a, b) => a.Name.localeCompare(b.Name)).
+                map((service, serviceIndex) => {
                     this.defaultExpandedKeys.push(service.Name)
                     return {
                         key: service.Name,
                         label: service.Name,
-                        prefix: () =>
-                            h(NIcon, {color: '#4B78E6'}, {
-                                default: () => h(Kubernetes)
-                            }),
                         suffix: () =>
                             h(TreeActionsButton, {
                                 serviceName: service.Name,
@@ -152,10 +156,6 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                             return {
                                 key: method.Name,
                                 label: method.Name,
-                                prefix: () =>
-                                    h(NIcon, {color: '#FFA24E'}, {
-                                        default: () => h(Http)
-                                    }),
                                 nodeInfo: {
                                     serviceIndex: serviceIndex,
                                     methodIndex: methodIndex,
@@ -520,6 +520,28 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                     closable: true,
                 });
                 throw error;
+            });
+        },
+
+        updateMethodType(newMethodType: string, notification: ReturnType<typeof useNotification>) {
+            this.selectedNodeInfo.methodType = newMethodType
+            UpdateFavouriteService(this.selectedNodeInfo.serviceName, this.selectedNodeInfo.methodName,
+                new UpdateRepository({
+                    MethodType: newMethodType,
+                })
+            ).then(() => {
+                console.log('UpdateFavouriteService success')
+            }).catch(error => {
+                notification.error({
+                    title: 'Update favourite service',
+                    content: () =>
+                        h(NotificationError, {
+                            error: error,
+                        }),
+                    meta: Now(),
+                    keepAliveOnHover: true,
+                    closable: true,
+                });
             });
         },
 

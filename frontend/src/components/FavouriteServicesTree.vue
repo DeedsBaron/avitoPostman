@@ -2,12 +2,14 @@
 import {defineComponent, h, nextTick, ref} from 'vue'
 import type {NodeInfo} from "@/store/fauvoriteServices"
 import {TreeNodeOptionsWithJsonSchema, useFavouriteServiceStore} from "@/store/fauvoriteServices";
-import {NInput, TreeOption, TreeOverrideNodeClickBehavior, useNotification} from 'naive-ui'
+import {NIcon, NInput, TreeOption, TreeOverrideNodeClickBehavior, useNotification} from 'naive-ui'
 import Inputter from "@/components/Inputter.vue";
 import {useServicesStore} from "@/store/services";
 import {BookStar24Filled, Add12Filled} from '@vicons/fluent'
 import {useDebounceFn} from "@vueuse/core";
 import dialogWrap from "@/helpers/dialog_wrap";
+import {METHOD_TYPE_COLOR_MAP, METHOD_TYPE_RENDER_ICON} from "@/constant/constant";
+import {Kubernetes} from "@vicons/carbon";
 
 
 export default defineComponent({
@@ -20,6 +22,7 @@ export default defineComponent({
     const notification = useNotification()
     const showWarningDialog = dialogWrap();
     const showDropdownRef = ref(false)
+    const triggerRender = ref(false)
     const xRef = ref(0)
     const yRef = ref(0)
     const selectedNodeKey = ref({key: '', isMethodNode: false, serviceName: ''})
@@ -63,6 +66,20 @@ export default defineComponent({
       }
 
       return `${option.label}`
+    }
+
+    function renderPrefix({option}: { option: TreeNodeOptionsWithJsonSchema }) {
+      // костыль для того чтобы стригерить ре-рендер ноды дерева с нужной свг метода
+      if (triggerRender.value) {}
+
+      console.log('render-prefix ', option)
+      if (option.nodeInfo) {
+        return h(NIcon, {color: METHOD_TYPE_COLOR_MAP[option.nodeInfo.methodType], size: 30}, {
+          default: METHOD_TYPE_RENDER_ICON[option.nodeInfo.methodType]
+        });
+      }
+
+      return h(NIcon, {color: '#4B78E6', size: 25}, {default: () => h(Kubernetes)})
     }
 
     const saveName = async (node: any) => {
@@ -153,17 +170,35 @@ export default defineComponent({
             });
           }
         },
-        onMouseenter() {
+        onMouseenter(event: MouseEvent) {
           hoveredNodeKey.value = {
             key: option.key as string,
             isMethodNode: (!option.children && option.nodeInfo) as boolean,
           };
+
+          const target = event.currentTarget as HTMLElement;
+          const textElement = target.querySelector('.n-tree-node-content__text') as HTMLElement;
+
+          if (textElement.clientWidth != textElement.scrollWidth){
+            target.setAttribute('title', option.label as string); // Set title only if overflow
+          }
         },
-        onMouseleave() {
+        onMouseleave(event: MouseEvent) {
           hoveredNodeKey.value = null;
+
+          const target = event.currentTarget as HTMLElement;
+          target.removeAttribute('title');
         },
       }
     }
+
+    favServicesStore.$onAction(({name, after}) => {
+      if (name === "updateMethodType") {
+        after(() => {
+          triggerRender.value = !triggerRender.value;
+        });
+      }
+    });
 
     return {
       favServicesStore,
@@ -178,6 +213,8 @@ export default defineComponent({
       showWarningDialog,
       selectedNodeKey,
       renderLabel,
+      renderPrefix,
+      triggerRender,
       handleKeydown,
     }
   },
@@ -237,14 +274,16 @@ export default defineComponent({
       align="center"
       :size="'small'"
   >
-    <Inputter class="inputter"
-              placeholder="📦 Favourite services"
-              hoverPlaceholder="Enter service or method"
-              v-model="searchQuery">
-      <NIcon>
-        <BookStar24Filled/>
-      </NIcon>
-    </Inputter>
+    <div class="left-input-wrap">
+      <Inputter class="inputter"
+                placeholder="📦 Favourite services"
+                hoverPlaceholder="Enter service or method"
+                v-model="searchQuery">
+        <NIcon>
+          <BookStar24Filled/>
+        </NIcon>
+      </Inputter>
+    </div>
     <n-dropdown trigger="hover"
                 :options="favServicesStore.addingActionList"
                 @select="handleSelectAdding">
@@ -268,7 +307,9 @@ export default defineComponent({
           :pattern="searchQuery"
           :show-irrelevant-nodes="false"
           :override-default-node-click-behavior="override"
-          :render-label="renderLabel"/>
+          :render-label="renderLabel"
+          :render-prefix="renderPrefix"
+  />
   <n-dropdown placement="bottom-start"
               trigger="manual"
               :x="x"
@@ -280,6 +321,7 @@ export default defineComponent({
 </template>
 
 <style>
+
 .tree {
   user-select: none;
   padding-top: 5px;
@@ -309,6 +351,20 @@ export default defineComponent({
 .rotating-button:hover .rotating-icon {
   transform: rotate(90deg);
   color: #73DC8C;
+}
+
+.left-input-wrap .n-input {
+  --n-color: #2C2827 !important;
+}
+
+.left-input-wrap {
+  width: 100%;
+}
+
+.n-tree-node-content__text{
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 </style>

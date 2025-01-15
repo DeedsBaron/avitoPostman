@@ -57,6 +57,10 @@ func (r Repo) UpdateFavouriteService(ctx context.Context, serviceName, methodNam
 		updFieldsMap["url"] = sq.Expr("json_set(COALESCE(url, '{}'), ?, ?)", "$."+key, value)
 	}
 
+	if update.MethodType != nil {
+		updFieldsMap["method_type"] = *update.MethodType
+	}
+
 	qb = qb.SetMap(updFieldsMap)
 
 	query, args, err := qb.ToSql()

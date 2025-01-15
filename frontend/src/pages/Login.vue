@@ -22,7 +22,7 @@ export default defineComponent({
 
       Login().then(() => {
             loadBar.finish()
-            router.push('/postman')
+            router.push('/main')
         console.log('router pushed to postman')
       }).catch(error => {
         let replacedErr = error.replace(/\u001b\[([0-9]{1,2})(;[0-9]{1,2})?m/g, '')
@@ -96,13 +96,13 @@ export default defineComponent({
 </script>
 
 <template>
-  <div class="wrapper">
-    <div class="loginer-container" :class="{ disabled: isDisabled }" @click="handleClick">
-      <div class="loginer-text">
-        {{ placeholderText }}
+    <div class="wrapper">
+      <div class="loginer-container" :class="{ disabled: isDisabled }" @click="handleClick">
+        <div class="loginer-text">
+          {{ placeholderText }}
+        </div>
       </div>
     </div>
-  </div>
 </template>
 
 <style scoped>

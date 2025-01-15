@@ -7,7 +7,6 @@ import {useResponseStore} from "@/store/response";
 import { useDebounceFn } from "@vueuse/core"
 import {useNotification} from "naive-ui";
 import {BrowserOpenURL} from "../../wailsjs/runtime";
-import {models} from "../../wailsjs/go/models";
 
 export type Monaco = typeof monacoEditor;
 
@@ -58,8 +57,7 @@ export default defineComponent({
         if (!(favStore.getSelectedEnv == null || favStore.selectedNodeInfo.methodName == '')) {
           const url = favStore.getUrl
           if (url) {
-            responseStore.fetchResponse(url, favStore.selectedNodeInfo.jsonSchema,
-                favStore.selectedNodeInfo.headers as models.Header[], notification)
+            responseStore.fetchResponse(url, favStore.selectedNodeInfo, notification)
           }
         }
       });
@@ -166,15 +164,13 @@ export default defineComponent({
 <style>
 .monaco-wrap {
   pointer-events: none;
-  height: 90vh;
+  height: 83vh;
   width: 100%;
   position: relative;
 }
+
 .monaco-wrap.enabled {
   pointer-events: auto;
-  height: 90vh;
-  width: 100%;
-  position: relative;
 }
 .monaco-editor-overlaymessage { display: none !important; }
 </style>

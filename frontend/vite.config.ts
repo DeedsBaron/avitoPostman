@@ -5,6 +5,7 @@ import autoprefixer from 'autoprefixer'
 
 import tailwind from 'tailwindcss'
 import { defineConfig } from 'vite'
+import Markdown from 'vite-plugin-vue-markdown'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -14,7 +15,10 @@ export default defineConfig({
     },
   },
   plugins: [
-    vue(),
+    vue({
+      include: [/\.vue$/, /\.md$/],
+    }),
+    Markdown(),
   ],
   resolve: {
     alias: {

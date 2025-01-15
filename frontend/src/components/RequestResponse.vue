@@ -51,8 +51,7 @@ export default defineComponent({
     const handleClick = () => {
       const url = favStore.getUrl
       if (url) {
-        responseStore.fetchResponse(url, favStore.selectedNodeInfo.jsonSchema,
-            favStore.selectedNodeInfo.headers as models.Header[], notification)
+        responseStore.fetchResponse(url, favStore.selectedNodeInfo, notification)
       }
     }
 
@@ -112,7 +111,8 @@ export default defineComponent({
   </n-flex>
   <n-split class="resize-group"
            :min="0.25"
-           :max="0.75">
+           :max="0.75"
+  >
     <template #1>
       <div class="header">
         <n-flex justify="start"
@@ -121,7 +121,7 @@ export default defineComponent({
                 :size="1">
           <div class="text-wrap">
             <div class="text">
-              <router-link to="/postman/headers">
+              <router-link to="/main/postman/headers">
                 Headers
               </router-link>
             </div>
@@ -132,7 +132,7 @@ export default defineComponent({
                     align="center"
                     :size="1">
               <div class="bodyText">
-                <router-link to="/postman/body">
+                <router-link to="/main/postman/body">
                   Body
                 </router-link>
               </div>
@@ -182,7 +182,7 @@ export default defineComponent({
               <div class="bodyText">
                 cURL
               </div>
-              <n-icon class="curl-icon smooth-icon"
+              <n-icon class="curl-icon"
                       :component="isCopyIconClicked ? Checkmark12Filled : isCopyIconHovered ? Copy : CopyOutline"
                       color="#73DC8C"
               />
@@ -198,9 +198,10 @@ export default defineComponent({
 
 <style>
 .resize-group {
+  height: 100vh;
   background-color: #231F1F;
-  border-radius: 15px;
-  height: 90vh;
+  border-top-left-radius: 15px;
+  border-top-right-radius: 15px;
 }
 
 .text-wrap {

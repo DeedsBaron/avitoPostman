@@ -1,0 +1,8 @@
+export {default as GetIcon} from './Get.vue'
+export {default as PostIcon} from './Post.vue'
+export {default as DeleteIcon} from './Delete.vue'
+export {default as PutIcon} from './Put.vue'
+export {default as PatchIcon} from './Patch.vue'
+export {default as HeadIcon} from './Head.vue'
+export {default as OptionsIcon} from './Options.vue'
+export {default as AvitoIcon} from './Avito.vue'
