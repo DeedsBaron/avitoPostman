@@ -16,11 +16,13 @@ export default {
   setup() {
     const {theme, changeTheme} = useConfig()
     const notification = useNotification()
-    const isIconHovered = ref(false)
+    const isFirstIconHovered = ref(false)
+    const isSecondIconHovered = ref(false)
     const router = useRouter();
 
     return {
-      isIconHovered,
+      isFirstIconHovered,
+      isSecondIconHovered,
       theme,
       changeTheme,
       notification,
@@ -44,9 +46,9 @@ export default {
                       :width="60"
                       show-trigger="arrow-circle"
                       content-style="padding: 24px 0px 0px 0px"
-                      :native-scrollbar="false">
+      >
         <n-flex vertical
-                :size=24
+                :size=30
                 justify="center"
                 align="center">
           <n-icon class="menu-icon"
@@ -55,13 +57,13 @@ export default {
                   @click="router.push('/main/patch-notes')"
                   :size=40
                   color="#73DC8C"
-                  :component="isIconHovered ? NewReleasesTwotone : NewReleasesOutlined"></n-icon>
+                  :component="isFirstIconHovered ? NewReleasesTwotone : NewReleasesOutlined"></n-icon>
           <n-icon class="menu-icon"
                   @mouseover="isIconHovered = true"
                   @mouseleave="isIconHovered = false"
                   @click="router.push('/main/postman/body')"
                   :size=40
-                  :component="isIconHovered ? SignpostTwotone : SignpostOutlined"></n-icon>
+                  :component="isSecondIconHovered ? SignpostTwotone : SignpostOutlined"></n-icon>
           <n-tooltip trigger="hover"
                      placement="bottom">
             <template #trigger>
@@ -74,8 +76,7 @@ export default {
           </n-tooltip>
         </n-flex>
       </n-layout-sider>
-      <n-layout-content class="content"
-                        :native-scrollbar="true">
+      <n-layout-content :native-scrollbar="true">
         <router-view></router-view>
       </n-layout-content>
     </n-layout>

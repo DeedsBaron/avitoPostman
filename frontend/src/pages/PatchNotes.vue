@@ -1,59 +1,39 @@
 <script lang="ts">
-import RequestResponse from "../components/RequestResponse.vue";
-import FavouriteServicesTree from "@/components/FavouriteServicesTree.vue";
-import ServicesLister from "@/components/ServicesLister.vue";
 import useConfig from "@/hooks/useConfig";
-import { onMounted, ref } from "vue";
-import { marked } from "marked";
-
+import Test from "../assets/patch_notes.md";
+import ServicesLister from "@/components/ServicesLister.vue";
+import FavouriteServicesTree from "@/components/FavouriteServicesTree.vue";
 export default {
   name: 'PatchNotes',
-  components: { RequestResponse, FavouriteServicesTree, ServicesLister },
+  components: {FavouriteServicesTree, ServicesLister, Test},
 
   setup() {
     const { theme, changeTheme } = useConfig();
-    const markdownContent = ref("");
-    const test = ref("");
-
-    const handleFileChange = async (event: Event) => {
-      const fileInput = event.target as HTMLInputElement;
-      const file = fileInput?.files?.[0];
-
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = async () => {
-          const content = reader.result as string;
-          markdownContent.value = content;
-
-          // Use async/await to handle the promise returned by marked
-          try {
-            test.value = await marked(content);
-          } catch (error) {
-            console.error("Error processing markdown:", error);
-          }
-        };
-
-        reader.readAsText(file);
-      }
-    };
 
     return {
-      test,
       theme,
       changeTheme,
-      markdownContent,
-      handleFileChange,
+      Test,
     };
   },
 }
 </script>
 
 <template>
-  <div id="article" class="article page">
-    <input type="file" @change="handleFileChange" />
-    <div v-html="test"></div> <!-- Render the processed markdown as HTML -->
-  </div>
+  <n-scrollbar style="height: 99vh;">
+    <Test class="patch-notes"></Test>
+  </n-scrollbar>
 </template>
 
 <style>
+.patch-notes {
+  margin-right: 24px;
+  padding-left: 24px;
+  margin-top: 14px;
+  padding-top: 2px;
+  padding-bottom: 24px;
+  font-family: 'SansSerif', sans-serif;
+  background-color: #231F1F;
+  border-radius: 15px;
+}
 </style>
