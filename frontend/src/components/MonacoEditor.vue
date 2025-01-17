@@ -205,9 +205,11 @@ export default defineComponent({
       });
 
       favStore.$onAction(({name, after}) => {
-        if (name === "setSelectedNodeInfo") {
+        if (name === "setSelectedNodeInfo" || name === "syncJSONForMethod") {
           after(() => {
-            editor.trigger('anyString', 'editor.action.formatDocument', null);
+            useDebounceFn(() => {
+              editor.trigger('anyString', 'editor.action.formatDocument', null);
+            }, 500)()
           });
         }
       });
