@@ -72,7 +72,6 @@ export default defineComponent({
       // костыль для того чтобы стригерить ре-рендер ноды дерева с нужной свг метода
       if (triggerRender.value) {}
 
-      console.log('render-prefix ', option)
       if (option.nodeInfo) {
         return h(NIcon, {color: METHOD_TYPE_COLOR_MAP[option.nodeInfo.methodType], size: 30}, {
           default: METHOD_TYPE_RENDER_ICON[option.nodeInfo.methodType]

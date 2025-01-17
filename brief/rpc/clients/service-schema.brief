@@ -1,6 +1,6 @@
 service "service-schema"
 
-idempotent rpc docs (ServiceName) DocsOut `Returns service documents by service name`
+    idempotent rpc docs (ServiceName) DocsOut `Returns service documents by service name`
 
 message ServiceName {
     serviceName string

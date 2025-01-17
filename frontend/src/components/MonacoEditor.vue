@@ -4,7 +4,7 @@ import useConfig from "../hooks/useConfig";
 import * as monacoEditor from "monaco-editor";
 import {useFavouriteServiceStore} from "@/store/fauvoriteServices";
 import {useResponseStore} from "@/store/response";
-import { useDebounceFn } from "@vueuse/core"
+import {useDebounceFn} from "@vueuse/core"
 import {useNotification} from "naive-ui";
 import {BrowserOpenURL} from "../../wailsjs/runtime";
 
@@ -38,17 +38,18 @@ export default defineComponent({
         alwaysConsumeMouseWheel: false,
         verticalScrollbarSize: 0
       },
-      scrollBeyondLastLine:false,
+      scrollBeyondLastLine: false,
       readOnly: !props.isRequestEditor,
       wordWrap: "on", // Enable soft wrapping
       wordWrapColumn: 0, // Wrap text at the container's edge
       wordWrapMinified: true, // Wrap text even if the file is minified
       wrappingIndent: "same", // Align wrapped lines with the first line
+      fixedOverflowWidgets: true, // Enable fixed position for widgets
     }
 
     const handleMount = (editor: monacoEditor.editor.IStandaloneCodeEditor, monaco: Monaco) => {
       monaco.languages.setLanguageConfiguration('json', {
-        comments:  {
+        comments: {
           lineComment: '//'
         }
       })
@@ -70,7 +71,7 @@ export default defineComponent({
       ]);
 
       monaco.languages.json.jsonDefaults.setDiagnosticsOptions({
-        comments:"ignore"
+        comments: "ignore"
       });
 
       monaco.editor.defineTheme('themeOverride', {
@@ -93,7 +94,7 @@ export default defineComponent({
       const model = editor.getModel();
       if (model) {
         monaco.editor.onDidChangeMarkers(() => {
-          const allMarkers = monaco.editor.getModelMarkers({ resource: model.uri });
+          const allMarkers = monaco.editor.getModelMarkers({resource: model.uri});
           favStore.setIsValidationSchemeErr(allMarkers.filter(marker => marker.severity === monaco.MarkerSeverity.Error).length > 0);
         });
       }
@@ -105,12 +106,117 @@ export default defineComponent({
           return true;
         },
       });
+
+      const jsonKeyMatch = /"([^"]+)"\s*:/
+
+      editor.onDidChangeCursorPosition((event) => {
+        const position = event.position;
+        const model = editor.getModel();
+
+        if (!model) {
+          return;
+        }
+        const textBeforeCursor = model.getValueInRange({
+          startLineNumber: position.lineNumber,
+          startColumn: 1,
+          endLineNumber: position.lineNumber,
+          endColumn: position.column,
+        });
+
+        console.log('text before cursor', textBeforeCursor)
+
+        // Determine the key being edited (check if it's in the map)
+        const keyMatch = jsonKeyMatch.exec(textBeforeCursor.trim());
+        console.log('keymatch', keyMatch)
+        if (keyMatch) {
+          const key = keyMatch[1];
+          const values = favStore.selectedNodeInfo.fieldsInfo[key].suggestValues;
+
+          if (!values) {
+            return
+          }
+        }
+
+        // Get the line content at the cursor position
+        const lineContent = model.getLineContent(position.lineNumber);
+
+        // Extract the character before and after the cursor
+        const charBefore = lineContent[position.column - 2] || '';
+        const charAfter = lineContent[position.column - 1] || '';
+
+        // Check if the cursor is inside ""
+        if (charBefore === '"' && charAfter === '"') {
+          console.log('Cursor is between quotes');
+          // Trigger the suggestion menu
+          setTimeout(() => {
+            editor.trigger('keyboard', 'editor.action.triggerSuggest', {});
+          }, 0); // Use a timeout to ensure it's invoked after the cursor change is processed
+        }
+      });
+
+      monaco.languages.registerCompletionItemProvider("json", {
+        provideCompletionItems: (model, position) => {
+          // Get the word at the current position
+          const wordInfo = model.getWordUntilPosition(position);
+
+          // Ensure the range aligns with the word boundaries or cursor position
+          const range = new monaco.Range(
+              position.lineNumber,
+              wordInfo.startColumn || position.column,
+              position.lineNumber,
+              wordInfo.endColumn || position.column
+          );
+
+          console.log("Cursor Position:", position);
+          console.log("Word Info:", wordInfo);
+          console.log("Range:", range);
+
+          let key: string | null = null;
+          for (let line = position.lineNumber; line > 0; line--) {
+            // Get the text of the current line
+            const lineContent = model.getLineContent(line);
+
+            // Check if this line contains a key
+            const keyMatch = jsonKeyMatch.exec(lineContent.trim());
+            if (keyMatch) {
+              key = keyMatch[1];
+              break; // Stop searching once a key is found
+            }
+          }
+
+          if (key) {
+            const suggests = favStore.selectedNodeInfo.fieldsInfo[key]?.suggestValues;
+            console.log('sugests', suggests)
+            if (suggests) {
+              return {
+                suggestions: suggests.map((suggest: {description: string, value: string}) => ({
+                  label: suggest.value,
+                  kind: monaco.languages.CompletionItemKind.Value,
+                  insertText: suggest.value,
+                  documentation: suggest.description,
+                  range, // Apply the valid range
+                })),
+              };
+            }
+          }
+
+          return { suggestions: [] };
+        },
+      });
+
+      favStore.$onAction(({name, after}) => {
+        if (name === "setSelectedNodeInfo") {
+          after(() => {
+            editor.trigger('anyString', 'editor.action.formatDocument', null);
+          });
+        }
+      });
     }
 
     const debouncedUpdateEditorValue = useDebounceFn((newValue: string) => {
       console.log('debounced', newValue)
       favStore.setSelectedJsonSchema(newValue, notification)
-    }, 500)
+    }, 1000)
 
     return {
       theme,
@@ -142,6 +248,7 @@ export default defineComponent({
   },
   methods: {
     updateEditorValue(newValue: string) {
+      this.favStore.selectedNodeInfo.jsonSchema = newValue
       this.debouncedUpdateEditorValue(newValue)
     }
   }
@@ -150,14 +257,13 @@ export default defineComponent({
 
 <template>
   <div class="monaco-wrap"
-       :class="favStore.selectedNodeInfo.methodName!='' ? 'enabled' : ''"
-  >
-    <vue-monaco-editor
-        @mount="handleMount"
-        v-model:value="editorValue"
-        @update:value="updateEditorValue"
-        theme="themeOverride"
-        :options="MONACO_EDITOR_OPTIONS" language="json"/>
+       :class="favStore.selectedNodeInfo.methodName!='' ? 'enabled' : ''">
+    <vue-monaco-editor @mount="handleMount"
+                       v-model:value="editorValue"
+                       @update:value="updateEditorValue"
+                       theme="themeOverride"
+                       :options="MONACO_EDITOR_OPTIONS"
+                       language="json"/>
   </div>
 </template>
 
@@ -172,5 +278,8 @@ export default defineComponent({
 .monaco-wrap.enabled {
   pointer-events: auto;
 }
-.monaco-editor-overlaymessage { display: none !important; }
+
+.monaco-editor-overlaymessage {
+  display: none !important;
+}
 </style>

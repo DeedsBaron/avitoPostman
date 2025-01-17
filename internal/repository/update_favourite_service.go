@@ -61,6 +61,15 @@ func (r Repo) UpdateFavouriteService(ctx context.Context, serviceName, methodNam
 		updFieldsMap["method_type"] = *update.MethodType
 	}
 
+	if update.FieldInfo != nil {
+		headers, err := json.Marshal(update.FieldInfo)
+		if err != nil {
+			return fmt.Errorf("error with fields info marshaling: %w", err)
+		}
+
+		updFieldsMap["fields_info"] = string(headers)
+	}
+
 	qb = qb.SetMap(updFieldsMap)
 
 	query, args, err := qb.ToSql()

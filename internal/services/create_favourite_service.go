@@ -1,7 +1,6 @@
 package services
 
 import (
-	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -43,19 +42,17 @@ func (a *App) CreateFavouriteService(serviceName string) error {
 
 	favServices := make([]models.FavouriteService, 0, len(docs.RpcService.Methods))
 	for _, method := range docs.RpcService.Methods {
-		jsonSchema := dtoToString(docs.RpcService, method.In, 0)
-
-		var prettyJSON bytes.Buffer
-
-		err := json.Indent(&prettyJSON, []byte(jsonSchema), "", "  ")
-		if err != nil {
-			return fmt.Errorf("json.Indent: %w", err)
+		fieldNameToFieldInfo := make(map[string]models.FieldInfo)
+		if method.Name == "get" {
+			fmt.Printf("zalupa")
 		}
+		jsonSchema := dtoToString(docs.RpcService, method.In, 0, fieldNameToFieldInfo)
 
 		favServices = append(favServices, models.FavouriteService{
 			ServiceName:    serviceName,
 			MethodName:     method.Name,
-			JsonSchema:     prettyJSON.String(),
+			JsonSchema:     jsonSchema,
+			FieldsInfo:     fieldNameToFieldInfo,
 			DefaultHeaders: a.makeDefaultHeaders(),
 			IsApico:        false,
 			MethodType:     http.MethodPost,
@@ -70,7 +67,7 @@ func (a *App) CreateFavouriteService(serviceName string) error {
 	return nil
 }
 
-func dtoToString(service dto.RpcDoc, dto string, level int) string {
+func dtoToString(service dto.RpcDoc, dto string, level int, fieldNameToFieldInfo map[string]models.FieldInfo) string {
 	if level > 5 {
 		return "null"
 	}
@@ -92,7 +89,7 @@ func dtoToString(service dto.RpcDoc, dto string, level int) string {
 
 			switch {
 			case field.Message != nil:
-				res.WriteString(dtoToString(service, *field.Message, level+1))
+				res.WriteString(dtoToString(service, *field.Message, level+1, fieldNameToFieldInfo))
 			case field.Type == "string":
 				res.WriteString(`""`)
 			case field.Type == "int":
@@ -109,12 +106,17 @@ func dtoToString(service dto.RpcDoc, dto string, level int) string {
 						continue
 					}
 
+					fieldNameToFieldInfo[field.Name] = models.FieldInfo{
+						SuggestValues: makeSuggestValues(cg),
+					}
+
 					switch cg.Type {
 					case "string":
 						res.WriteString(`""`)
 					case "int":
 						res.WriteString(`0`)
 					}
+
 				}
 			case isArray:
 				res.WriteString(`[]`)
@@ -124,14 +126,80 @@ func dtoToString(service dto.RpcDoc, dto string, level int) string {
 				res.WriteString(`null`)
 			}
 
+			fieldType := field.Type
+			if field.ConstGroup != nil {
+				fieldType = *field.ConstGroup
+			}
+
+			separator := " // %s %s\n"
 			if n < len(message.Fields)-1 {
-				res.WriteString(", ")
+				separator = ", // %s %s\n"
+			}
+
+			res.WriteString(fmt.Sprintf(separator, fieldType, field.Description))
+
+			// в старых бриф контрактах нет typed const, можно попробовать собрать саджест таким образом
+			for _, cg := range service.ConstGroups {
+				if strings.Contains(strings.ToLower(field.Description), strings.ToLower(cg.Name)) {
+					fieldNameToFieldInfo[field.Name] = models.FieldInfo{
+						SuggestValues: makeSuggestValues(cg),
+					}
+				}
 			}
 		}
 	}
 	res.WriteString("}")
 
 	return res.String()
+}
+
+func makeSuggestValues(cgValues dto.ConstGroup) any {
+	switch cgValues.Type {
+	case "string":
+		res := make([]models.SuggestStringInfo, 0, len(cgValues.Values))
+		for i := range cgValues.Values {
+			if cgValues.Values[i].StringValue != nil {
+				res = append(res, models.SuggestStringInfo{
+					Value:       *cgValues.Values[i].StringValue,
+					Description: cgValues.Values[i].Description,
+				})
+			}
+		}
+
+		return res
+	case "int":
+		res := make([]models.SuggestIntInfo, 0, len(cgValues.Values))
+		for i := range cgValues.Values {
+			if cgValues.Values[i].StringValue != nil {
+				res = append(res, models.SuggestIntInfo{
+					Value:       *cgValues.Values[i].IntValue,
+					Description: cgValues.Values[i].Description,
+				})
+			}
+		}
+
+		return res
+	default:
+		log.Printf("unsupported type: %s", cgValues.Type)
+	}
+
+	return nil
+}
+
+func mergeFieldsInfo(base, additional map[string]models.FieldInfo) map[string]models.FieldInfo {
+	merged := make(map[string]models.FieldInfo)
+
+	for key, value := range base {
+		merged[key] = value
+	}
+
+	for key, value := range additional {
+		if _, exists := merged[key]; !exists {
+			merged[key] = value
+		}
+	}
+
+	return merged
 }
 
 func (a *App) makeDefaultHeaders() []models.Header {

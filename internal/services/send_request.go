@@ -7,14 +7,17 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"strings"
 	"time"
+
+	"github.com/DisposaBoy/JsonConfigReader"
 
 	"AvitoPostman/internal/models"
 )
 
 func (a *App) SendRequest(request models.HttpRequest) (models.HttpResponse, error) {
 	// Create HTTP request
-	req, err := http.NewRequest(request.MethodType, request.Url, bytes.NewBuffer([]byte(request.RequestBody)))
+	req, err := http.NewRequest(request.MethodType, request.Url, JsonConfigReader.New(strings.NewReader(request.RequestBody)))
 	if err != nil {
 		return models.HttpResponse{}, fmt.Errorf("newRequest: %w", err)
 	}

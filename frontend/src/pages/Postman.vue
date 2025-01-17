@@ -23,7 +23,9 @@ export default {
   <n-split direction="horizontal"
            style="height: 100%"
            :max="0.75"
-           :min="0.25">
+           :min="0.25"
+           :default-size="0.25"
+  >
     <template #1>
       <div class="left-scrollbar-container-wrap">
         <n-scrollbar style="height: 99vh;"
