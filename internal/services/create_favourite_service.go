@@ -170,10 +170,10 @@ func makeSuggestValues(cgValues dto.ConstGroup) any {
 	case "int":
 		res := make([]models.SuggestIntInfo, 0, len(cgValues.Values))
 		for i := range cgValues.Values {
-			if cgValues.Values[i].StringValue != nil {
+			if cgValues.Values[i].IntValue != nil {
 				res = append(res, models.SuggestIntInfo{
 					Value:       *cgValues.Values[i].IntValue,
-					Description: cgValues.Values[i].Description,
+					Description: fmt.Sprintf("%s %s", cgValues.Values[i].Name, cgValues.Values[i].Description),
 				})
 			}
 		}

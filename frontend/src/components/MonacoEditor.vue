@@ -186,13 +186,13 @@ export default defineComponent({
 
           if (key) {
             const suggests = favStore.selectedNodeInfo.fieldsInfo[key]?.suggestValues;
-            console.log('sugests', suggests)
             if (suggests) {
+              console.log('sugests', suggests)
               return {
                 suggestions: suggests.map((suggest: {description: string, value: string}) => ({
-                  label: suggest.value,
+                  label: String(suggest.value),
                   kind: monaco.languages.CompletionItemKind.Value,
-                  insertText: suggest.value,
+                  insertText: String(suggest.value),
                   documentation: suggest.description,
                   range, // Apply the valid range
                 })),
