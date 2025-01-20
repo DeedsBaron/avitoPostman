@@ -9,7 +9,12 @@ import (
 )
 
 func (a *App) SyncJsonSchemaForMethod(serviceName, methodName string) (string, error) {
-	docs, err := a.schemaCli.ListBriefMethodsByServiceName(a.ctx, serviceName)
+	token, err := a.GetToken()
+	if err != nil {
+		return "", fmt.Errorf("не удалось получить токен: %w", err)
+	}
+
+	docs, err := a.paasApiClient.ListBriefMethodsByServiceName(a.ctx, token, serviceName)
 	if err != nil {
 		return "", fmt.Errorf("schemaCli.ListBriefMethodsByServiceName: %w", err)
 	}

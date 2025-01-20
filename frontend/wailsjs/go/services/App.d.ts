@@ -23,6 +23,8 @@ export function GetServiceNameToPortMap():Promise<{[key: string]: string}>;
 
 export function GetServices():Promise<{[key: string]: boolean}>;
 
+export function GetToken():Promise<string>;
+
 export function IsLogged():Promise<boolean>;
 
 export function Login():Promise<void>;

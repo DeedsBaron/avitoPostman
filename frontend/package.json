@@ -17,6 +17,7 @@
     "clsx": "^2.1.1",
     "gsap": "^3.12.5",
     "lucide-vue-next": "^0.462.0",
+    "markdown-it-prism": "^2.3.0",
     "marked": "^15.0.6",
     "naive-ui": "^2.40.2",
     "pinia": "^2.2.8",

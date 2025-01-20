@@ -5,7 +5,6 @@ import (
 	"crypto/tls"
 	"errors"
 	"fmt"
-	"go.avito.ru/gl/transport-http/v2"
 	"log"
 	"net/http"
 	"os"
@@ -13,16 +12,17 @@ import (
 	"regexp"
 	"time"
 
+	"go.avito.ru/gl/transport-http/v2"
+
+	"go.avito.ru/gl/briefrpc"
+
 	acsClient "AvitoPostman/internal/clients/api-composition-storage"
-	atlasClient "AvitoPostman/internal/clients/atlas"
-	schemaClient "AvitoPostman/internal/clients/service-schema"
+	paasApiClient "AvitoPostman/internal/clients/paas-api"
 	"AvitoPostman/internal/generated/rpc/clients/api_composition_storage"
-	"AvitoPostman/internal/generated/rpc/clients/atlas"
-	"AvitoPostman/internal/generated/rpc/clients/service_schema"
+	"AvitoPostman/internal/generated/rpc/clients/paas_api"
 	"AvitoPostman/internal/models"
 	"AvitoPostman/internal/utils"
 	"AvitoPostman/internal/utils/client_factory"
-	"go.avito.ru/gl/briefrpc"
 )
 
 func (a *App) Login() error {
@@ -49,8 +49,7 @@ func (a *App) Login() error {
 
 	// инициализация клиентов происходит тут а не в Startup, поскольку нужны серты, а их можно достать только после логина,
 	// а логин инициализируется только после полного запуска фронта
-	a.atlasClient = atlasClient.New(client_factory.New[atlas.Server](transportOption))
-	a.schemaCli = schemaClient.New(client_factory.New[service_schema.Server](transportOption))
+	a.paasApiClient = paasApiClient.New(client_factory.New[paas_api.Server](transportOption))
 	a.apiSchemaStorageCli = acsClient.New(client_factory.New[api_composition_storage.Server](transportOption))
 
 	err = a.initHttpClientExecutor()
@@ -64,8 +63,13 @@ func (a *App) Login() error {
 		return fmt.Errorf("repo.GetIsFavouriteByServiceName: %w", err)
 	}
 
+	token, err := a.GetToken()
+	if err != nil {
+		log.Fatal("getToken", err)
+	}
+
 	// получаем список всех сервисов
-	services, err := a.atlasClient.ListServices(a.ctx)
+	services, err := a.paasApiClient.ListServices(a.ctx, token)
 	if err != nil {
 		log.Fatal("atlasClient.ListServices", err)
 	}
@@ -185,4 +189,21 @@ func (a *App) initHttpClientExecutor() error {
 	}
 
 	return nil
+}
+
+func (a *App) GetToken() (string, error) {
+	loginCmd := exec.Command("/bin/sh", "-c", "avito login token")
+	var stdout, stderr bytes.Buffer
+	loginCmd.Stdout = &stdout
+	loginCmd.Stderr = &stderr
+
+	err := loginCmd.Run()
+	stdOutMsg := stdout.String()
+	stdErrMsg := stderr.String()
+	if err != nil {
+		log.Printf("avito login token stderr: %s, err: %v", stdErrMsg, err)
+		return "", errors.New(stdOutMsg)
+	}
+
+	return stdOutMsg, nil
 }

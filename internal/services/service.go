@@ -10,12 +10,9 @@ import (
 	"AvitoPostman/internal/models/dto"
 )
 
-type atlasCli interface {
-	ListServices(ctx context.Context) ([]models.ServiceList, error)
-}
-
-type schemaCli interface {
-	ListBriefMethodsByServiceName(ctx context.Context, serviceName string) (dto.Docs, error)
+type paasApiCli interface {
+	ListServices(ctx context.Context, token string) ([]models.ServiceList, error)
+	ListBriefMethodsByServiceName(ctx context.Context, token, serviceName string) (dto.Docs, error)
 }
 
 type apiSchemaStorageCli interface {
@@ -40,8 +37,7 @@ type httpClientExecutor interface {
 type App struct {
 	ctx                 context.Context
 	repo                repo
-	atlasClient         atlasCli
-	schemaCli           schemaCli
+	paasApiClient       paasApiCli
 	apiSchemaStorageCli apiSchemaStorageCli
 	httpExecutor        httpClientExecutor
 

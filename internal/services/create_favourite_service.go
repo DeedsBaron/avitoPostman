@@ -22,7 +22,12 @@ const (
 )
 
 func (a *App) CreateFavouriteService(serviceName string) error {
-	docs, err := a.schemaCli.ListBriefMethodsByServiceName(a.ctx, serviceName)
+	token, err := a.GetToken()
+	if err != nil {
+		return fmt.Errorf("не удалось получить токен: %w", err)
+	}
+
+	docs, err := a.paasApiClient.ListBriefMethodsByServiceName(a.ctx, token, serviceName)
 	if err != nil {
 		if errors.Is(service_schema.ErrBriefMethodsNotExist, err) {
 			err = a.TryToParseApicoHandlers(serviceName)
@@ -43,9 +48,7 @@ func (a *App) CreateFavouriteService(serviceName string) error {
 	favServices := make([]models.FavouriteService, 0, len(docs.RpcService.Methods))
 	for _, method := range docs.RpcService.Methods {
 		fieldNameToFieldInfo := make(map[string]models.FieldInfo)
-		if method.Name == "get" {
-			fmt.Printf("zalupa")
-		}
+
 		jsonSchema := dtoToString(docs.RpcService, method.In, 0, fieldNameToFieldInfo)
 
 		favServices = append(favServices, models.FavouriteService{
@@ -84,7 +87,7 @@ func dtoToString(service dto.RpcDoc, dto string, level int, fieldNameToFieldInfo
 		for n, field := range message.Fields {
 			res.WriteString(fmt.Sprintf("%q: ", field.Name))
 
-			isArray := strings.HasPrefix(field.Type, "[]")
+			isArray := strings.HasPrefix(field.Type, "[]") || strings.HasPrefix(field.Type, "*[]")
 			isMap := strings.HasPrefix(field.Type, "map[")
 
 			switch {
@@ -110,10 +113,12 @@ func dtoToString(service dto.RpcDoc, dto string, level int, fieldNameToFieldInfo
 						SuggestValues: makeSuggestValues(cg),
 					}
 
-					switch cg.Type {
-					case "string":
+					switch {
+					case isArray:
+						res.WriteString(`[""]`)
+					case cg.Type == "string":
 						res.WriteString(`""`)
-					case "int":
+					case cg.Type == "int":
 						res.WriteString(`0`)
 					}
 
@@ -126,17 +131,12 @@ func dtoToString(service dto.RpcDoc, dto string, level int, fieldNameToFieldInfo
 				res.WriteString(`null`)
 			}
 
-			fieldType := field.Type
-			if field.ConstGroup != nil {
-				fieldType = *field.ConstGroup
-			}
-
 			separator := " // %s %s\n"
 			if n < len(message.Fields)-1 {
 				separator = ", // %s %s\n"
 			}
 
-			res.WriteString(fmt.Sprintf(separator, fieldType, field.Description))
+			res.WriteString(fmt.Sprintf(separator, field.Type, field.Description))
 
 			// в старых бриф контрактах нет typed const, можно попробовать собрать саджест таким образом
 			for _, cg := range service.ConstGroups {
@@ -346,9 +346,6 @@ func (a *App) parseDoc(doc *openapi3.T, serviceName string) []models.FavouriteSe
 			if operation.RequestBody != nil && operation.RequestBody.Value != nil {
 				for mediaType, content := range operation.RequestBody.Value.Content {
 					if mediaType == "application/json" {
-						if path == "/web/1/abd/management/applications/partner/action/apply" {
-							fmt.Printf("zalupa")
-						}
 						example, err := generateExample(content.Schema)
 						if err != nil {
 							log.Printf("Error generating request example for %s: %v", operationKey, err)

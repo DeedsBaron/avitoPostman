@@ -62,16 +62,7 @@ func main() {
 }
 
 func setEnvs() error {
-	err := os.Setenv("SERVICE_ATLAS_URL", "https://prod.k.avito.ru/service-atlas")
-	if err != nil {
-		return err
-	}
-	err = os.Setenv("SERVICE_SERVICE_SCHEMA_URL", "https://prod.k.avito.ru/service-service-schema")
-	if err != nil {
-		return err
-	}
-
-	err = os.Setenv("SERVICE_ATLAS_TIMEOUT", "30s")
+	err := os.Setenv("SERVICE_PAAS_API_URL", "https://paas-api.k.avito.ru")
 	if err != nil {
 		return err
 	}

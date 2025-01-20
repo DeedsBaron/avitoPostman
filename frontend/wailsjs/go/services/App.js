@@ -42,6 +42,10 @@ export function GetServices() {
   return window['go']['services']['App']['GetServices']();
 }
 
+export function GetToken() {
+  return window['go']['services']['App']['GetToken']();
+}
+
 export function IsLogged() {
   return window['go']['services']['App']['IsLogged']();
 }

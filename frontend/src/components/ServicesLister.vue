@@ -31,7 +31,7 @@ export default {
       return Object.entries(this.serviceStore.serviceList)
           .filter(([key]) => key.toLowerCase().includes(query))
           .map(([name, isFavourite]) => ({name, isFavourite}))
-          .slice(0, 10);
+          .slice(0, 20);
     }
   },
   methods: {
