@@ -45,6 +45,7 @@ export default defineComponent({
   setup() {
     const {theme, changeTheme} = useConfig()
     const router = useRouter();
+    console.log('theme', theme)
     return {
       theme,
       changeTheme,

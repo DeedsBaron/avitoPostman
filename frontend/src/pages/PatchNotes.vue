@@ -23,7 +23,9 @@ export default {
 <template>
   <div class="background">
     <n-scrollbar class="patch-notes-scroll">
-      <Test class="patch-notes"></Test>
+      <div>
+        <Test class="patch-notes"></Test>
+      </div>
     </n-scrollbar>
   </div>
   <div class="box">
@@ -47,11 +49,9 @@ export default {
   height: 83vh;
   background-color: #231F1F;
   width: unset;
-  max-width: 70vw;
 }
 
 pre {
-  background: #f4f4f4;
   padding: 10px;
   border-radius: 5px;
   overflow-x: auto;
@@ -66,6 +66,7 @@ code {
 
 .patch-notes {
   font-family: 'SansSerif', sans-serif;
+  max-width: 70vw;
 }
 
 .box {

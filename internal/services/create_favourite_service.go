@@ -1,7 +1,6 @@
 package services
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
@@ -12,7 +11,7 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 
-	"AvitoPostman/internal/clients/service-schema"
+	"AvitoPostman/internal/clients/paas-api"
 	"AvitoPostman/internal/models"
 	"AvitoPostman/internal/models/dto"
 )
@@ -29,7 +28,7 @@ func (a *App) CreateFavouriteService(serviceName string) error {
 
 	docs, err := a.paasApiClient.ListBriefMethodsByServiceName(a.ctx, token, serviceName)
 	if err != nil {
-		if errors.Is(service_schema.ErrBriefMethodsNotExist, err) {
+		if errors.Is(paas_api.ErrBriefMethodsNotExist, err) {
 			err = a.TryToParseApicoHandlers(serviceName)
 			if err != nil {
 				return fmt.Errorf("для указанного сервиса не удалось получить данные об apico ручках: %w", err)
@@ -186,22 +185,6 @@ func makeSuggestValues(cgValues dto.ConstGroup) any {
 	return nil
 }
 
-func mergeFieldsInfo(base, additional map[string]models.FieldInfo) map[string]models.FieldInfo {
-	merged := make(map[string]models.FieldInfo)
-
-	for key, value := range base {
-		merged[key] = value
-	}
-
-	for key, value := range additional {
-		if _, exists := merged[key]; !exists {
-			merged[key] = value
-		}
-	}
-
-	return merged
-}
-
 func (a *App) makeDefaultHeaders() []models.Header {
 	if a.user == nil {
 		return nil
@@ -212,71 +195,6 @@ func (a *App) makeDefaultHeaders() []models.Header {
 		{Name: models.HeaderNameXSource, Value: a.user.Login},
 	}
 }
-
-// with comments
-//func dtoToString(service models.RpcDoc, dto string, level int) string {
-//	if level > 5 {
-//		return "null"
-//	}
-//
-//	res := strings.Builder{}
-//
-//	res.WriteString("{\n")
-//	for _, message := range service.Messages {
-//		if message.Name != dto {
-//			continue
-//		}
-//
-//		// found message
-//		for n, field := range message.Fields {
-//			res.WriteString(fmt.Sprintf("%q: ", field.Name))
-//
-//			isArray := strings.HasPrefix(field.Type, "[]")
-//			isMap := strings.HasPrefix(field.Type, "map[")
-//
-//			switch {
-//			case field.Message != nil:
-//				res.WriteString(dtoToString(service, *field.Message, level+1))
-//			case field.Type == "string":
-//				res.WriteString("\"\" // string\n")
-//			case field.Type == "int":
-//				res.WriteString("0 // int\n")
-//			case field.Type == "datetime":
-//				res.WriteString(fmt.Sprintf(`"%s // datetime\n"`, time.Now().Format(time.RFC3339)))
-//			case field.Type == "bool":
-//				res.WriteString("false // bool\n")
-//			case field.Type == "bytes":
-//				res.WriteString("\"\" // bytes\n'")
-//			case field.ConstGroup != nil:
-//				for _, cg := range service.ConstGroups {
-//					if cg.Name != *field.ConstGroup {
-//						continue
-//					}
-//
-//					switch cg.Type {
-//					case "string":
-//						res.WriteString("\"\" // string\n")
-//					case "int":
-//						res.WriteString("0 // int\n")
-//					}
-//				}
-//			case isArray:
-//				res.WriteString("[]\n)")
-//			case isMap:
-//				res.WriteString("{}\n")
-//			default:
-//				res.WriteString("null\n")
-//			}
-//
-//			if n < len(message.Fields)-1 {
-//				res.WriteString(", ")
-//			}
-//		}
-//	}
-//	res.WriteString("}\n")
-//
-//	return res.String()
-//}
 
 func (a *App) TryToParseApicoHandlers(serviceName string) error {
 	pathToApicoSchema, err := a.apiSchemaStorageCli.GetApicoFileMappingByServiceName(a.ctx, serviceName)
@@ -337,7 +255,7 @@ func (a *App) parseDoc(doc *openapi3.T, serviceName string) []models.FavouriteSe
 				IsApico:     true,
 			}
 
-			operationKey := fmt.Sprintf("%s %s", method, path)
+			//operationKey := fmt.Sprintf("%s %s", method, path)
 
 			favService.MethodType = method
 			favService.MethodName = strings.TrimPrefix(path, "/")
@@ -346,19 +264,10 @@ func (a *App) parseDoc(doc *openapi3.T, serviceName string) []models.FavouriteSe
 			if operation.RequestBody != nil && operation.RequestBody.Value != nil {
 				for mediaType, content := range operation.RequestBody.Value.Content {
 					if mediaType == "application/json" {
-						example, err := generateExample(content.Schema)
-						if err != nil {
-							log.Printf("Error generating request example for %s: %v", operationKey, err)
-							continue
-						}
+						fieldNameToFieldInfo := make(map[string]models.FieldInfo)
+						example := test(content.Schema, 0, fieldNameToFieldInfo)
 
-						exampleJSON, err := json.MarshalIndent(example, "", "  ")
-						if err != nil {
-							log.Printf("Error marshaling request example for %s: %v", operationKey, err)
-							continue
-						}
-
-						favService.JsonSchema = string(exampleJSON)
+						favService.JsonSchema = example
 					}
 				}
 			}
@@ -396,50 +305,158 @@ func (a *App) parseDoc(doc *openapi3.T, serviceName string) []models.FavouriteSe
 	return favServices
 }
 
-func generateExample(schema *openapi3.SchemaRef) (interface{}, error) {
-	if schema == nil || schema.Value == nil {
-		return nil, nil
+func BuildJSONFromSchema(schemaRef *openapi3.SchemaRef) (string, error) {
+	if schemaRef == nil || schemaRef.Value == nil {
+		return "", fmt.Errorf("schemaRef or its value is nil")
+	}
+	var builder string
+	if err := writeSchema(&builder, schemaRef.Value); err != nil {
+		return "", err
+	}
+	return builder, nil
+}
+
+func writeSchema(builder *string, schema *openapi3.Schema) error {
+	*builder += "{"
+
+	if schema.Type == "object" && len(schema.Properties) > 0 {
+		//propCount := len(schema.Properties)
+		//currentIndex := 0
+
+		for propName, propSchema := range schema.Properties {
+			//currentIndex++
+			*builder += fmt.Sprintf("\"%s\":", propName)
+			if propSchema.Value.Type == "object" || propSchema.Value.Type == "array" {
+				if err := writeSchema(builder, propSchema.Value); err != nil {
+					return err
+				}
+			} else {
+				*builder += makeValue(propSchema)
+			}
+		}
 	}
 
-	schemaValue := schema.Value
-	switch schemaValue.Type {
-	case "object":
-		result := make(map[string]interface{})
-		for prop, propSchema := range schemaValue.Properties {
-			propExample, err := generateExample(propSchema)
-			if err != nil {
-				return nil, err
+	if schema.Type == "array" && schema.Items != nil {
+		if schema.Items.Value.Type == "object" || schema.Items.Value.Type == "array" {
+			// Recursively handle nested schemas
+			if err := writeSchema(builder, schema.Items.Value); err != nil {
+				return err
 			}
-			result[prop] = propExample
+		} else {
+			*builder += makeValue(schema.Items)
 		}
-		return result, nil
+	}
 
-	case "array":
-		if schemaValue.Items != nil {
-			itemExample, err := generateExample(schemaValue.Items)
-			if err != nil {
-				return nil, err
-			}
-			return []interface{}{itemExample}, nil
-		}
-		return []interface{}{}, nil
+	*builder += "}"
+	return nil
+}
 
+func makeValue(propSchema *openapi3.SchemaRef) string {
+	switch propSchema.Value.Type {
 	case "string":
-		if len(schemaValue.Enum) > 0 {
-			return schemaValue.Enum[0], nil
+		if len(propSchema.Value.Enum) > 0 {
+			return fmt.Sprintf("%v, ", propSchema.Value.Enum[0]) + makeComment(propSchema)
 		}
-		return "", nil
 
+		return fmt.Sprintf(`"", `) + makeComment(propSchema)
 	case "number":
-		return 0.0, nil
-
+		return fmt.Sprintf(`0.0, `) + makeComment(propSchema)
 	case "integer":
-		return 0, nil
-
+		return fmt.Sprintf(`0, `) + makeComment(propSchema)
 	case "boolean":
-		return false, nil
-
+		return fmt.Sprintf(`false, `) + makeComment(propSchema)
 	default:
-		return nil, nil
+		return fmt.Sprintf(`"", `) + makeComment(propSchema)
 	}
+}
+
+func makeComment(propSchema *openapi3.SchemaRef) string {
+	return fmt.Sprintf("// %s%s %s\n", isNullable(propSchema), propSchema.Value.Type, propSchema.Value.Description)
+}
+
+func isNullable(propSchema *openapi3.SchemaRef) string {
+	if propSchema.Value.Nullable {
+		return "*"
+	}
+
+	return ""
+}
+
+func test(schema *openapi3.SchemaRef, level int, fieldNameToFieldInfo map[string]models.FieldInfo) string {
+	if level > 5 {
+		return "null"
+	}
+
+	res := strings.Builder{}
+
+	res.WriteString("{")
+
+	countProps := 0
+	for propName, propSchema := range schema.Value.Properties {
+		res.WriteString(fmt.Sprintf("%q: ", propName))
+
+		isArray := propSchema.Value.Type == "array"
+		isMap := propSchema.Value.Type == "object"
+
+		switch {
+		case propSchema.Value.Type == "object":
+			res.WriteString(test(propSchema, level+1, fieldNameToFieldInfo))
+		case propSchema.Value.Type == "string":
+			res.WriteString(`""`)
+		case propSchema.Value.Type == "number":
+			res.WriteString(`0`)
+		case propSchema.Value.Type == "datetime":
+			res.WriteString(fmt.Sprintf(`"%s"`, time.Now().Format("2006-01-02T15:04:05.000Z07:00")))
+		case propSchema.Value.Type == "boolean":
+			res.WriteString(`false`)
+		case propSchema.Value.Type == "integer":
+			res.WriteString(`0.0`)
+		//case field.ConstGroup != nil:
+		//	for _, cg := range service.ConstGroups {
+		//		if cg.Name != *field.ConstGroup {
+		//			continue
+		//		}
+		//
+		//		fieldNameToFieldInfo[field.Name] = models.FieldInfo{
+		//			SuggestValues: makeSuggestValues(cg),
+		//		}
+		//
+		//		switch {
+		//		case isArray:
+		//			res.WriteString(`[""]`)
+		//		case cg.Type == "string":
+		//			res.WriteString(`""`)
+		//		case cg.Type == "int":
+		//			res.WriteString(`0`)
+		//		}
+		//
+		//	}
+		case isArray:
+			res.WriteString(`[]`)
+		case isMap:
+			res.WriteString(`{}`)
+		default:
+			res.WriteString(`null`)
+		}
+
+		separator := " // %s %s\n"
+		if countProps < len(schema.Value.Properties)-1 {
+			separator = ", // %s %s\n"
+		}
+
+		res.WriteString(fmt.Sprintf(separator, propSchema.Value.Type, propSchema.Value.Description))
+
+		//// в старых бриф контрактах нет typed const, можно попробовать собрать саджест таким образом
+		//for _, cg := range service.ConstGroups {
+		//	if strings.Contains(strings.ToLower(field.Description), strings.ToLower(cg.Name)) {
+		//		fieldNameToFieldInfo[field.Name] = models.FieldInfo{
+		//			SuggestValues: makeSuggestValues(cg),
+		//		}
+		//	}
+		//}
+		countProps++
+	}
+	res.WriteString("}")
+
+	return res.String()
 }

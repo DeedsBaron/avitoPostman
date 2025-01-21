@@ -1,4 +1,4 @@
-package service_schema
+package paas_api
 
 import (
 	"context"
