@@ -209,7 +209,7 @@ export default defineComponent({
           after(() => {
             useDebounceFn(() => {
               editor.trigger('anyString', 'editor.action.formatDocument', null);
-            }, 500)()
+            }, 700)()
           });
         }
       });

@@ -404,33 +404,11 @@ func test(schema *openapi3.SchemaRef, level int, fieldNameToFieldInfo map[string
 		case propSchema.Value.Type == "string":
 			res.WriteString(`""`)
 		case propSchema.Value.Type == "number":
-			res.WriteString(`0`)
-		case propSchema.Value.Type == "datetime":
-			res.WriteString(fmt.Sprintf(`"%s"`, time.Now().Format("2006-01-02T15:04:05.000Z07:00")))
+			res.WriteString(`0.0`)
 		case propSchema.Value.Type == "boolean":
 			res.WriteString(`false`)
 		case propSchema.Value.Type == "integer":
-			res.WriteString(`0.0`)
-		//case field.ConstGroup != nil:
-		//	for _, cg := range service.ConstGroups {
-		//		if cg.Name != *field.ConstGroup {
-		//			continue
-		//		}
-		//
-		//		fieldNameToFieldInfo[field.Name] = models.FieldInfo{
-		//			SuggestValues: makeSuggestValues(cg),
-		//		}
-		//
-		//		switch {
-		//		case isArray:
-		//			res.WriteString(`[""]`)
-		//		case cg.Type == "string":
-		//			res.WriteString(`""`)
-		//		case cg.Type == "int":
-		//			res.WriteString(`0`)
-		//		}
-		//
-		//	}
+			res.WriteString(`0`)
 		case isArray:
 			res.WriteString(`[]`)
 		case isMap:
@@ -444,7 +422,21 @@ func test(schema *openapi3.SchemaRef, level int, fieldNameToFieldInfo map[string
 			separator = ", // %s %s\n"
 		}
 
-		res.WriteString(fmt.Sprintf(separator, propSchema.Value.Type, propSchema.Value.Description))
+		valueType := propSchema.Value.Type
+		if isArray && propSchema.Value.Items != nil {
+			valueType = fmt.Sprintf("%s[]%s", isNullable(propSchema), propSchema.Value.Items.Value.Type)
+		}
+
+		if isMap {
+			parts := strings.Split(propSchema.Ref, "/")
+			if len(parts) > 0 {
+				valueType = fmt.Sprintf("%s%s %s", isNullable(propSchema), parts[len(parts)-1])
+			} else {
+				valueType = fmt.Sprintf("%s%s %s", isNullable(propSchema), propSchema.Value.Type)
+			}
+		}
+
+		res.WriteString(fmt.Sprintf(separator, valueType, propSchema.Value.Description))
 
 		//// в старых бриф контрактах нет typed const, можно попробовать собрать саджест таким образом
 		//for _, cg := range service.ConstGroups {

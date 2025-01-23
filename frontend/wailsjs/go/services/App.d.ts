@@ -31,6 +31,8 @@ export function Login():Promise<void>;
 
 export function SendRequest(arg1:models.HttpRequest):Promise<models.HttpResponse>;
 
+export function SyncJsonForApicoHandler(arg1:string,arg2:string):Promise<string>;
+
 export function SyncJsonSchemaForMethod(arg1:string,arg2:string):Promise<string>;
 
 export function SyncServiceMethodsWithPaas(arg1:string):Promise<void>;
