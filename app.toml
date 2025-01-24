@@ -1,4 +1,4 @@
-name = "avito-postman"
+name = "cURLito"
 kind = "sandbox"
 
 [[dependencies]]

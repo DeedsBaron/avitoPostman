@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"AvitoPostman/internal/models"
-	"AvitoPostman/internal/utils"
+	"cURLito/internal/models"
+	"cURLito/internal/utils"
 )
 
 func (r Repo) CreateFavouriteServiceBatch(ctx context.Context, fs []models.FavouriteService) error {

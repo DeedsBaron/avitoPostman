@@ -8,13 +8,15 @@ import (
 	"net/url"
 	"strings"
 
-	"AvitoPostman/internal/models"
-	"AvitoPostman/internal/utils"
+	"cURLito/internal/models"
+	"cURLito/internal/utils"
 )
 
 const (
-	stgHost  = "staging.k.avito.ru"
-	prodHost = "prod.k.avito.ru"
+	stgHost                    = "staging.k.avito.ru"
+	prodHost                   = "prod.k.avito.ru"
+	resourceManagerHost        = "resource-manager.k.avito.ru"
+	resourceManagerServiceName = "resource-manager"
 )
 
 func (a *App) CreateFavouriteServiceFromCURL(cURL string) error {
@@ -48,6 +50,9 @@ func (a *App) CreateFavouriteServiceFromCURL(cURL string) error {
 
 		serviceName = splitted[0]
 		methodName = splitted[1]
+	case resourceManagerHost:
+		serviceName = resourceManagerServiceName
+		methodName = strings.TrimPrefix(parsedURL.Path, "/")
 	}
 
 	var prettyJSON bytes.Buffer

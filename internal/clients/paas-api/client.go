@@ -5,10 +5,10 @@ import (
 	"errors"
 	"fmt"
 
-	paasApiClient "AvitoPostman/internal/generated/rpc/clients/paas_api"
-	"AvitoPostman/internal/models"
-	"AvitoPostman/internal/models/dto"
-	"AvitoPostman/internal/utils"
+	paasApiClient "cURLito/internal/generated/rpc/clients/paas_api"
+	"cURLito/internal/models"
+	"cURLito/internal/models/dto"
+	"cURLito/internal/utils"
 )
 
 var ErrBriefMethodsNotExist = errors.New("для указанного сервиса бриф схема не существует")

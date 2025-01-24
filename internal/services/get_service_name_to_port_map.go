@@ -8,7 +8,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"AvitoPostman/internal/utils"
+	"cURLito/internal/utils"
 )
 
 func (a *App) GetServiceNameToPortMap() (map[string]string, error) {

@@ -1,8 +1,8 @@
 BUILD_BIN_DIR=build/bin
 BUILD_DIR=build
-APP_NAME=AvitoPostman.app
-ARM_DMG_NAME=AvitoPostman_arm64.dmg
-AMD_DMG_NAME=AvitoPostman_amd64.dmg
+APP_NAME=cURLito.app
+ARM_DMG_NAME=cURLito_arm64.dmg
+AMD_DMG_NAME=cURLito_amd64.dmg
 INSTALLERS_DIR = ${BUILD_DIR}/Installers/
 
 dev:
@@ -12,7 +12,7 @@ build:
 	wails build --clean
 	codesign -fs "Ryndya Egor Igorevich" ${BUILD_BIN_DIR}/${APP_NAME}
 	create-dmg \
-      --volname "AvitoPostman Installer" \
+      --volname "cURLito Installer" \
       --window-pos 200 120 \
       --window-size 640 591 \
       --icon-size 100 \
@@ -28,7 +28,7 @@ amd64_build:
 	wails build --clean --platform darwin/amd64
 	codesign -fs "Ryndya Egor Igorevich" ${BUILD_BIN_DIR}/${APP_NAME}
 	create-dmg \
-	  --volname "AvitoPostman Installer" \
+	  --volname "cURLito Installer" \
 	  --window-pos 200 120 \
 	  --window-size 640 591 \
 	  --icon-size 100 \

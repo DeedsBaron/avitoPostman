@@ -11,9 +11,9 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 
-	"AvitoPostman/internal/clients/paas-api"
-	"AvitoPostman/internal/models"
-	"AvitoPostman/internal/models/dto"
+	"cURLito/internal/clients/paas-api"
+	"cURLito/internal/models"
+	"cURLito/internal/models/dto"
 )
 
 const (

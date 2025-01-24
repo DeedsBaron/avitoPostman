@@ -1,7 +1,7 @@
 package dto
 
 import (
-	"AvitoPostman/internal/models"
+	"cURLito/internal/models"
 )
 
 type Docs struct {

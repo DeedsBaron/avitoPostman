@@ -7,8 +7,8 @@ import (
 
 	sq "github.com/Masterminds/squirrel"
 
-	"AvitoPostman/internal/models/dto"
-	"AvitoPostman/internal/utils"
+	"cURLito/internal/models/dto"
+	"cURLito/internal/utils"
 )
 
 func (r Repo) UpdateFavouriteService(ctx context.Context, serviceName, methodName string, update dto.UpdateRepository) error {
