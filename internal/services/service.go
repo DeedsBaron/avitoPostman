@@ -6,8 +6,8 @@ import (
 
 	_ "github.com/mattn/go-sqlite3"
 
-	"AvitoPostman/internal/models"
-	"AvitoPostman/internal/models/dto"
+	"cURLito/internal/models"
+	"cURLito/internal/models/dto"
 )
 
 type paasApiCli interface {

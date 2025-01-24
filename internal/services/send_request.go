@@ -12,7 +12,7 @@ import (
 
 	"github.com/DisposaBoy/JsonConfigReader"
 
-	"AvitoPostman/internal/models"
+	"cURLito/internal/models"
 )
 
 func (a *App) SendRequest(request models.HttpRequest) (models.HttpResponse, error) {

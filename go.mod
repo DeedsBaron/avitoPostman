@@ -1,4 +1,4 @@
-module AvitoPostman
+module cURLito
 
 go 1.21
 

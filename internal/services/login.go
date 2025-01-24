@@ -16,13 +16,13 @@ import (
 
 	"go.avito.ru/gl/briefrpc"
 
-	acsClient "AvitoPostman/internal/clients/api-composition-storage"
-	paasApiClient "AvitoPostman/internal/clients/paas-api"
-	"AvitoPostman/internal/generated/rpc/clients/api_composition_storage"
-	"AvitoPostman/internal/generated/rpc/clients/paas_api"
-	"AvitoPostman/internal/models"
-	"AvitoPostman/internal/utils"
-	"AvitoPostman/internal/utils/client_factory"
+	acsClient "cURLito/internal/clients/api-composition-storage"
+	paasApiClient "cURLito/internal/clients/paas-api"
+	"cURLito/internal/generated/rpc/clients/api_composition_storage"
+	"cURLito/internal/generated/rpc/clients/paas_api"
+	"cURLito/internal/models"
+	"cURLito/internal/utils"
+	"cURLito/internal/utils/client_factory"
 )
 
 func (a *App) Login() error {

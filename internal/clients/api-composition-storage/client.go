@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	acsClient "AvitoPostman/internal/generated/rpc/clients/api_composition_storage"
-	"AvitoPostman/internal/models"
+	acsClient "cURLito/internal/generated/rpc/clients/api_composition_storage"
+	"cURLito/internal/models"
 )
 
 type Client struct {

@@ -12,9 +12,9 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
 	"github.com/wailsapp/wails/v2/pkg/options/mac"
 
-	"AvitoPostman/internal/db"
-	"AvitoPostman/internal/repository"
-	"AvitoPostman/internal/services"
+	"cURLito/internal/db"
+	"cURLito/internal/repository"
+	"cURLito/internal/services"
 )
 
 //go:embed all:frontend/dist
@@ -42,7 +42,7 @@ func main() {
 
 	// Create application with options
 	err = wails.Run(&options.App{
-		Title:  "AvitoPostman",
+		Title:  "cURLito",
 		Width:  1024,
 		Height: 768,
 		AssetServer: &assetserver.Options{

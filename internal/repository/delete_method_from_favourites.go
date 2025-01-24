@@ -6,7 +6,7 @@ import (
 
 	sq "github.com/Masterminds/squirrel"
 
-	"AvitoPostman/internal/utils"
+	"cURLito/internal/utils"
 )
 
 func (r Repo) DeleteMethodFromFavourites(ctx context.Context, methodName string) error {
