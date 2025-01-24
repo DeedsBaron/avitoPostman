@@ -42,6 +42,10 @@ export function GetServices() {
   return window['go']['services']['App']['GetServices']();
 }
 
+export function GetToken() {
+  return window['go']['services']['App']['GetToken']();
+}
+
 export function IsLogged() {
   return window['go']['services']['App']['IsLogged']();
 }
@@ -52,6 +56,10 @@ export function Login() {
 
 export function SendRequest(arg1) {
   return window['go']['services']['App']['SendRequest'](arg1);
+}
+
+export function SyncJsonForApicoHandler(arg1, arg2) {
+  return window['go']['services']['App']['SyncJsonForApicoHandler'](arg1, arg2);
 }
 
 export function SyncJsonSchemaForMethod(arg1, arg2) {

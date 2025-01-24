@@ -2,6 +2,7 @@ export namespace dto {
 	
 	export class UpdateRepository {
 	    JsonSchema?: string;
+	    FieldInfo: {[key: string]: models.FieldInfo};
 	    MethodName?: string;
 	    MethodType?: string;
 	    Url?: models.Url;
@@ -14,6 +15,7 @@ export namespace dto {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.JsonSchema = source["JsonSchema"];
+	        this.FieldInfo = this.convertValues(source["FieldInfo"], models.FieldInfo, true);
 	        this.MethodName = source["MethodName"];
 	        this.MethodType = source["MethodType"];
 	        this.Url = this.convertValues(source["Url"], models.Url);
@@ -43,6 +45,18 @@ export namespace dto {
 
 export namespace models {
 	
+	export class FieldInfo {
+	    suggest_values: any;
+	
+	    static createFrom(source: any = {}) {
+	        return new FieldInfo(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.suggest_values = source["suggest_values"];
+	    }
+	}
 	export class Header {
 	    name: string;
 	    value: string;
@@ -128,6 +142,7 @@ export namespace models {
 	export class Methods {
 	    Name: string;
 	    JsonSchema: string;
+	    FieldsInfo: {[key: string]: FieldInfo};
 	    Headers: Header[];
 	    Url?: Url;
 	    MethodType: string;
@@ -141,6 +156,7 @@ export namespace models {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.Name = source["Name"];
 	        this.JsonSchema = source["JsonSchema"];
+	        this.FieldsInfo = this.convertValues(source["FieldsInfo"], FieldInfo, true);
 	        this.Headers = this.convertValues(source["Headers"], Header);
 	        this.Url = this.convertValues(source["Url"], Url);
 	        this.MethodType = source["MethodType"];

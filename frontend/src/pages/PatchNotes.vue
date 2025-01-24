@@ -21,16 +21,20 @@ export default {
 </script>
 
 <template>
-  <n-scrollbar class="patch-notes-scroll">
-    <Test class="patch-notes"></Test>
-  </n-scrollbar>
+  <div class="background">
+    <n-scrollbar class="patch-notes-scroll">
+      <div>
+        <Test class="patch-notes"></Test>
+      </div>
+    </n-scrollbar>
+  </div>
   <div class="box">
     <div class="box-inner"></div>
   </div>
 </template>
 
 <style>
-.patch-notes-scroll {
+.background {
   margin-right: 24px;
   padding-left: 24px;
   margin-top: 14px;
@@ -41,9 +45,28 @@ export default {
   background-color: #231F1F;
   width: unset;
 }
+.patch-notes-scroll {
+  height: 83vh;
+  background-color: #231F1F;
+  width: unset;
+}
+
+pre {
+  padding: 10px;
+  border-radius: 5px;
+  overflow-x: auto;
+}
+
+code {
+  font-family: 'Courier New', Courier, monospace;
+  background: #303236;
+  padding: 5px;
+  border-radius: 5px;
+}
 
 .patch-notes {
   font-family: 'SansSerif', sans-serif;
+  max-width: 70vw;
 }
 
 .box {

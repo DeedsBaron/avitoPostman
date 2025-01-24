@@ -1,10 +1,11 @@
-module AvitoPostman
+module cURLito
 
 go 1.21
 
 toolchain go1.22.2
 
 require (
+	github.com/DisposaBoy/JsonConfigReader v0.0.0-20201129172854-99cf318d67e7
 	github.com/Masterminds/squirrel v1.5.4
 	github.com/getkin/kin-openapi v0.114.0
 	github.com/mattn/go-shellwords v1.0.12

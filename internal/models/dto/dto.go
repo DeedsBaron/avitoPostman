@@ -1,7 +1,7 @@
 package dto
 
 import (
-	"AvitoPostman/internal/models"
+	"cURLito/internal/models"
 )
 
 type Docs struct {
@@ -86,6 +86,7 @@ type ConstValue struct {
 
 type UpdateRepository struct {
 	JsonSchema *string
+	FieldInfo  map[string]models.FieldInfo
 	MethodName *string
 	MethodType *string
 	Url        *models.Url

@@ -317,3 +317,254 @@ func (s *SpecificDetailsCreateAutoCanary) GetValidationErrors() *[]string { retu
 func (s *SpecificDetailsCreateAutoCanary) SetValidationErrors(value *[]string) {
 	s.ValidationErrors = value
 }
+
+type ListServicesIn struct {
+	ServiceNames *[]string `json:"serviceNames,omitempty"`
+	Owners       *[]string `json:"owners,omitempty"`
+	Units        *[]string `json:"units,omitempty"`
+	Tags         *[]string `json:"tags,omitempty"`
+	Deleted      *bool     `json:"deleted,omitempty"`
+	Token        string    `json:"token"`
+}
+
+func (s *ListServicesIn) GetServiceNames() *[]string      { return s.ServiceNames }
+func (s *ListServicesIn) SetServiceNames(value *[]string) { s.ServiceNames = value }
+func (s *ListServicesIn) GetOwners() *[]string            { return s.Owners }
+func (s *ListServicesIn) SetOwners(value *[]string)       { s.Owners = value }
+func (s *ListServicesIn) GetUnits() *[]string             { return s.Units }
+func (s *ListServicesIn) SetUnits(value *[]string)        { s.Units = value }
+func (s *ListServicesIn) GetTags() *[]string              { return s.Tags }
+func (s *ListServicesIn) SetTags(value *[]string)         { s.Tags = value }
+func (s *ListServicesIn) GetDeleted() *bool               { return s.Deleted }
+func (s *ListServicesIn) SetDeleted(value *bool)          { s.Deleted = value }
+func (s *ListServicesIn) GetToken() string                { return s.Token }
+func (s *ListServicesIn) SetToken(value string)           { s.Token = value }
+
+type ListServicesOut struct {
+	Result *[]ListServicesOutResult `json:"result,omitempty"`
+	Error  *Error                   `json:"error,omitempty"`
+}
+
+func (s *ListServicesOut) GetResult() *[]ListServicesOutResult      { return s.Result }
+func (s *ListServicesOut) SetResult(value *[]ListServicesOutResult) { s.Result = value }
+func (s *ListServicesOut) GetError() *Error                         { return s.Error }
+func (s *ListServicesOut) SetError(value *Error)                    { s.Error = value }
+
+type ListServicesOutResult struct {
+	Name      string  `json:"name"`           // имя сервиса
+	CreatedAt string  `json:"createdAt"`      // дата создания
+	Kind      *string `json:"kind,omitempty"` // тип сервиса - const ServiceKind
+	// Deprecated: use criticalness instead
+	Criticality  string         `json:"criticality"`           // уровень критичности - const ServiceCriticality
+	Criticalness CritLevel      `json:"criticalness"`          // уровень критичности сервиса
+	UserOwner    *UserOwner     `json:"userOwner,omitempty"`   // владелец сервиса (nickname пользователя)
+	UnitOwner    *UnitOwner     `json:"unitOwner,omitempty"`   // юнит, к которому приписан сервис (id)
+	TeamOwner    *TeamOwner     `json:"teamOwner,omitempty"`   // команда, к которой приписан сервис
+	Engine       *ServiceEngine `json:"engine,omitempty"`      // информация о движке исполнения сервиса
+	Description  *string        `json:"description,omitempty"` // описание сервиса
+	OnPaas       bool           `json:"onPaas"`                // сервис на PaaS
+	OnJibe       bool           `json:"onJibe"`                // сервис на Jibe
+	OnNavigator  bool           `json:"onNavigator"`           // сервис использует Navigator
+	// Deprecated: no services without mTLS
+	MtlsEnabled        bool                               `json:"mtlsEnabled"`      // сервис использует mTLS
+	AuthEnabled        bool                               `json:"authEnabled"`      // включена межсервисная авторизация
+	MonitoringStatus   string                             `json:"monitoringStatus"` // статус передачи сервиса в мониторинг 24/7 - const ServiceMonitoringStatus
+	TestCoverage       float64                            `json:"testCoverage"`
+	RepositoryUrl      *string                            `json:"repositoryUrl,omitempty"`
+	RepositoryCloneUrl *string                            `json:"repositoryCloneUrl,omitempty"`
+	Environments       map[string]ServiceEnvironmentShort `json:"environments"`
+	Tags               []string                           `json:"tags"`
+	SupportSlackChanel *SlackSupportChannel               `json:"supportSlackChanel,omitempty"` // канал поддержки
+	SecurityScore      *ServiceSecurityScore              `json:"securityScore,omitempty"`      // общие метрики безопасности сервиса
+}
+
+func (s *ListServicesOutResult) GetName() string           { return s.Name }
+func (s *ListServicesOutResult) SetName(value string)      { s.Name = value }
+func (s *ListServicesOutResult) GetCreatedAt() string      { return s.CreatedAt }
+func (s *ListServicesOutResult) SetCreatedAt(value string) { s.CreatedAt = value }
+func (s *ListServicesOutResult) GetKind() *string          { return s.Kind }
+func (s *ListServicesOutResult) SetKind(value *string)     { s.Kind = value }
+
+// Deprecated: use criticalness instead
+func (s *ListServicesOutResult) GetCriticality() string { return s.Criticality }
+
+// Deprecated: use criticalness instead
+func (s *ListServicesOutResult) SetCriticality(value string)     { s.Criticality = value }
+func (s *ListServicesOutResult) GetCriticalness() CritLevel      { return s.Criticalness }
+func (s *ListServicesOutResult) SetCriticalness(value CritLevel) { s.Criticalness = value }
+func (s *ListServicesOutResult) GetUserOwner() *UserOwner        { return s.UserOwner }
+func (s *ListServicesOutResult) SetUserOwner(value *UserOwner)   { s.UserOwner = value }
+func (s *ListServicesOutResult) GetUnitOwner() *UnitOwner        { return s.UnitOwner }
+func (s *ListServicesOutResult) SetUnitOwner(value *UnitOwner)   { s.UnitOwner = value }
+func (s *ListServicesOutResult) GetTeamOwner() *TeamOwner        { return s.TeamOwner }
+func (s *ListServicesOutResult) SetTeamOwner(value *TeamOwner)   { s.TeamOwner = value }
+func (s *ListServicesOutResult) GetEngine() *ServiceEngine       { return s.Engine }
+func (s *ListServicesOutResult) SetEngine(value *ServiceEngine)  { s.Engine = value }
+func (s *ListServicesOutResult) GetDescription() *string         { return s.Description }
+func (s *ListServicesOutResult) SetDescription(value *string)    { s.Description = value }
+func (s *ListServicesOutResult) GetOnPaas() bool                 { return s.OnPaas }
+func (s *ListServicesOutResult) SetOnPaas(value bool)            { s.OnPaas = value }
+func (s *ListServicesOutResult) GetOnJibe() bool                 { return s.OnJibe }
+func (s *ListServicesOutResult) SetOnJibe(value bool)            { s.OnJibe = value }
+func (s *ListServicesOutResult) GetOnNavigator() bool            { return s.OnNavigator }
+func (s *ListServicesOutResult) SetOnNavigator(value bool)       { s.OnNavigator = value }
+
+// Deprecated: no services without mTLS
+func (s *ListServicesOutResult) GetMtlsEnabled() bool { return s.MtlsEnabled }
+
+// Deprecated: no services without mTLS
+func (s *ListServicesOutResult) SetMtlsEnabled(value bool)           { s.MtlsEnabled = value }
+func (s *ListServicesOutResult) GetAuthEnabled() bool                { return s.AuthEnabled }
+func (s *ListServicesOutResult) SetAuthEnabled(value bool)           { s.AuthEnabled = value }
+func (s *ListServicesOutResult) GetMonitoringStatus() string         { return s.MonitoringStatus }
+func (s *ListServicesOutResult) SetMonitoringStatus(value string)    { s.MonitoringStatus = value }
+func (s *ListServicesOutResult) GetTestCoverage() float64            { return s.TestCoverage }
+func (s *ListServicesOutResult) SetTestCoverage(value float64)       { s.TestCoverage = value }
+func (s *ListServicesOutResult) GetRepositoryUrl() *string           { return s.RepositoryUrl }
+func (s *ListServicesOutResult) SetRepositoryUrl(value *string)      { s.RepositoryUrl = value }
+func (s *ListServicesOutResult) GetRepositoryCloneUrl() *string      { return s.RepositoryCloneUrl }
+func (s *ListServicesOutResult) SetRepositoryCloneUrl(value *string) { s.RepositoryCloneUrl = value }
+func (s *ListServicesOutResult) GetEnvironments() map[string]ServiceEnvironmentShort {
+	return s.Environments
+}
+func (s *ListServicesOutResult) SetEnvironments(value map[string]ServiceEnvironmentShort) {
+	s.Environments = value
+}
+func (s *ListServicesOutResult) GetTags() []string      { return s.Tags }
+func (s *ListServicesOutResult) SetTags(value []string) { s.Tags = value }
+func (s *ListServicesOutResult) GetSupportSlackChanel() *SlackSupportChannel {
+	return s.SupportSlackChanel
+}
+func (s *ListServicesOutResult) SetSupportSlackChanel(value *SlackSupportChannel) {
+	s.SupportSlackChanel = value
+}
+func (s *ListServicesOutResult) GetSecurityScore() *ServiceSecurityScore { return s.SecurityScore }
+func (s *ListServicesOutResult) SetSecurityScore(value *ServiceSecurityScore) {
+	s.SecurityScore = value
+}
+
+type UserOwner struct {
+	Id      int64  `json:"id"`
+	Deleted bool   `json:"deleted"`
+	Login   string `json:"login"`
+}
+
+func (s *UserOwner) GetId() int64          { return s.Id }
+func (s *UserOwner) SetId(value int64)     { s.Id = value }
+func (s *UserOwner) GetDeleted() bool      { return s.Deleted }
+func (s *UserOwner) SetDeleted(value bool) { s.Deleted = value }
+func (s *UserOwner) GetLogin() string      { return s.Login }
+func (s *UserOwner) SetLogin(value string) { s.Login = value }
+
+type UnitOwner struct {
+	// Deprecated: see comment
+	Id      string `json:"id"` // use slug field
+	Name    string `json:"name"`
+	IdInt   *int64 `json:"idInt,omitempty"` // Temporary field, will be renamed to id after removing deprecated
+	Deleted bool   `json:"deleted"`
+	Slug    string `json:"slug"`
+}
+
+// Deprecated: see comment
+func (s *UnitOwner) GetId() string { return s.Id }
+
+// Deprecated: see comment
+func (s *UnitOwner) SetId(value string)    { s.Id = value }
+func (s *UnitOwner) GetName() string       { return s.Name }
+func (s *UnitOwner) SetName(value string)  { s.Name = value }
+func (s *UnitOwner) GetIdInt() *int64      { return s.IdInt }
+func (s *UnitOwner) SetIdInt(value *int64) { s.IdInt = value }
+func (s *UnitOwner) GetDeleted() bool      { return s.Deleted }
+func (s *UnitOwner) SetDeleted(value bool) { s.Deleted = value }
+func (s *UnitOwner) GetSlug() string       { return s.Slug }
+func (s *UnitOwner) SetSlug(value string)  { s.Slug = value }
+
+type TeamOwner struct {
+	Id      int64  `json:"id"`
+	ExtId   string `json:"extId"`
+	Deleted bool   `json:"deleted"`
+	Name    string `json:"name"`
+}
+
+func (s *TeamOwner) GetId() int64          { return s.Id }
+func (s *TeamOwner) SetId(value int64)     { s.Id = value }
+func (s *TeamOwner) GetExtId() string      { return s.ExtId }
+func (s *TeamOwner) SetExtId(value string) { s.ExtId = value }
+func (s *TeamOwner) GetDeleted() bool      { return s.Deleted }
+func (s *TeamOwner) SetDeleted(value bool) { s.Deleted = value }
+func (s *TeamOwner) GetName() string       { return s.Name }
+func (s *TeamOwner) SetName(value string)  { s.Name = value }
+
+type ServiceEngine struct {
+	Name    string  `json:"name"`
+	Version *string `json:"version,omitempty"`
+}
+
+func (s *ServiceEngine) GetName() string          { return s.Name }
+func (s *ServiceEngine) SetName(value string)     { s.Name = value }
+func (s *ServiceEngine) GetVersion() *string      { return s.Version }
+func (s *ServiceEngine) SetVersion(value *string) { s.Version = value }
+
+type ServiceEnvironmentShort struct {
+	ClustersToDeploy []string     `json:"clustersToDeploy"`
+	Mesh             *ServiceMesh `json:"mesh,omitempty"`
+	CloudReady       bool         `json:"cloudReady"`
+}
+
+func (s *ServiceEnvironmentShort) GetClustersToDeploy() []string      { return s.ClustersToDeploy }
+func (s *ServiceEnvironmentShort) SetClustersToDeploy(value []string) { s.ClustersToDeploy = value }
+func (s *ServiceEnvironmentShort) GetMesh() *ServiceMesh              { return s.Mesh }
+func (s *ServiceEnvironmentShort) SetMesh(value *ServiceMesh)         { s.Mesh = value }
+func (s *ServiceEnvironmentShort) GetCloudReady() bool                { return s.CloudReady }
+func (s *ServiceEnvironmentShort) SetCloudReady(value bool)           { s.CloudReady = value }
+
+type ServiceMesh struct {
+	Type string `json:"type"` // тип mesh: navigator или istio
+}
+
+func (s *ServiceMesh) GetType() string      { return s.Type }
+func (s *ServiceMesh) SetType(value string) { s.Type = value }
+
+type SlackSupportChannel struct {
+	Id        string `json:"id"`
+	Name      string `json:"name"`
+	Inherited bool   `json:"inherited"` // унаследован от канала поддержки юнита
+}
+
+func (s *SlackSupportChannel) GetId() string           { return s.Id }
+func (s *SlackSupportChannel) SetId(value string)      { s.Id = value }
+func (s *SlackSupportChannel) GetName() string         { return s.Name }
+func (s *SlackSupportChannel) SetName(value string)    { s.Name = value }
+func (s *SlackSupportChannel) GetInherited() bool      { return s.Inherited }
+func (s *SlackSupportChannel) SetInherited(value bool) { s.Inherited = value }
+
+type ServiceSecurityScore struct {
+	Score                  float64              `json:"score"`
+	TrafficLight           string               `json:"trafficLight"`
+	Penalties              []PenaltyDescription `json:"penalties"`
+	Criticality            *string              `json:"criticality,omitempty"`            // security критичность сервиса 'low'| 'medium'|'high'
+	CriticalityDescription *[]string            `json:"criticalityDescription,omitempty"` // описание для критичности, в случае, если она выше low
+}
+
+func (s *ServiceSecurityScore) GetScore() float64                       { return s.Score }
+func (s *ServiceSecurityScore) SetScore(value float64)                  { s.Score = value }
+func (s *ServiceSecurityScore) GetTrafficLight() string                 { return s.TrafficLight }
+func (s *ServiceSecurityScore) SetTrafficLight(value string)            { s.TrafficLight = value }
+func (s *ServiceSecurityScore) GetPenalties() []PenaltyDescription      { return s.Penalties }
+func (s *ServiceSecurityScore) SetPenalties(value []PenaltyDescription) { s.Penalties = value }
+func (s *ServiceSecurityScore) GetCriticality() *string                 { return s.Criticality }
+func (s *ServiceSecurityScore) SetCriticality(value *string)            { s.Criticality = value }
+func (s *ServiceSecurityScore) GetCriticalityDescription() *[]string    { return s.CriticalityDescription }
+func (s *ServiceSecurityScore) SetCriticalityDescription(value *[]string) {
+	s.CriticalityDescription = value
+}
+
+type PenaltyDescription struct {
+	Penalty     float64 `json:"penalty"`
+	Description string  `json:"description"`
+}
+
+func (s *PenaltyDescription) GetPenalty() float64         { return s.Penalty }
+func (s *PenaltyDescription) SetPenalty(value float64)    { s.Penalty = value }
+func (s *PenaltyDescription) GetDescription() string      { return s.Description }
+func (s *PenaltyDescription) SetDescription(value string) { s.Description = value }

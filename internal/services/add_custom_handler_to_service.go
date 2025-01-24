@@ -3,7 +3,7 @@ package services
 import (
 	"fmt"
 
-	"AvitoPostman/internal/models"
+	"cURLito/internal/models"
 )
 
 func (a *App) AddCustomHandlerToService(serviceName string, methodName string, methodType string) error {

@@ -13,6 +13,7 @@ type Service struct {
 type Methods struct {
 	Name       string
 	JsonSchema string
+	FieldsInfo map[string]FieldInfo
 	Headers    []Header
 	Url        *Url
 	MethodType string
@@ -27,9 +28,25 @@ type FavouriteService struct {
 	ServiceName    string
 	MethodName     string
 	JsonSchema     string
+	FieldsInfo     map[string]FieldInfo
 	DefaultHeaders []Header
 	MethodType     string
 	IsApico        bool
+}
+
+// FieldInfo содержит информацию о полях контракта, необходимо для работы suggester'a
+type FieldInfo struct {
+	SuggestValues any `json:"suggest_values"`
+}
+
+type SuggestStringInfo struct {
+	Value       string `json:"value"`
+	Description string `json:"description"`
+}
+
+type SuggestIntInfo struct {
+	Value       int64  `json:"value"`
+	Description string `json:"description"`
 }
 
 type User struct {

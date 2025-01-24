@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"AvitoPostman/internal/utils"
+	"cURLito/internal/utils"
 )
 
 func (r Repo) GetFavouriteServicesGroupedByServiceName(ctx context.Context) (map[string]struct{}, error) {

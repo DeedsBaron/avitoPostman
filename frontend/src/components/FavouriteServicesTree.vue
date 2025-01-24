@@ -10,6 +10,7 @@ import {useDebounceFn} from "@vueuse/core";
 import dialogWrap from "@/helpers/dialog_wrap";
 import {METHOD_TYPE_COLOR_MAP, METHOD_TYPE_RENDER_ICON} from "@/constant/constant";
 import {Kubernetes} from "@vicons/carbon";
+import {BriefIcon} from "@/icons";
 
 
 export default defineComponent({
@@ -72,8 +73,12 @@ export default defineComponent({
       // костыль для того чтобы стригерить ре-рендер ноды дерева с нужной свг метода
       if (triggerRender.value) {}
 
-      console.log('render-prefix ', option)
       if (option.nodeInfo) {
+        if (!option.nodeInfo.isApico) {
+          return h(NIcon, {size: 20}, {
+            default: h(BriefIcon)
+          });
+        }
         return h(NIcon, {color: METHOD_TYPE_COLOR_MAP[option.nodeInfo.methodType], size: 30}, {
           default: METHOD_TYPE_RENDER_ICON[option.nodeInfo.methodType]
         });

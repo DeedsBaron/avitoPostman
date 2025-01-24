@@ -1,7 +1,9 @@
 service "paas-api"
 
 //brief:tag GET_SERVICE
+
 idempotent rpc getServiceBrief (GetServiceBriefIn) GetServiceBriefOut `Возвращает информацию о brief сервиса`
+idempotent rpc listServices (ListServicesIn) ListServicesOut `Выдает список сервисов`
 
 message GetServiceBriefIn {
     token       string
@@ -115,4 +117,102 @@ message SpecificDetailsCreateAutoCanary {
     alreadyExists       *bool     `автоканарейка уже создана`
     configNotFound      *bool     `конфигурация автоканареки не найдена`
     validationErrors    *[]string `ошибки валидации конфигурации`
+}
+
+message ListServicesIn {
+    serviceNames *[]string
+    owners       *[]string
+    units        *[]string
+    tags         *[]string
+    deleted      *bool
+    token         string
+}
+message ListServicesOut {
+    result *[]ListServicesOutResult
+    error  *Error
+}
+message ListServicesOutResult {
+    name                string                             `имя сервиса`
+    createdAt           string                             `дата создания`
+    kind               *string                             `тип сервиса - const ServiceKind`
+    //brief:deprecated use criticalness instead
+    criticality         string                             `уровень критичности - const ServiceCriticality`
+    criticalness        CritLevel                          `уровень критичности сервиса`
+    userOwner          *UserOwner                          `владелец сервиса (nickname пользователя)`
+    unitOwner          *UnitOwner                          `юнит, к которому приписан сервис (id)`
+    teamOwner          *TeamOwner                          `команда, к которой приписан сервис`
+    engine             *ServiceEngine                      `информация о движке исполнения сервиса`
+    description        *string                             `описание сервиса`
+    onPaas              bool                               `сервис на PaaS`
+    onJibe              bool                               `сервис на Jibe`
+    onNavigator         bool                               `сервис использует Navigator`
+    //brief:deprecated no services without mTLS
+    mtlsEnabled         bool                               `сервис использует mTLS`
+    authEnabled         bool                               `включена межсервисная авторизация`
+    monitoringStatus    string                             `статус передачи сервиса в мониторинг 24/7 - const ServiceMonitoringStatus`
+    testCoverage        float
+    repositoryUrl      *string
+    repositoryCloneUrl *string
+    environments        map[string]ServiceEnvironmentShort
+    tags                []string
+    supportSlackChanel *SlackSupportChannel                `канал поддержки`
+    securityScore      *ServiceSecurityScore               `общие метрики безопасности сервиса`
+}
+
+typed const CritLevel {
+    LEVEL_CRITICAL = "critical"
+    LEVEL_HIGH     = "high"
+    LEVEL_MEDIUM   = "medium"
+    LEVEL_NOIMPACT = "noimpact"
+}
+
+message UserOwner {
+    //brief:sensitive USER_ID
+    id      int
+    deleted bool
+    //brief:sensitive LOGIN
+    login   string
+}
+message UnitOwner {
+    id       string `DEPRECATED: use slug field`
+    name     string
+    idInt   *int    `Temporary field, will be renamed to id after removing deprecated`
+    deleted  bool
+    slug     string
+}
+message TeamOwner {
+    //brief:sensitive USER_ID
+    id      int
+    extId   string
+    deleted bool
+    //brief:sensitive NAME
+    name    string
+}
+message ServiceEngine {
+    name     string
+    version *string
+}
+message ServiceEnvironmentShort {
+    clustersToDeploy  []string
+    mesh             *ServiceMesh
+    cloudReady        bool
+}
+message ServiceMesh {
+    type string `тип mesh: navigator или istio`
+}
+message SlackSupportChannel {
+    id        string
+    name      string
+    inherited bool   `унаследован от канала поддержки юнита`
+}
+message ServiceSecurityScore {
+    score                   float
+    trafficLight            string
+    penalties               []PenaltyDescription
+    criticality            *string               `security критичность сервиса 'low'| 'medium'|'high'`
+    criticalityDescription *[]string             `описание для критичности, в случае, если она выше low`
+}
+message PenaltyDescription {
+    penalty     float
+    description string
 }

@@ -6,6 +6,8 @@ import autoprefixer from 'autoprefixer'
 import tailwind from 'tailwindcss'
 import { defineConfig } from 'vite'
 import Markdown from 'vite-plugin-vue-markdown'
+import MarkdownItPrism from 'markdown-it-prism';
+
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -18,7 +20,16 @@ export default defineConfig({
     vue({
       include: [/\.vue$/, /\.md$/],
     }),
-    Markdown(),
+    Markdown(
+        {
+          markdownItOptions: {
+            html: true,
+          },
+          markdownItSetup(md) {
+            md.use(MarkdownItPrism); // Add syntax highlighting
+          },
+        }
+    ),
   ],
   resolve: {
     alias: {

@@ -1,11 +1,8 @@
-name = "avito-postman"
+name = "cURLito"
 kind = "sandbox"
 
 [[dependencies]]
-name = "atlas"
-
-[[dependencies]]
-name = "service-schema"
+name = "paas-api"
 
 [[dependencies]]
 name = "api-composition-storage"

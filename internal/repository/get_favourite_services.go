@@ -6,13 +6,20 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"AvitoPostman/internal/models"
-	"AvitoPostman/internal/utils"
+	"cURLito/internal/models"
+	"cURLito/internal/utils"
 )
 
 func (r Repo) GetFavouriteServices(ctx context.Context) ([]models.Service, error) {
 	qb := utils.PgQb().
-		Select("method_name", "service_name", "json_schema", "headers", "url", "method_type", "is_apico").
+		Select("method_name",
+			"service_name",
+			"json_schema",
+			"headers",
+			"url",
+			"method_type",
+			"is_apico",
+			"fields_info").
 		From(favouriteTable).
 		OrderBy("service_name")
 
@@ -32,8 +39,8 @@ func (r Repo) GetFavouriteServices(ctx context.Context) ([]models.Service, error
 	for rows.Next() {
 		var methodName, serviceName, jsonSchema, rawHeaders, methodType string
 		var isApico bool
-		var rawUrl sql.NullString
-		err := rows.Scan(&methodName, &serviceName, &jsonSchema, &rawHeaders, &rawUrl, &methodType, &isApico)
+		var rawUrl, rawFieldsInfo sql.NullString
+		err := rows.Scan(&methodName, &serviceName, &jsonSchema, &rawHeaders, &rawUrl, &methodType, &isApico, &rawFieldsInfo)
 		if err != nil {
 			return nil, fmt.Errorf("rows.Scan: %w", err)
 		}
@@ -59,8 +66,17 @@ func (r Repo) GetFavouriteServices(ctx context.Context) ([]models.Service, error
 			}
 		}
 
+		var fieldsInfo map[string]models.FieldInfo
+		if rawFieldsInfo.Valid {
+			err = json.Unmarshal([]byte(rawFieldsInfo.String), &fieldsInfo)
+			if err != nil {
+				return nil, fmt.Errorf("json.Unmarshal: %w", err)
+			}
+		}
+
 		service.Methods = append(service.Methods, models.Methods{
 			Name:       methodName,
+			FieldsInfo: fieldsInfo,
 			JsonSchema: jsonSchema,
 			Headers:    headers,
 			Url:        &url,

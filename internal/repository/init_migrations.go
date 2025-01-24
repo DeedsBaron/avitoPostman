@@ -1,0 +1,75 @@
+package repository
+
+import (
+	"context"
+	"fmt"
+	"log"
+)
+
+type Migration struct {
+	ID  int
+	SQL string
+}
+
+func (r Repo) InitMigrations(ctx context.Context) error {
+	const createMigrationsTableSQL = `
+	CREATE TABLE IF NOT EXISTS migrations (
+        id INTEGER PRIMARY KEY
+    );`
+	_, err := r.GetDb(ctx).Exec(createMigrationsTableSQL)
+	if err != nil {
+		return fmt.Errorf("failed to create migrations table: %w", err)
+	}
+
+	migrations := []Migration{
+		{
+			ID: 1,
+			SQL: `
+				CREATE TABLE IF NOT EXISTS favourite (
+                    id INTEGER PRIMARY KEY,
+                    method_name TEXT,
+                    service_name TEXT,
+                    json_schema TEXT,
+                    headers JSON,
+                    url JSON,
+                    method_type TEXT,
+                    is_apico BOOLEAN DEFAULT FALSE,
+                    CONSTRAINT unique_service_method UNIQUE (service_name, method_name)
+                );`,
+		},
+		{
+			ID:  2,
+			SQL: `ALTER TABLE favourite ADD COLUMN fields_info TEXT;`,
+		},
+	}
+
+	for _, migration := range migrations {
+		// Check if the migration has already been applied
+		var exists bool
+		err := r.GetDb(ctx).QueryRow("SELECT EXISTS (SELECT 1 FROM migrations WHERE id = ?)", migration.ID).Scan(&exists)
+		if err != nil {
+			return fmt.Errorf("failed to check migration %d: %w", migration.ID, err)
+		}
+
+		if !exists {
+			// Apply the migration
+			_, err := r.GetDb(ctx).Exec(migration.SQL)
+			if err != nil {
+				return fmt.Errorf("failed to apply migration %d: %w", migration.ID, err)
+			}
+
+			// Mark the migration as applied
+			_, err = r.GetDb(ctx).Exec("INSERT INTO migrations (id) VALUES (?)", migration.ID)
+			if err != nil {
+				return fmt.Errorf("failed to record migration %d: %w", migration.ID, err)
+			}
+
+			log.Printf("applied migration %d", migration.ID)
+		} else {
+			log.Printf("migration %d already applied", migration.ID)
+		}
+	}
+
+	log.Printf("all migrations applied successfully")
+	return nil
+}

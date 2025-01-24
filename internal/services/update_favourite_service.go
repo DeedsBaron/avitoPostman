@@ -3,7 +3,7 @@ package services
 import (
 	"fmt"
 
-	"AvitoPostman/internal/models/dto"
+	"cURLito/internal/models/dto"
 )
 
 func (a *App) UpdateFavouriteService(serviceName, methodName string, update dto.UpdateRepository) error {

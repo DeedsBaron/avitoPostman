@@ -236,6 +236,9 @@ export default {
       console.log('computed disabled', !this.favStore.getSelectedEnv || this.favStore.selectedNodeInfo.methodName == '')
       return !this.favStore.getSelectedEnv || this.favStore.selectedNodeInfo.methodName == '';
     },
+    isApico() {
+      return this.favStore.selectedNodeInfo.isApico;
+    }
   },
   mounted() {
     this.updateHTML(false)
@@ -255,7 +258,9 @@ export default {
         @select=handleSelect
         :show-arrow="true"
     >
-      <div class="text-wrap-method">
+      <div class="text-wrap-method"
+           :class="!isApico ? 'disabled' : ''"
+      >
         <div class="text-method-type">
           <n-flex
               :size=0
@@ -377,6 +382,11 @@ export default {
 .text-method-span,
 .method-dropdown {
   font-family: 'SansSerif', sans-serif;
+}
+
+.text-wrap-method.disabled {
+  pointer-events: none;
+  opacity: 0.5;
 }
 
 </style>

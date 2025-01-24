@@ -11,7 +11,6 @@ import {
 import {NIcon, NInput, NText, NTooltip, TreeOption, useNotification} from "naive-ui";
 import {h, ref, shallowRef} from "vue";
 import {MoreHorizontal32Filled} from '@vicons/fluent'
-import {Kubernetes} from '@vicons/carbon'
 import NotificationError from "../components/NotificationError.vue";
 import {Now} from "@/helpers/utils";
 import {useServicesStore} from "@/store/services";
@@ -26,18 +25,19 @@ import {
     SERVICE_ACTIONS_LIST,
     METHODS_TYPE,
     STAGING,
-    METHOD_TYPE_COLOR_MAP,
 } from "@/constant/constant";
 import {dto, models} from "../../wailsjs/go/models";
 import dialogWrap from "@/helpers/dialog_wrap";
 import Header = models.Header;
 import UpdateRepository = dto.UpdateRepository;
 import {useDebounceFn} from "@vueuse/core";
-import GetIcon from "@/icons/Get.vue"
-import PostIcon from "@/icons/Post.vue"
 
 interface EnvToUrlMap {
     [key: string]: string | null;
+}
+
+interface FieldInfo {
+    suggestValues: any;
 }
 
 export interface NodeInfo {
@@ -50,6 +50,7 @@ export interface NodeInfo {
     jsonSchema: string,
     headers?: Header[],
     envToUrlMap: EnvToUrlMap
+    fieldsInfo: {[key: string]: FieldInfo}
 }
 
 export interface TreeNodeOptionsWithJsonSchema extends TreeOption {
@@ -170,6 +171,12 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                                     } as EnvToUrlMap,
                                     serviceName: service.Name,
                                     headers: method.Headers,
+                                    fieldsInfo: Object.fromEntries(
+                                        Object.entries(method.FieldsInfo || {}).map(([key, value]) => [
+                                            key,
+                                            {suggestValues: value.suggest_values, description: value.suggest_values.description},
+                                        ])
+                                    ),
                                 },
                             }
                         })
@@ -431,9 +438,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                 new UpdateRepository({
                     JsonSchema: newJsonSchema
                 })
-            ).then(() => {
-                this.selectedNodeInfo.jsonSchema = newJsonSchema
-            }).catch(error => {
+            ).then().catch(error => {
                 notification.error({
                     title: 'Update favourite service',
                     content: () =>

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"AvitoPostman/internal/models"
+	"cURLito/internal/models"
 )
 
 const (

@@ -7,8 +7,8 @@ import (
 
 	sq "github.com/Masterminds/squirrel"
 
-	"AvitoPostman/internal/models/dto"
-	"AvitoPostman/internal/utils"
+	"cURLito/internal/models/dto"
+	"cURLito/internal/utils"
 )
 
 func (r Repo) UpdateFavouriteService(ctx context.Context, serviceName, methodName string, update dto.UpdateRepository) error {
@@ -59,6 +59,15 @@ func (r Repo) UpdateFavouriteService(ctx context.Context, serviceName, methodNam
 
 	if update.MethodType != nil {
 		updFieldsMap["method_type"] = *update.MethodType
+	}
+
+	if update.FieldInfo != nil {
+		headers, err := json.Marshal(update.FieldInfo)
+		if err != nil {
+			return fmt.Errorf("error with fields info marshaling: %w", err)
+		}
+
+		updFieldsMap["fields_info"] = string(headers)
 	}
 
 	qb = qb.SetMap(updFieldsMap)
