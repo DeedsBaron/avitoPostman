@@ -34,7 +34,7 @@ func (a *App) SyncJsonSchemaForMethod(serviceName, methodName string) (string, e
 	for _, method := range docs.RpcService.Methods {
 		if method.Name == methodName {
 			fieldsInfo := make(map[string]models.FieldInfo)
-			jsonSchema := dtoToString(docs.RpcService, method.In, 0, fieldsInfo)
+			jsonSchema := dtoToString(docs.RpcService, method.In, 0, fieldsInfo, false)
 
 			err = a.repo.UpdateFavouriteService(a.ctx, serviceName, methodName, dto.UpdateRepository{
 				JsonSchema: &jsonSchema,

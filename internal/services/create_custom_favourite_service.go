@@ -3,6 +3,7 @@ package services
 import (
 	"errors"
 	"fmt"
+	"net/http"
 	"strings"
 
 	"cURLito/internal/models"
@@ -29,8 +30,10 @@ func (a *App) CreateCustomService(createStr string) error {
 		{
 			ServiceName:    serviceName,
 			MethodName:     methodName,
+			MethodType:     http.MethodPost,
 			JsonSchema:     defaultJsonSchema,
 			DefaultHeaders: a.makeDefaultHeaders(),
+			IsApico:        true,
 		},
 	}
 

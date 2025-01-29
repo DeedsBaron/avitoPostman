@@ -48,7 +48,7 @@ func (a *App) CreateFavouriteService(serviceName string) error {
 	for _, method := range docs.RpcService.Methods {
 		fieldNameToFieldInfo := make(map[string]models.FieldInfo)
 
-		jsonSchema := dtoToString(docs.RpcService, method.In, 0, fieldNameToFieldInfo)
+		jsonSchema := dtoToString(docs.RpcService, method.In, 0, fieldNameToFieldInfo, false)
 
 		favServices = append(favServices, models.FavouriteService{
 			ServiceName:    serviceName,
@@ -69,14 +69,18 @@ func (a *App) CreateFavouriteService(serviceName string) error {
 	return nil
 }
 
-func dtoToString(service dto.RpcDoc, dto string, level int, fieldNameToFieldInfo map[string]models.FieldInfo) string {
+func dtoToString(service dto.RpcDoc, dto string, level int, fieldNameToFieldInfo map[string]models.FieldInfo, isStructArray bool) string {
 	if level > 5 {
 		return "null"
 	}
 
 	res := strings.Builder{}
 
-	res.WriteString("{")
+	if isStructArray {
+		res.WriteString("[{")
+	} else {
+		res.WriteString("{")
+	}
 	for _, message := range service.Messages {
 		if message.Name != dto {
 			continue
@@ -91,7 +95,7 @@ func dtoToString(service dto.RpcDoc, dto string, level int, fieldNameToFieldInfo
 
 			switch {
 			case field.Message != nil:
-				res.WriteString(dtoToString(service, *field.Message, level+1, fieldNameToFieldInfo))
+				res.WriteString(dtoToString(service, *field.Message, level+1, fieldNameToFieldInfo, isArray))
 			case field.Type == "string":
 				res.WriteString(`""`)
 			case field.Type == "int":
@@ -147,7 +151,11 @@ func dtoToString(service dto.RpcDoc, dto string, level int, fieldNameToFieldInfo
 			}
 		}
 	}
-	res.WriteString("}")
+	if isStructArray {
+		res.WriteString("}]")
+	} else {
+		res.WriteString("}")
+	}
 
 	return res.String()
 }

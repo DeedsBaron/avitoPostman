@@ -14,6 +14,7 @@ func (a *App) AddCustomHandlerToService(serviceName string, methodName string, m
 			JsonSchema:     "{\n}",
 			DefaultHeaders: a.makeDefaultHeaders(),
 			MethodType:     methodType,
+			IsApico:        true,
 		},
 	})
 
