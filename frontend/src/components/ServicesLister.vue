@@ -30,7 +30,12 @@ export default {
       const query = this.searchQuery.toLowerCase();
       return Object.entries(this.serviceStore.serviceList)
           .filter(([key]) => key.toLowerCase().includes(query))
-          .map(([name, isFavourite]) => ({name, isFavourite}))
+          .map(([name, isFavourite]) => ({ name, isFavourite }))
+          .sort((a, b) => {
+            const aExact = a.name.toLowerCase() === query ? 0 : 1;
+            const bExact = b.name.toLowerCase() === query ? 0 : 1;
+            return aExact - bExact; // Exact matches come first
+          })
           .slice(0, 20);
     }
   },

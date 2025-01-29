@@ -40,7 +40,7 @@ export default defineComponent({
     const debounceFetch = useDebounceFn(() => {
       console.log('debounced')
       favServicesStore.fetchFavouriteServices(notification)
-    }, 400)
+    }, 1000)
 
     servicesStore.$onAction(({name, after}) => {
       if (name === "setSelectedService") {
@@ -198,7 +198,7 @@ export default defineComponent({
     }
 
     favServicesStore.$onAction(({name, after}) => {
-      if (name === "updateMethodType") {
+      if (name === "updateMethodType" || name === "handleSelectedServiceAction" || name === "handleSelectedAddingAction") {
         after(() => {
           triggerRender.value = !triggerRender.value;
         });
