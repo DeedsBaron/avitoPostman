@@ -26,8 +26,8 @@ export function DeleteServiceFromFavourites(arg1) {
   return window['go']['services']['App']['DeleteServiceFromFavourites'](arg1);
 }
 
-export function GenerateCurlToClipboard(arg1, arg2, arg3, arg4) {
-  return window['go']['services']['App']['GenerateCurlToClipboard'](arg1, arg2, arg3, arg4);
+export function GenerateCurlToClipboard(arg1, arg2, arg3, arg4, arg5, arg6) {
+  return window['go']['services']['App']['GenerateCurlToClipboard'](arg1, arg2, arg3, arg4, arg5, arg6);
 }
 
 export function GetFavouriteServices() {

@@ -726,9 +726,11 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                 this.selectedNodeInfo.serviceName,
                 this.selectedNodeInfo.methodName,
                 this.selectedNodeInfo.jsonSchema,
+                this.selectedNodeInfo.headers ?? [],
+                this.selectedNodeInfo.isApico
             ).then().catch(error => {
                 notification.error({
-                    title: 'fetch service name to port map',
+                    title: 'generate cURL to clipboard',
                     content: () =>
                         h(NotificationError, {
                             error: error,

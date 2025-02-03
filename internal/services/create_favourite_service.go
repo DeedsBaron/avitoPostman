@@ -438,9 +438,9 @@ func test(schema *openapi3.SchemaRef, level int, fieldNameToFieldInfo map[string
 		if isMap {
 			parts := strings.Split(propSchema.Ref, "/")
 			if len(parts) > 0 {
-				valueType = fmt.Sprintf("%s%s %s", isNullable(propSchema), parts[len(parts)-1])
+				valueType = fmt.Sprintf("%s%s %s", isNullable(propSchema), parts[len(parts)-1], propSchema.Value.Description)
 			} else {
-				valueType = fmt.Sprintf("%s%s %s", isNullable(propSchema), propSchema.Value.Type)
+				valueType = fmt.Sprintf("%s%s %s", isNullable(propSchema), propSchema.Value.Type, propSchema.Value.Description)
 			}
 		}
 

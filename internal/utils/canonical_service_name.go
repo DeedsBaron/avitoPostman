@@ -20,6 +20,13 @@ func ExtractServiceName(serviceName string) string {
 	}
 }
 
+func AddServicePrefix(serviceName string) string {
+	if !isCanonicalServiceName(serviceName) {
+		return "service-" + serviceName
+	}
+	return serviceName
+}
+
 func isCanonicalServiceName(serviceName string) bool {
 	if strings.HasPrefix(serviceName, "mapi-") {
 		return true

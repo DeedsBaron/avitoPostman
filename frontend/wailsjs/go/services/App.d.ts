@@ -15,7 +15,7 @@ export function DeleteMethodFromFavourites(arg1:string):Promise<void>;
 
 export function DeleteServiceFromFavourites(arg1:string):Promise<void>;
 
-export function GenerateCurlToClipboard(arg1:string,arg2:string,arg3:string,arg4:string):Promise<string>;
+export function GenerateCurlToClipboard(arg1:string,arg2:string,arg3:string,arg4:string,arg5:Array<models.Header>,arg6:boolean):Promise<string>;
 
 export function GetFavouriteServices():Promise<Array<models.Service>>;
 
