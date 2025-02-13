@@ -293,7 +293,7 @@ export default {
             text
             style="font-size: 24px"
             @mousedown.prevent
-            @click="favStore.setDefaultUrlQuery"
+            @click="favStore.setDefaultUrlQuery(notification)"
         >
           <n-icon>
             <Reload />

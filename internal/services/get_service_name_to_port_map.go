@@ -2,6 +2,7 @@ package services
 
 import (
 	"bufio"
+	"bytes"
 	"fmt"
 	"log"
 	"net/url"
@@ -57,9 +58,16 @@ func getPIDs(pattern string) ([]string, error) {
 	cmdStr := fmt.Sprintf(`ps aux | grep "%s" | grep -v grep`, pattern)
 	cmd := exec.Command("/bin/sh", "-c", cmdStr)
 
+	var stderr bytes.Buffer
+
+	cmd.Stderr = &stderr
+
 	output, err := cmd.Output()
-	if err != nil {
-		return nil, fmt.Errorf("failed to run ps command: %w", err)
+	stdErrStr := stderr.String()
+	if err != nil && len(stdErrStr) == 0 {
+		return nil, fmt.Errorf("Для подстановки порта необходимо запустить avito service debug и сам сервис")
+	} else if err != nil && len(stdErrStr) != 0 {
+		return nil, fmt.Errorf("failed to run ps command: %v", stdErrStr)
 	}
 
 	lines := strings.Split(string(output), "\n")

@@ -28,9 +28,8 @@ export default defineComponent({
     const isCopyIconClicked = ref(false)
 
     favStore.$onAction(({name, after}) => {
-      if (name === "setSelectedNodeInfo" || name === "setSelectedEnv") {
+      if (name === "setSelectedEnv") {
         after(() => {
-          console.log("fav store setSelected updated:");
           favStore.updateUrlQuery(notification)
         });
       }

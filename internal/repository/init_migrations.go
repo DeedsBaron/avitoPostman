@@ -41,6 +41,10 @@ func (r Repo) InitMigrations(ctx context.Context) error {
 			ID:  2,
 			SQL: `ALTER TABLE favourite ADD COLUMN fields_info TEXT;`,
 		},
+		{
+			ID:  3,
+			SQL: `ALTER TABLE favourite ADD COLUMN env TEXT;`,
+		},
 	}
 
 	for _, migration := range migrations {

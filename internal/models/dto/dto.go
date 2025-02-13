@@ -91,4 +91,5 @@ type UpdateRepository struct {
 	MethodType *string
 	Url        *models.Url
 	Headers    []models.Header
+	Env        *string
 }

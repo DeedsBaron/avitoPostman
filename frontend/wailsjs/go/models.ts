@@ -7,6 +7,7 @@ export namespace dto {
 	    MethodType?: string;
 	    Url?: models.Url;
 	    Headers: models.Header[];
+	    Env?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new UpdateRepository(source);
@@ -20,6 +21,7 @@ export namespace dto {
 	        this.MethodType = source["MethodType"];
 	        this.Url = this.convertValues(source["Url"], models.Url);
 	        this.Headers = this.convertValues(source["Headers"], models.Header);
+	        this.Env = source["Env"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -147,6 +149,7 @@ export namespace models {
 	    Url?: Url;
 	    MethodType: string;
 	    IsApico: boolean;
+	    Env?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new Methods(source);
@@ -161,6 +164,7 @@ export namespace models {
 	        this.Url = this.convertValues(source["Url"], Url);
 	        this.MethodType = source["MethodType"];
 	        this.IsApico = source["IsApico"];
+	        this.Env = source["Env"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

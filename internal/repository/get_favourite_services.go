@@ -19,7 +19,8 @@ func (r Repo) GetFavouriteServices(ctx context.Context) ([]models.Service, error
 			"url",
 			"method_type",
 			"is_apico",
-			"fields_info").
+			"fields_info",
+			"env").
 		From(favouriteTable).
 		OrderBy("service_name")
 
@@ -39,8 +40,9 @@ func (r Repo) GetFavouriteServices(ctx context.Context) ([]models.Service, error
 	for rows.Next() {
 		var methodName, serviceName, jsonSchema, rawHeaders, methodType string
 		var isApico bool
-		var rawUrl, rawFieldsInfo sql.NullString
-		err := rows.Scan(&methodName, &serviceName, &jsonSchema, &rawHeaders, &rawUrl, &methodType, &isApico, &rawFieldsInfo)
+		var rawUrl, rawFieldsInfo, env sql.NullString
+		err := rows.Scan(&methodName, &serviceName, &jsonSchema,
+			&rawHeaders, &rawUrl, &methodType, &isApico, &rawFieldsInfo, &env)
 		if err != nil {
 			return nil, fmt.Errorf("rows.Scan: %w", err)
 		}
@@ -82,6 +84,7 @@ func (r Repo) GetFavouriteServices(ctx context.Context) ([]models.Service, error
 			Url:        &url,
 			MethodType: methodType,
 			IsApico:    isApico,
+			Env:        utils.NullStringToString(env),
 		})
 	}
 

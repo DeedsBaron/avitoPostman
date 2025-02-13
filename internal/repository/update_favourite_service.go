@@ -70,6 +70,10 @@ func (r Repo) UpdateFavouriteService(ctx context.Context, serviceName, methodNam
 		updFieldsMap["fields_info"] = string(headers)
 	}
 
+	if update.Env != nil {
+		updFieldsMap["env"] = *update.Env
+	}
+
 	qb = qb.SetMap(updFieldsMap)
 
 	query, args, err := qb.ToSql()

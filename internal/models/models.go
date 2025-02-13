@@ -18,6 +18,7 @@ type Methods struct {
 	Url        *Url
 	MethodType string
 	IsApico    bool
+	Env        *string
 }
 
 type FavouriteList struct {

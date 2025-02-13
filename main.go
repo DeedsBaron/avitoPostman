@@ -6,6 +6,8 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"regexp"
+	"strings"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -20,7 +22,17 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 
+//go:embed frontend/src/assets/patch_notes.md
+var versionMD string
+
+const appName = "cURLito"
+
 func main() {
+	version, err := extractVersion(versionMD)
+	if err != nil {
+		log.Fatalf("can't extract version from md: %v", err)
+	}
+
 	file, err := initLog()
 	if err != nil {
 		log.Fatalf("initLog: %v", err)
@@ -42,7 +54,7 @@ func main() {
 
 	// Create application with options
 	err = wails.Run(&options.App{
-		Title:  "cURLito",
+		Title:  fmt.Sprintf("%s %s", appName, version),
 		Width:  1024,
 		Height: 768,
 		AssetServer: &assetserver.Options{
@@ -104,4 +116,24 @@ func initLog() (*os.File, error) {
 	}
 
 	return file, nil
+}
+
+func extractVersion(md string) (string, error) {
+	lines := strings.Split(md, "\n")
+	if len(lines) == 0 {
+		return "", fmt.Errorf("empty markdown file")
+	}
+	firstLine := lines[0]
+
+	// Regex explanation:
+	// (\d+\.\d+\.\d+(?:\s+\w+)?)
+	// - \d+\.\d+\.\d+ : matches version numbers like 1.0.3
+	// - (?:\s+\w+)? : optionally matches a qualifier (like "beta")
+	re := regexp.MustCompile(`(\d+\.\d+\.\d+(?:\s+\w+)?)`)
+	matches := re.FindStringSubmatch(firstLine)
+	if len(matches) < 2 {
+		return "", fmt.Errorf("version not found in first line")
+	}
+
+	return matches[1], nil
 }

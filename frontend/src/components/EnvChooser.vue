@@ -2,6 +2,7 @@
 import useConfig from "../hooks/useConfig";
 import {useFavouriteServiceStore} from "@/store/fauvoriteServices";
 import {onMounted, ref, stop} from "vue";
+import {useNotification} from "naive-ui";
 
 export default {
   name: 'EnvChooser',
@@ -29,25 +30,45 @@ export default {
       }
     });
 
+    favStore.$onAction(({ name, after }) => {
+      if (name === "setSelectedNodeInfo") {
+        after(() => {
+          if (favStore.selectedNodeInfo.env != '') {
+            this.handleSelect(favStore.selectedNodeInfo.env)
+            stopFlashing()
+          } else {
+            favStore.setSelectedEnv(null, notification)
+            favStore.setUrl('')
+            startIntervalId = setInterval(() => {
+              isFlashing.value = !isFlashing.value;
+            }, 2000);
+          }
+        });
+      }
+    });
+
     onMounted(() => {
       startIntervalId = setInterval(() => {
         isFlashing.value = !isFlashing.value;
       }, 2000);
     });
 
+    const notification= useNotification();
+
     return {
       theme,
       changeTheme,
       favStore,
       startIntervalId,
-      isFlashing
+      isFlashing,
+      notification,
     }
   },
   methods: {
     handleSelect(key: string | number) {
       const selectedEnv = this.favStore.getEnv.find((method) => method.key === key)
       if (selectedEnv) {
-        this.favStore.setSelectedEnv(selectedEnv)
+        this.favStore.setSelectedEnv(selectedEnv, this.notification)
         console.log('handleSelectEnv key', key, 'selectedEnv', selectedEnv)
       }
     },

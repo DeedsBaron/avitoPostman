@@ -51,6 +51,7 @@ export interface NodeInfo {
     headers?: Header[],
     envToUrlMap: EnvToUrlMap
     fieldsInfo: {[key: string]: FieldInfo}
+    env: string
 }
 
 export interface TreeNodeOptionsWithJsonSchema extends TreeOption {
@@ -86,6 +87,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
             jsonSchema: "{\n}",
             headers: null as Header[] | null,
             envToUrlMap:{} as EnvToUrlMap,
+            env: '',
         } as NodeInfo,
         isValidationSchemeErr: false,
 
@@ -121,8 +123,33 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
     },
 
     actions: {
-        setSelectedEnv(env: {label: string, key: string, url: string}) {
+        setSelectedEnv(env: null | {label: string, key: string, url: string}, notification: ReturnType<typeof useNotification> ) {
+            if (env == null) {
+                this.selectedEnv = null
+                this.selectedNodeInfo.env = ''
+                return
+            }
+
             this.selectedEnv = env;
+            this.selectedNodeInfo.env = env.key
+
+            UpdateFavouriteService(this.selectedNodeInfo.serviceName, this.selectedNodeInfo.methodName,
+                new UpdateRepository({
+                    Env: env.key,
+                })
+            ).then(() => {
+            }).catch(error => {
+                notification.error({
+                    title: 'Update favourite service',
+                    content: () =>
+                        h(NotificationError, {
+                            error: error,
+                        }),
+                    meta: Now(),
+                    keepAliveOnHover: true,
+                    closable: true,
+                })
+            })
         },
 
         fetchFavouriteServices(notification: ReturnType<typeof useNotification>) {
@@ -177,6 +204,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                                             {suggestValues: value.suggest_values, description: value.suggest_values.description},
                                         ])
                                     ),
+                                    env: method.Env ?? ''
                                 },
                             }
                         })
@@ -662,62 +690,93 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
         },
 
         async updateUrlQuery(notification: ReturnType<typeof useNotification>) {
-            if (this.getSelectedEnv) {
-                let methodPathDelimeter = this.selectedNodeInfo.isApico ? '' : '/'
+            try {
+                if (!this.getSelectedEnv) return;
 
-                let selectedService = this.selectedNodeInfo.serviceName ? this.selectedNodeInfo.serviceName + '/' : ''
-                let selectedMethodName = this.selectedNodeInfo.methodName ? this.selectedNodeInfo.methodName + methodPathDelimeter : ''
-                let url: string = ''
-                console.log('updateUrlQuery before map', this.selectedNodeInfo.envToUrlMap, 'raw data ', JSON.stringify(this.selectedNodeInfo.envToUrlMap))
+                const methodPathDelimiter = this.selectedNodeInfo.isApico ? '' : '/';
+                const selectedService = this.selectedNodeInfo.serviceName
+                    ? `${this.selectedNodeInfo.serviceName}/`
+                    : '';
+                const selectedMethodName = this.selectedNodeInfo.methodName
+                    ? `${this.selectedNodeInfo.methodName}${methodPathDelimiter}`
+                    : '';
+                let url: string = '';
 
-                // пробуем достать из бд url
-                let envKey = this.getSelectedEnv?.key;
-                let nullableUrl = envKey && this.selectedNodeInfo?.envToUrlMap?.[envKey];
+                console.log(
+                    'updateUrlQuery before map',
+                    this.selectedNodeInfo.envToUrlMap,
+                    'raw data',
+                    JSON.stringify(this.selectedNodeInfo.envToUrlMap),
+                    'env',
+                    this.getSelectedEnv.key
+                );
 
-                if (nullableUrl != null) { // Explicit null/undefined check
+                // Try to get the URL from the stored environment mapping
+                const envKey = this.getSelectedEnv.key;
+                const nullableUrl = envKey && this.selectedNodeInfo?.envToUrlMap?.[envKey];
+
+                if (nullableUrl != null) {
                     this.setUrl(nullableUrl);
                     return;
                 }
 
-                // если пользователь не менял урл, отображаемый дефолтный
-                if (this.getSelectedEnv.key == LOCAL) {
-                    let servicePort = await this.fetchServiceStoreToPort(notification)
-                    servicePort = servicePort == '' ? '' : servicePort + '/'
-                    url = this.getSelectedEnv.url +
-                        servicePort +
-                        selectedMethodName
+                // Build the URL based on the selected environment
+                if (this.getSelectedEnv.key === LOCAL) {
+                    let servicePort = await this.fetchServiceStoreToPort(notification);
+                    servicePort = servicePort === '' ? '' : servicePort + '/';
+                    url = `${this.getSelectedEnv.url}${servicePort}${selectedMethodName}`;
                 } else {
-                    url = this.getSelectedEnv.url +
-                        "service-" +
-                        selectedService +
-                        selectedMethodName
+                    url = `${this.getSelectedEnv.url}service-${selectedService}${selectedMethodName}`;
                 }
 
-                this.setUrl(url)
+                this.setUrl(url);
+            } catch (error) {
+                const errorMsg = error instanceof Error ? error.message : String(error);
+
+                notification.error({
+                    title: 'generate cURL to clipboard',
+                    content: () => h(NotificationError, { errorMsg }),
+                    meta: Now(),
+                    keepAliveOnHover: true,
+                    closable: true,
+                });
             }
         },
 
         async setDefaultUrlQuery(notification: ReturnType<typeof useNotification>) {
-            if (this.getSelectedEnv) {
-                let selectedService = this.selectedNodeInfo.serviceName ? this.selectedNodeInfo.serviceName + '/' : ''
-                let selectedMethodName = this.selectedNodeInfo.methodName ? this.selectedNodeInfo.methodName + '/' : ''
-                let url: string = ''
+            try {
+                if (!this.getSelectedEnv) return;
 
-                // если пользователь не менял урл, отображаемый дефолтный
-                if (this.getSelectedEnv.key == LOCAL) {
-                    let servicePort = await this.fetchServiceStoreToPort(notification)
-                    servicePort = servicePort == '' ? '' : servicePort + '/'
-                    url = this.getSelectedEnv.url +
-                        servicePort +
-                        selectedMethodName
+                const selectedService = this.selectedNodeInfo.serviceName
+                    ? `${this.selectedNodeInfo.serviceName}/`
+                    : '';
+                const selectedMethodName = this.selectedNodeInfo.methodName
+                    ? `${this.selectedNodeInfo.methodName}/`
+                    : '';
+                let url: string = '';
+
+                console.log('setDefaultUrlQuery', this.getSelectedEnv);
+
+                // Build the default URL based on the selected environment
+                if (this.getSelectedEnv.key === LOCAL) {
+                    let servicePort = await this.fetchServiceStoreToPort(notification);
+                    servicePort = servicePort === '' ? '' : servicePort + '/';
+                    url = `${this.getSelectedEnv.url}${servicePort}${selectedMethodName}`;
                 } else {
-                    url = this.getSelectedEnv.url +
-                        "service-" +
-                        selectedService +
-                        selectedMethodName
+                    url = `${this.getSelectedEnv.url}service-${selectedService}${selectedMethodName}`;
                 }
 
-                this.setUrl(url)
+                this.setUrl(url);
+            } catch (error) {
+                const errorMsg = error instanceof Error ? error.message : String(error);
+
+                notification.error({
+                    title: 'generate cURL to clipboard',
+                    content: () => h(NotificationError, {errorMsg}),
+                    meta: Now(),
+                    keepAliveOnHover: true,
+                    closable: true,
+                });
             }
         },
 
