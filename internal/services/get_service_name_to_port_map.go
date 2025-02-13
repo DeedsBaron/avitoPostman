@@ -1,128 +1,146 @@
 package services
 
 import (
-	"bytes"
+	"bufio"
 	"fmt"
 	"log"
+	"net/url"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
+)
 
-	"cURLito/internal/utils"
+const (
+	pattern = "avito service debug" // Основной паттерн по которму будем искать порты (avito service run пока нет)
 )
 
 func (a *App) GetServiceNameToPortMap() (map[string]string, error) {
-	var stdout, stderr bytes.Buffer
-
-	homeDir, err := os.UserHomeDir()
+	pids, err := getPIDs(pattern)
 	if err != nil {
-		return nil, fmt.Errorf("error getting home directory: %w", err)
+		return nil, err
 	}
 
-	golandAppPids := exec.Command("/bin/sh", "-c", "/bin/ps aux | grep -v 'grep' | grep GoLand | awk '{print $2}'")
-	golandAppPids.Dir = homeDir
-	golandAppPids.Stdout = &stdout
-	golandAppPids.Stderr = &stderr
-
-	// Run the command
-	err = golandAppPids.Run()
-	if err != nil {
-		log.Printf("/bin/ps aux | grep -v 'grep' | grep '___1go_bu' | awk '{print $2}' stderr: %s, err: %v",
-			stderr.String(), err)
-		return nil, fmt.Errorf("error running /bin/ps: %w", err)
+	if len(pids) == 0 {
+		log.Printf("No processes found for pattern: %q", pattern)
+		return map[string]string{}, nil
 	}
 
-	pidsStr := stdout.String()
-	splittedPids := strings.Split(pidsStr, "\n")
-
-	golandDebugAppPids := exec.Command("/bin/sh", "-c", "/bin/ps aux | grep -v 'grep' | grep '___go_bui' | awk '{print $2}'")
-	golandDebugAppPids.Dir = homeDir
-	golandDebugAppPids.Stdout = &stdout
-	golandDebugAppPids.Stderr = &stderr
-
-	// Run the command
-	err = golandDebugAppPids.Run()
-	if err != nil {
-		log.Printf("/bin/ps aux | grep -v 'grep' | grep '___1go_bui' | awk '{print $2}' stderr: %s, err: %v",
-			stderr.String(), err)
-		return nil, fmt.Errorf("error running /bin/ps: %w", err)
-	}
-
-	pidsStr = stdout.String()
-	splittedPids = append(splittedPids, strings.Split(pidsStr, "\n")...)
-
-	//mainAppPids := exec.Command("/bin/sh", "-c", "/bin/ps aux | grep -v 'grep' | grep 'main' | awk '{print $2}'")
-	//mainAppPids.Dir = homeDir
-	//stdout.Reset()
-	//stderr.Reset()
-	//mainAppPids.Stdout = &stdout
-	//mainAppPids.Stderr = &stderr
-	//
-	//err = mainAppPids.Run()
-	//if err != nil {
-	//	log.Printf("/bin/ps aux | grep -v 'grep' | grep 'main' | awk '{print $2}' stderr: %s, err: %v",
-	//		stderr.String(), err)
-	//	return nil, fmt.Errorf("error running /bin/ps: %w", err)
-	//}
-
-	//pidsStr = stdout.String()
-	//splittedPids = append(splittedPids, strings.Split(pidsStr, "\n")...)
-
-	res := make(map[string]string, len(splittedPids))
-	for _, pid := range splittedPids {
-		if pid == "" {
-			continue
-		}
-
-		getServiceDir := exec.Command("/bin/sh", "-c", fmt.Sprintf("/usr/sbin/lsof -p %s | grep -e 'cwd' | awk '{print $9}'", pid))
-		getServiceDir.Dir = homeDir
-		stdout.Reset()
-		stderr.Reset()
-		getServiceDir.Stdout = &stdout
-		getServiceDir.Stderr = &stderr
-
-		err = getServiceDir.Run()
+	results := make(map[string]string)
+	for _, pid := range pids {
+		cwd, err := getCwdByPID(pid)
 		if err != nil {
-			log.Printf("/usr/sbin/lsof -p %s | grep -e 'cwd' | awk '{print $9}' stderr: %s, err: %v",
-				pid, stderr.String(), err)
+			log.Printf("Skipping PID %s: %v", pid, err)
 			continue
 		}
 
-		if !strings.Contains(stdout.String(), "service") {
-			continue
-		}
-
-		parts := strings.Split(stdout.String(), "/")
-		serviceName := strings.TrimSpace(parts[len(parts)-1])
-
-		getPortCmd := exec.Command("/bin/sh", "-c", fmt.Sprintf("/usr/sbin/lsof -Pan -iTCP -iUDP -p %s | grep 'LISTEN' | awk -F: '{print $2}' | awk '{print $1}'", pid))
-		getPortCmd.Dir = homeDir
-		stdout.Reset()
-		stderr.Reset()
-		getPortCmd.Stdout = &stdout
-		getPortCmd.Stderr = &stderr
-
-		err = getPortCmd.Run()
+		envPath := filepath.Join(cwd, ".env.paas")
+		appName, serviceURL, err := getServiceNameAndUrl(envPath)
 		if err != nil {
-			log.Printf("/usr/sbin/lsof -Pan -p %s -i | grep -oE ':[0-9]+->' | grep -oE '[0-9]+' stderr: %s, err: %v",
-				pid, stderr.String(), err)
+			log.Printf("Skipping PID %s: %v", pid, err)
 			continue
 		}
 
-		ports := strings.Split(stdout.String(), "\n")
-		var port string
-		for _, p := range ports {
-			if p == "" {
-				continue
-			}
+		port, err := parsePortFromURL(serviceURL)
+		if err != nil {
+			log.Printf("Skipping PID %s: %v", pid, err)
+			continue
+		}
 
-			if len(p) == 5 {
-				port = p
-				res[utils.ExtractServiceName(serviceName)] = strings.TrimSpace(port)
-				break
+		results[appName] = port
+	}
+
+	return results, nil
+}
+
+func getPIDs(pattern string) ([]string, error) {
+	cmdStr := fmt.Sprintf(`ps aux | grep "%s" | grep -v grep`, pattern)
+	cmd := exec.Command("/bin/sh", "-c", cmdStr)
+
+	output, err := cmd.Output()
+	if err != nil {
+		return nil, fmt.Errorf("failed to run ps command: %w", err)
+	}
+
+	lines := strings.Split(string(output), "\n")
+	var pids []string
+
+	for _, line := range lines {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
+		}
+		fields := strings.Fields(line)
+		if len(fields) < 2 {
+			continue
+		}
+		pids = append(pids, fields[1])
+	}
+
+	return pids, nil
+}
+
+func getCwdByPID(pid string) (string, error) {
+	cmdStr := fmt.Sprintf(`lsof -p %s`, pid)
+	cmd := exec.Command("/bin/sh", "-c", cmdStr)
+
+	output, err := cmd.Output()
+	if err != nil {
+		return "", fmt.Errorf("failed to run lsof for PID %s: %w", pid, err)
+	}
+
+	for _, line := range strings.Split(string(output), "\n") {
+		// Ищем строку с " cwd " (пробелы важны, чтобы не поймать "NCWD" или другое)
+		if strings.Contains(line, " cwd ") {
+			fields := strings.Fields(line)
+			if len(fields) > 0 {
+				// Эта штука нужна для кейсов, когда сервис находится в директории с пробелами /Users/someuser/my\ awesome\ dir/
+				return strings.Join(fields[8:], " "), nil
 			}
 		}
 	}
 
-	return res, nil
+	return "", fmt.Errorf("cwd not found for PID %s", pid)
+}
+
+func getServiceNameAndUrl(envPath string) (string, string, error) {
+	file, err := os.Open(envPath)
+	if err != nil {
+		return "", "", fmt.Errorf("failed to open .env.paas: %w", err)
+	}
+	defer file.Close()
+
+	var serviceName, serviceURL string
+	scanner := bufio.NewScanner(file)
+	for scanner.Scan() {
+		line := scanner.Text()
+
+		if strings.HasPrefix(line, "APP_NAME=") {
+			serviceName = strings.Trim(strings.TrimPrefix(line, "APP_NAME="), ` '"`)
+		} else if strings.HasPrefix(line, "SERVICE_URL=") {
+			serviceURL = strings.Trim(strings.TrimPrefix(line, "SERVICE_URL="), ` "'`)
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		return "", "", fmt.Errorf("sgetServiceNameAndUrl: canner error: %w", err)
+	}
+
+	if serviceName == "" || serviceURL == "" {
+		return "", "", fmt.Errorf("missing APP_NAME or SERVICE_URL in %s", envPath)
+	}
+
+	return serviceName, serviceURL, nil
+}
+
+func parsePortFromURL(serviceURL string) (string, error) {
+	u, err := url.Parse(serviceURL)
+	if err != nil {
+		return "", fmt.Errorf("failed to parse serviceURL: %w", err)
+	}
+
+	port := u.Port()
+	if port == "" {
+		return "", fmt.Errorf("no port found in service URL: %s", serviceURL)
+	}
+	return port, nil
 }
