@@ -27,13 +27,13 @@ export default {
         if (e.key === 'ArrowRight') {
           e.preventDefault();
           if (favStore.selectedNodeInfoHistoryCurrentIndex + 1 < favStore.selectedNodeInfoHistory.length) {
-            favStore.setSelectedNodeInfoHistoryCurrentIndex(++favStore.selectedNodeInfoHistoryCurrentIndex)
+            favStore.setSelectedNodeInfoHistoryCurrentIndex(favStore.selectedNodeInfoHistoryCurrentIndex+1)
             favStore.setSelectedNodeInfo(favStore.selectedNodeInfoHistory[favStore.selectedNodeInfoHistoryCurrentIndex])
           }
         } else if (e.key === 'ArrowLeft') {
           e.preventDefault();
           if (favStore.selectedNodeInfoHistoryCurrentIndex - 1 >= 0) {
-            favStore.setSelectedNodeInfoHistoryCurrentIndex(--favStore.selectedNodeInfoHistoryCurrentIndex)
+            favStore.setSelectedNodeInfoHistoryCurrentIndex(favStore.selectedNodeInfoHistoryCurrentIndex-1)
             favStore.setSelectedNodeInfo(favStore.selectedNodeInfoHistory[favStore.selectedNodeInfoHistoryCurrentIndex])
           }
         }

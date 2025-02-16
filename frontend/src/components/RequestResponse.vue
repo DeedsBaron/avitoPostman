@@ -51,7 +51,9 @@ export default defineComponent({
       const url = favStore.getUrl
       if (url) {
         responseStore.fetchResponse(url, favStore.selectedNodeInfo, notification)
-        favStore.fetchHistory(notification)
+        useDebounceFn(() => {
+          favStore.fetchHistory(notification)
+        }, 500)()
       }
     }
 
