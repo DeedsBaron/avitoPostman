@@ -311,7 +311,6 @@ export default defineComponent({
       </n-button>
     </n-dropdown>
   </n-flex>
-  {{selectedKeys}}
   <n-tree @mouseover="handleMouseOver"
           @mouseout="handleMouseOut"
           class="tree"
