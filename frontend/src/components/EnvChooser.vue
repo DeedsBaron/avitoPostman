@@ -3,6 +3,7 @@ import useConfig from "../hooks/useConfig";
 import {useFavouriteServiceStore} from "@/store/fauvoriteServices";
 import {onMounted, ref, stop} from "vue";
 import {useNotification} from "naive-ui";
+import {PROD} from "@/constant/constant";
 
 export default {
   name: 'EnvChooser',
@@ -64,6 +65,11 @@ export default {
       notification,
     }
   },
+  computed: {
+    isProdEnv() {
+      return this.favStore.getSelectedEnv != null && this.favStore.getSelectedEnv.key == PROD
+    }
+  },
   methods: {
     handleSelect(key: string | number) {
       const selectedEnv = this.favStore.getEnv.find((method) => method.key === key)
@@ -83,7 +89,7 @@ export default {
       :options=favStore.env
       @select=handleSelect>
     <n-button class="button"
-              :class="isFlashing ? 'flashing' : ''"
+              :class="isFlashing ? 'flashing' : isProdEnv ? 'prod' : 'non-prod'"
         round size="large">
       {{favStore.getSelectedEnv == null ? 'ENV' : favStore.getSelectedEnv.label }}
     </n-button>
@@ -91,6 +97,9 @@ export default {
 </template>
 
 <style>
+.button.prod {
+  background-color: #FFA24E;
+}
 .button {
   background-color: #73DC8C;
   transition: background-color 0.7s cubic-bezier(0.42, 0, 0.58, 1), color 0.7s linear;

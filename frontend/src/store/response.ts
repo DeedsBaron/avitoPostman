@@ -25,10 +25,15 @@ export const useResponseStore = defineStore('responseStore', {
             notification: ReturnType<typeof useNotification>) {
             console.log('node info ', nodeInfo)
             SendRequest(new models.HttpRequest({
-                Url: url,
+                ServiceName: nodeInfo.serviceName,
+                MethodName: nodeInfo.methodName,
                 RequestBody: nodeInfo.jsonSchema,
+                FieldsInfo: nodeInfo.fieldsInfo,
                 Headers: nodeInfo.headers,
                 MethodType: nodeInfo.methodType,
+                IsApico: nodeInfo.isApico,
+                Env: nodeInfo.env,
+                Url: url,
             })).then(result => {
                 console.log('send req', result)
                 this.response = result
@@ -45,5 +50,9 @@ export const useResponseStore = defineStore('responseStore', {
                 });
             })
         },
+
+        setResponse(item: models.HttpResponse) {
+            this.response = item
+        }
     }
 })

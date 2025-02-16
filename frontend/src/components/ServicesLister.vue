@@ -56,7 +56,7 @@ export default {
       <n-collapse-item title="Search services in PAAS"
                        name="1">
           <Inputter class="inputter"
-                    placeholder="Services"
+                    placeholder="Search 🔎"
                     hoverPlaceholder="Enter service name"
                     v-model="searchQuery"
                     :round="false"></Inputter>

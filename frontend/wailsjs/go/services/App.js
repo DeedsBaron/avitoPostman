@@ -34,6 +34,10 @@ export function GetFavouriteServices() {
   return window['go']['services']['App']['GetFavouriteServices']();
 }
 
+export function GetHistory() {
+  return window['go']['services']['App']['GetHistory']();
+}
+
 export function GetServiceNameToPortMap() {
   return window['go']['services']['App']['GetServiceNameToPortMap']();
 }

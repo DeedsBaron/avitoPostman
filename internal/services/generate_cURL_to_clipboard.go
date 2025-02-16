@@ -37,6 +37,13 @@ func (a *App) GenerateCurlToClipboard(env, serviceName, methodName, dataRaw stri
 		mtlsParams = addParamsForMtls + "\n"
 	}
 
+	prefixedServiceName := utils.AddServicePrefix(serviceName)
+
+	if serviceName == resourceManagerServiceName {
+		env = resourceManagerServiceName
+		prefixedServiceName = ""
+	}
+
 	reader := JsonConfigReader.New(strings.NewReader(dataRaw))
 	cleanJSON, err := io.ReadAll(reader)
 	if err != nil {
@@ -51,7 +58,7 @@ func (a *App) GenerateCurlToClipboard(env, serviceName, methodName, dataRaw stri
 		}
 	}
 
-	cURL := fmt.Sprintf(cURLTemplate, mtlsParams, env, utils.AddServicePrefix(serviceName), path, headersStr, cleanJSON)
+	cURL := fmt.Sprintf(cURLTemplate, mtlsParams, env, prefixedServiceName, path, headersStr, cleanJSON)
 
 	clipboard.Write(clipboard.FmtText, []byte(cURL))
 

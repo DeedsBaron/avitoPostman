@@ -27,6 +27,8 @@ type repo interface {
 	DeleteServiceFromFavourites(ctx context.Context, serviceName string) error
 	DeleteMethodFromFavourites(ctx context.Context, methodName string) error
 	UpdateFavouriteService(ctx context.Context, serviceName, methodName string, update dto.UpdateRepository) error
+	CreateHistory(ctx context.Context, r models.HttpRequest, response models.HttpResponse) error
+	GetHistory(ctx context.Context) ([]models.History, error)
 }
 
 type httpClientExecutor interface {

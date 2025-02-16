@@ -36,17 +36,24 @@ export default defineComponent({
       }
       return 'default'
     }
+    const selectedKeys = ref<(string | number)[]>([]);
 
     const debounceFetch = useDebounceFn(() => {
-      console.log('debounced')
       favServicesStore.fetchFavouriteServices(notification)
     }, 1000)
 
     servicesStore.$onAction(({name, after}) => {
       if (name === "setSelectedService") {
         after(() => {
-          console.log('service store watcher setSelectedService')
           debounceFetch()
+        });
+      }
+    });
+
+    favServicesStore.$onAction(({name, after}) => {
+      if (name === "setSelectedNodeInfoHistoryCurrentIndex") {
+        after(() => {
+          selectedKeys.value[0] = favServicesStore.selectedNodeInfoHistory[favServicesStore.selectedNodeInfoHistoryCurrentIndex].methodName
         });
       }
     });
@@ -131,9 +138,11 @@ export default defineComponent({
     const nodeProps = ({option}: { option: TreeNodeOptionsWithJsonSchema }) => {
       return {
         tabIndex: 0,
+        class: selectedKeys.value.includes(option.key ?? '') ? "selected-node" : "",
         onClick() {
           if (!option.children && option.nodeInfo) {
             favServicesStore.setSelectedNodeInfo(option.nodeInfo as NodeInfo)
+            favServicesStore.pushSelectedNodeInfoHistory(option.nodeInfo as NodeInfo)
           }
         },
         onContextmenu(e: MouseEvent) {
@@ -221,6 +230,7 @@ export default defineComponent({
       renderPrefix,
       triggerRender,
       handleKeydown,
+      selectedKeys,
     }
   },
   methods: {
@@ -314,6 +324,8 @@ export default defineComponent({
           :override-default-node-click-behavior="override"
           :render-label="renderLabel"
           :render-prefix="renderPrefix"
+          :keyboard="false"
+          v-model:selected-keys="selectedKeys"
   />
   <n-dropdown placement="bottom-start"
               trigger="manual"
@@ -322,7 +334,8 @@ export default defineComponent({
               :options="dropDownOptions"
               :show="showDropdown"
               :on-clickoutside="onClickOutside"
-              @select="handleSelect"/>
+              @select="handleSelect"
+  />
 </template>
 
 <style>
@@ -370,6 +383,11 @@ export default defineComponent({
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.selected-node {
+  background-color: #2E3B36 !important;
+  border-radius: 4px;
 }
 
 </style>

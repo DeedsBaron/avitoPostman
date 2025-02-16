@@ -11,6 +11,6 @@ func (a *App) Startup(ctx context.Context) {
 
 	err := a.repo.InitMigrations(ctx)
 	if err != nil {
-		log.Printf("repo.InitTable: %v", err)
+		log.Fatalf("repo.InitMigrations: %v", err)
 	}
 }

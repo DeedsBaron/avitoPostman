@@ -1,10 +1,15 @@
 import {defineStore} from 'pinia'
 import {
-    AddCustomHandlerToService, CreateCustomService, CreateFavouriteService, CreateFavouriteServiceFromCURL,
+    AddCustomHandlerToService,
+    CreateCustomService,
+    CreateFavouriteServiceFromCURL,
     DeleteMethodFromFavourites,
-    DeleteServiceFromFavourites, GenerateCurlToClipboard,
+    DeleteServiceFromFavourites,
+    GenerateCurlToClipboard,
     GetFavouriteServices,
-    GetServiceNameToPortMap, SyncJsonSchemaForMethod,
+    GetHistory,
+    GetServiceNameToPortMap,
+    SyncJsonSchemaForMethod,
     SyncServiceMethodsWithPaas,
     UpdateFavouriteService
 } from "../../wailsjs/go/services/App";
@@ -16,23 +21,27 @@ import {Now} from "@/helpers/utils";
 import {useServicesStore} from "@/store/services";
 import TreeActionsButton from "@/components/TreeActionsButton.vue"
 import {
-    ACTION_ADD_HANDLER, ACTION_ADD_SERVICE,
-    ACTION_DELETE, ACTION_IMPORT_FROM_CURL,
-    ACTION_SYNC, ADDING_ACTIONS_LIST, ENV_LIST,
+    ACTION_ADD_HANDLER,
+    ACTION_ADD_SERVICE,
+    ACTION_DELETE,
+    ACTION_IMPORT_FROM_CURL,
+    ACTION_SYNC,
+    ADDING_ACTIONS_LIST,
+    ENV_LIST,
     LOCAL,
     METHODS_ACTIONS_LIST,
-    PROD,
-    SERVICE_ACTIONS_LIST,
     METHODS_TYPE,
+    PROD, RESOURCE_MANAGER_DOMAIN, RESOURCE_MANAGER_SERVICE_NAME,
+    SERVICE_ACTIONS_LIST,
     STAGING,
 } from "@/constant/constant";
 import {dto, models} from "../../wailsjs/go/models";
 import dialogWrap from "@/helpers/dialog_wrap";
+import {useDebounceFn} from "@vueuse/core";
 import Header = models.Header;
 import UpdateRepository = dto.UpdateRepository;
-import {useDebounceFn} from "@vueuse/core";
 
-interface EnvToUrlMap {
+export interface EnvToUrlMap {
     [key: string]: string | null;
 }
 
@@ -50,8 +59,26 @@ export interface NodeInfo {
     jsonSchema: string,
     headers?: Header[],
     envToUrlMap: EnvToUrlMap
-    fieldsInfo: {[key: string]: FieldInfo}
+    fieldsInfo: { [key: string]: FieldInfo }
     env: string
+    isHistory: boolean,
+}
+
+export interface History {
+    id: number,
+    methodName: string,
+    serviceName: string,
+    jsonSchema: string,
+    headers?: Header[],
+    methodType: string,
+    isApico: boolean,
+    fieldsInfo: { [key: string]: FieldInfo }
+    createdAt: string,
+    env: string,
+    url: string,
+    responseJsonSchema: string,
+    responseStatusCode: number,
+    responseTime: number
 }
 
 export interface TreeNodeOptionsWithJsonSchema extends TreeOption {
@@ -86,8 +113,9 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
             serviceName: '',
             jsonSchema: "{\n}",
             headers: null as Header[] | null,
-            envToUrlMap:{} as EnvToUrlMap,
+            envToUrlMap: {} as EnvToUrlMap,
             env: '',
+            isHistory: false,
         } as NodeInfo,
         isValidationSchemeErr: false,
 
@@ -100,8 +128,11 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
         addingActionList: ADDING_ACTIONS_LIST,
         methodTypes: METHODS_TYPE,
 
-        selectedEnv: null as {label: string, key: string, url: string} | null,
-        env: ENV_LIST
+        selectedEnv: null as { label: string, key: string, url: string } | null,
+        env: ENV_LIST,
+        history: [] as History[],
+        selectedNodeInfoHistory: [] as NodeInfo[],
+        selectedNodeInfoHistoryCurrentIndex: 0
     }),
 
     getters: {
@@ -123,7 +154,15 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
     },
 
     actions: {
-        setSelectedEnv(env: null | {label: string, key: string, url: string}, notification: ReturnType<typeof useNotification> ) {
+        setSelectedNodeInfoHistoryCurrentIndex(index: number) {
+            this.selectedNodeInfoHistoryCurrentIndex = index
+        },
+
+        setSelectedEnv(env: null | {
+            label: string,
+            key: string,
+            url: string
+        }, notification: ReturnType<typeof useNotification>) {
             if (env == null) {
                 this.selectedEnv = null
                 this.selectedNodeInfo.env = ''
@@ -159,9 +198,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                     this.treeData = []
                     return
                 }
-                this.treeData = [...result].
-                sort((a, b) => a.Name.localeCompare(b.Name)).
-                map((service, serviceIndex) => {
+                this.treeData = [...result].sort((a, b) => a.Name.localeCompare(b.Name)).map((service, serviceIndex) => {
                     this.defaultExpandedKeys.push(service.Name)
                     return {
                         key: service.Name,
@@ -178,9 +215,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                                         default: () => h(MoreHorizontal32Filled),
                                     }),
                             }),
-                        children: service.Methods.
-                        sort((a, b) => a.Name.localeCompare(b.Name)).
-                        map((method, methodIndex) => {
+                        children: service.Methods.sort((a, b) => a.Name.localeCompare(b.Name)).map((method, methodIndex) => {
                             return {
                                 key: method.Name,
                                 label: method.Name,
@@ -201,10 +236,14 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                                     fieldsInfo: Object.fromEntries(
                                         Object.entries(method.FieldsInfo || {}).map(([key, value]) => [
                                             key,
-                                            {suggestValues: value.suggest_values, description: value.suggest_values.description},
+                                            {
+                                                suggestValues: value.suggest_values,
+                                                description: value.suggest_values.description
+                                            },
                                         ])
                                     ),
-                                    env: method.Env ?? ''
+                                    env: method.Env ?? '',
+                                    isHistory: false,
                                 },
                             }
                         })
@@ -226,6 +265,11 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
 
         setSelectedNodeInfo(selectedNodeInfo: NodeInfo) {
             this.selectedNodeInfo = selectedNodeInfo
+        },
+
+        pushSelectedNodeInfoHistory(selectedNodeInfo: NodeInfo) {
+            this.selectedNodeInfoHistory.push(selectedNodeInfo)
+            this.selectedNodeInfoHistoryCurrentIndex = this.selectedNodeInfoHistory.length - 1
         },
 
         setIsValidationSchemeErr(value: boolean) {
@@ -340,7 +384,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                         }),
                         positiveText: 'Add',
                         onPositiveClick: () => {
-                            console.log('add custom service',val.value)
+                            console.log('add custom service', val.value)
                             CreateCustomService(val.value).then(() => {
                                 this.fetchFavouriteServices(notification)
                             }).catch(error => {
@@ -369,7 +413,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                         content: () => h(NInput, {
                             type: "textarea",
                             size: "small",
-                            autosize:{
+                            autosize: {
                                 minRows: 3,
                                 maxRows: 20,
                             },
@@ -384,7 +428,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                         }),
                         positiveText: 'Add',
                         onPositiveClick: () => {
-                            console.log('add cURL service',curlVal.value)
+                            console.log('add cURL service', curlVal.value)
                             CreateFavouriteServiceFromCURL(curlVal.value).then(() => {
                                 this.fetchFavouriteServices(notification)
                             }).catch(error => {
@@ -615,7 +659,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                 },
                 onNegativeClick: () => {
                 },
-                onAfterEnter: ()=> {
+                onAfterEnter: () => {
                     this.isMouseInTree = true
                 }
             })
@@ -656,7 +700,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                 },
                 onNegativeClick: () => {
                 },
-                onAfterEnter: ()=> {
+                onAfterEnter: () => {
                     this.isMouseInTree = true
                 }
             })
@@ -729,13 +773,18 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                     url = `${this.getSelectedEnv.url}service-${selectedService}${selectedMethodName}`;
                 }
 
+                // костыль для рм
+                if (this.selectedNodeInfo.serviceName == RESOURCE_MANAGER_SERVICE_NAME) {
+                    url = `${RESOURCE_MANAGER_DOMAIN}${selectedMethodName}`
+                }
+
                 this.setUrl(url);
             } catch (error) {
                 const errorMsg = error instanceof Error ? error.message : String(error);
 
                 notification.error({
-                    title: 'generate cURL to clipboard',
-                    content: () => h(NotificationError, { errorMsg }),
+                    title: 'update url query',
+                    content: () => h(NotificationError, {errorMsg}),
                     meta: Now(),
                     keepAliveOnHover: true,
                     closable: true,
@@ -766,12 +815,17 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                     url = `${this.getSelectedEnv.url}service-${selectedService}${selectedMethodName}`;
                 }
 
+                // костыль для рм
+                if (this.selectedNodeInfo.serviceName == RESOURCE_MANAGER_SERVICE_NAME) {
+                    url = `${RESOURCE_MANAGER_DOMAIN}${selectedMethodName}`
+                }
+
                 this.setUrl(url);
             } catch (error) {
                 const errorMsg = error instanceof Error ? error.message : String(error);
 
                 notification.error({
-                    title: 'generate cURL to clipboard',
+                    title: 'set default url query ',
                     content: () => h(NotificationError, {errorMsg}),
                     meta: Now(),
                     keepAliveOnHover: true,
@@ -800,6 +854,47 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                 })
                 return ''
             })
-        }
+        },
+
+        fetchHistory(notification: ReturnType<typeof useNotification>) {
+            GetHistory().then((res) => {
+                this.history = res.map((i) => {
+                    const hist: History = {
+                        id: i.ID,
+                        methodName: i.MethodName,
+                        serviceName: i.ServiceName,
+                        jsonSchema: i.JsonSchema,
+                        headers: i.Headers,
+                        methodType: i.MethodType,
+                        isApico: i.IsApico,
+                        fieldsInfo: Object.fromEntries(
+                            Object.entries(i.FieldsInfo || {}).map(([key, value]) => [
+                                key,
+                                { suggestValues: value.suggest_values },
+                            ])
+                        ),
+                        createdAt: i.CreatedAt,
+                        env: i.Env,
+                        url: i.Url,
+                        responseJsonSchema: i.ResponseJsonShema,
+                        responseStatusCode: i.StatusCode,
+                        responseTime: i.ResponseTime,
+                    };
+                    return hist;
+                });
+            }).catch(error => {
+                notification.error({
+                    title: 'fetch history',
+                    content: () =>
+                        h(NotificationError, {
+                            error: error,
+                        }),
+                    meta: Now(),
+                    keepAliveOnHover: true,
+                    closable: true,
+                })
+                return ''
+            })
+        },
     },
 })
