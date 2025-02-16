@@ -217,7 +217,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                             }),
                         children: service.Methods.sort((a, b) => a.Name.localeCompare(b.Name)).map((method, methodIndex) => {
                             return {
-                                key: method.Name,
+                                key: service.Name + method.Name,
                                 label: method.Name,
                                 nodeInfo: {
                                     serviceIndex: serviceIndex,
