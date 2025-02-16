@@ -34,6 +34,22 @@ type FavouriteService struct {
 	MethodType     string
 	IsApico        bool
 }
+type History struct {
+	ID                int64
+	ServiceName       string
+	MethodName        string
+	JsonSchema        string
+	FieldsInfo        map[string]FieldInfo
+	Headers           []Header
+	MethodType        string
+	IsApico           bool
+	Url               string
+	Env               string
+	StatusCode        int
+	ResponseJsonShema string
+	ResponseTime      int64
+	CreatedAt         string
+}
 
 // FieldInfo содержит информацию о полях контракта, необходимо для работы suggester'a
 type FieldInfo struct {
@@ -57,10 +73,17 @@ type User struct {
 }
 
 type HttpRequest struct {
-	Url         string
-	RequestBody string
-	MethodType  string
-	Headers     []Header
+	ServiceIndex int64
+	MethodIndex  int64
+	MethodName   string
+	ServiceName  string
+	Env          string
+	IsApico      bool
+	Url          string
+	RequestBody  string
+	MethodType   string
+	Headers      []Header
+	FieldsInfo   map[string]FieldInfo
 }
 
 type HttpResponse struct {

@@ -1,6 +1,9 @@
 import {h, VNode} from "vue";
 import {GetIcon, HeadIcon, PostIcon,PatchIcon,PutIcon,OptionsIcon,DeleteIcon} from "@/icons";
 
+export const RESOURCE_MANAGER_SERVICE_NAME = "resource-manager"
+export const RESOURCE_MANAGER_DOMAIN = "https://resource-manager.k.avito.ru/"
+
 export const LOCAL = 'local'
 export const STAGING = 'staging'
 export const PROD = 'prod'

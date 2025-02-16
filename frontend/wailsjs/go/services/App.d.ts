@@ -19,6 +19,8 @@ export function GenerateCurlToClipboard(arg1:string,arg2:string,arg3:string,arg4
 
 export function GetFavouriteServices():Promise<Array<models.Service>>;
 
+export function GetHistory():Promise<Array<models.History>>;
+
 export function GetServiceNameToPortMap():Promise<{[key: string]: string}>;
 
 export function GetServices():Promise<{[key: string]: boolean}>;

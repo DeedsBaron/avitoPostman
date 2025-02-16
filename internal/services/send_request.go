@@ -46,19 +46,32 @@ func (a *App) SendRequest(request models.HttpRequest) (models.HttpResponse, erro
 
 	var prettyJSON bytes.Buffer
 
+	response := models.HttpResponse{
+		JsonSchema:   string(body),
+		StatusCode:   resp.StatusCode,
+		ResponseTime: responseDuration.Milliseconds(),
+	}
+
 	err = json.Indent(&prettyJSON, body, "", "  ")
 	if err != nil {
 		log.Printf("json.Indent: %v", err)
-		return models.HttpResponse{
-			JsonSchema:   string(body),
-			StatusCode:   resp.StatusCode,
-			ResponseTime: responseDuration.Milliseconds(),
-		}, nil
+
+		err = a.repo.CreateHistory(a.ctx, request, response)
+		if err != nil {
+			log.Printf("repo.CreateHistoryBatch: %v", err)
+			return response, nil
+		}
+
+		return response, nil
 	}
 
-	return models.HttpResponse{
-		JsonSchema:   prettyJSON.String(),
-		StatusCode:   resp.StatusCode,
-		ResponseTime: responseDuration.Milliseconds(),
-	}, nil
+	response.JsonSchema = prettyJSON.String()
+
+	err = a.repo.CreateHistory(a.ctx, request, response)
+	if err != nil {
+		log.Printf("repo.CreateHistoryBatch: %v", err)
+		return response, nil
+	}
+
+	return response, nil
 }

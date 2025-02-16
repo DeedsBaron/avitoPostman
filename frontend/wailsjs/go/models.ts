@@ -73,11 +73,74 @@ export namespace models {
 	        this.value = source["value"];
 	    }
 	}
+	export class History {
+	    ID: number;
+	    ServiceName: string;
+	    MethodName: string;
+	    JsonSchema: string;
+	    FieldsInfo: {[key: string]: FieldInfo};
+	    Headers: Header[];
+	    MethodType: string;
+	    IsApico: boolean;
+	    Url: string;
+	    Env: string;
+	    StatusCode: number;
+	    ResponseJsonShema: string;
+	    ResponseTime: number;
+	    CreatedAt: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new History(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.ID = source["ID"];
+	        this.ServiceName = source["ServiceName"];
+	        this.MethodName = source["MethodName"];
+	        this.JsonSchema = source["JsonSchema"];
+	        this.FieldsInfo = this.convertValues(source["FieldsInfo"], FieldInfo, true);
+	        this.Headers = this.convertValues(source["Headers"], Header);
+	        this.MethodType = source["MethodType"];
+	        this.IsApico = source["IsApico"];
+	        this.Url = source["Url"];
+	        this.Env = source["Env"];
+	        this.StatusCode = source["StatusCode"];
+	        this.ResponseJsonShema = source["ResponseJsonShema"];
+	        this.ResponseTime = source["ResponseTime"];
+	        this.CreatedAt = source["CreatedAt"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class HttpRequest {
+	    ServiceIndex: number;
+	    MethodIndex: number;
+	    MethodName: string;
+	    ServiceName: string;
+	    Env: string;
+	    IsApico: boolean;
 	    Url: string;
 	    RequestBody: string;
 	    MethodType: string;
 	    Headers: Header[];
+	    FieldsInfo: {[key: string]: FieldInfo};
 	
 	    static createFrom(source: any = {}) {
 	        return new HttpRequest(source);
@@ -85,10 +148,17 @@ export namespace models {
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.ServiceIndex = source["ServiceIndex"];
+	        this.MethodIndex = source["MethodIndex"];
+	        this.MethodName = source["MethodName"];
+	        this.ServiceName = source["ServiceName"];
+	        this.Env = source["Env"];
+	        this.IsApico = source["IsApico"];
 	        this.Url = source["Url"];
 	        this.RequestBody = source["RequestBody"];
 	        this.MethodType = source["MethodType"];
 	        this.Headers = this.convertValues(source["Headers"], Header);
+	        this.FieldsInfo = this.convertValues(source["FieldsInfo"], FieldInfo, true);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

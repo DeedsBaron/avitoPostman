@@ -3,10 +3,11 @@ import RequestResponse from "../components/RequestResponse.vue";
 import FavouriteServicesTree from "@/components/FavouriteServicesTree.vue";
 import ServicesLister from "@/components/ServicesLister.vue";
 import useConfig from "@/hooks/useConfig";
+import History from "@/components/History.vue";
 
 export default {
   name: 'Postman',
-  components: {RequestResponse, FavouriteServicesTree, ServicesLister},
+  components: {History, RequestResponse, FavouriteServicesTree, ServicesLister},
 
   setup() {
     const {theme, changeTheme} = useConfig()
@@ -31,6 +32,7 @@ export default {
         <n-scrollbar style="height: 99vh;"
                      content-style="padding: 15px">
           <ServicesLister></ServicesLister>
+          <History></History>
           <FavouriteServicesTree></FavouriteServicesTree>
         </n-scrollbar>
       </div>

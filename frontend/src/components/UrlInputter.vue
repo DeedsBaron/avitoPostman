@@ -33,8 +33,8 @@ export default {
 
     const tokensColors = {
       noToken: '#4B78E6',
-      httpProtocol: '#FFA24E',
-      httpsProtocol: '#73DC8C',
+      httpProtocol: '#73DC8C',
+      httpsProtocol: '#FFA24E',
       afterProtocol: '#7D7D7D',
       domainColor: "#4B78E6",
       pathColor: "#8CB4CD",

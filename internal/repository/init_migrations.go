@@ -11,6 +11,8 @@ type Migration struct {
 	SQL string
 }
 
+const historyLimit = 1000
+
 func (r Repo) InitMigrations(ctx context.Context) error {
 	const createMigrationsTableSQL = `
 	CREATE TABLE IF NOT EXISTS migrations (
@@ -44,6 +46,35 @@ func (r Repo) InitMigrations(ctx context.Context) error {
 		{
 			ID:  3,
 			SQL: `ALTER TABLE favourite ADD COLUMN env TEXT;`,
+		},
+		{
+			ID: 4,
+			SQL: `CREATE TABLE IF NOT EXISTS history (
+                    id INTEGER PRIMARY KEY,
+                    method_name TEXT NOT NULL,
+                    service_name TEXT not null,
+                    json_schema TEXT not null,
+                    headers JSON not null,
+                    url TEXT not null,
+                    method_type TEXT not null,
+                    is_apico BOOLEAN DEFAULT FALSE,
+                    fields_info TEXT,
+                    env TEXT not null,
+                    created_at TEXT not null,
+                    response_json_schema TEXT not null, 
+                    response_status_code integer not null,
+                    response_time integer not null
+                );`,
+		},
+		{
+			ID: 5,
+			SQL: fmt.Sprintf(`CREATE TRIGGER maintain_history_limit
+				AFTER INSERT ON history
+				WHEN (SELECT COUNT(*) FROM history) > %d
+				BEGIN
+					DELETE FROM history
+					WHERE id = (SELECT id FROM history ORDER BY id ASC LIMIT 1);
+				END;`, historyLimit),
 		},
 	}
 

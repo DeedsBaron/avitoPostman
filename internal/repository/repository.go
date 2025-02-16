@@ -5,7 +5,10 @@ import (
 	"database/sql"
 )
 
-const favouriteTable = "favourite"
+const (
+	favouriteTable = "favourite"
+	historyTable   = "history"
+)
 
 type dbGetter interface {
 	GetDb(ctx context.Context) *sql.DB
