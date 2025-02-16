@@ -53,7 +53,7 @@ export default defineComponent({
     favServicesStore.$onAction(({name, after}) => {
       if (name === "setSelectedNodeInfoHistoryCurrentIndex") {
         after(() => {
-          selectedKeys.value[0] = favServicesStore.selectedNodeInfoHistory[favServicesStore.selectedNodeInfoHistoryCurrentIndex].methodName
+          selectedKeys.value[0] = favServicesStore.selectedNodeInfoHistory[favServicesStore.selectedNodeInfoHistoryCurrentIndex].serviceName + favServicesStore.selectedNodeInfoHistory[favServicesStore.selectedNodeInfoHistoryCurrentIndex].methodName
         });
       }
     });
@@ -311,6 +311,7 @@ export default defineComponent({
       </n-button>
     </n-dropdown>
   </n-flex>
+  {{selectedKeys}}
   <n-tree @mouseover="handleMouseOver"
           @mouseout="handleMouseOut"
           class="tree"

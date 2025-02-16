@@ -155,6 +155,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
 
     actions: {
         setSelectedNodeInfoHistoryCurrentIndex(index: number) {
+            console.log('index', index)
             this.selectedNodeInfoHistoryCurrentIndex = index
         },
 
@@ -268,8 +269,13 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
         },
 
         pushSelectedNodeInfoHistory(selectedNodeInfo: NodeInfo) {
-            this.selectedNodeInfoHistory.push(selectedNodeInfo)
-            this.selectedNodeInfoHistoryCurrentIndex = this.selectedNodeInfoHistory.length - 1
+            this.selectedNodeInfoHistory.push(selectedNodeInfo);
+
+            if (this.selectedNodeInfoHistory.length > 20) {
+                this.selectedNodeInfoHistory.shift();
+            }
+
+            this.selectedNodeInfoHistoryCurrentIndex = this.selectedNodeInfoHistory.length - 1;
         },
 
         setIsValidationSchemeErr(value: boolean) {
