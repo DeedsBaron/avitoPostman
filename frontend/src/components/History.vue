@@ -9,10 +9,11 @@ import {useResponseStore} from "@/store/response"
 import {LOCAL, METHOD_TYPE_COLOR_MAP, METHOD_TYPE_RENDER_ICON, PROD, STAGING} from "@/constant/constant";
 import {Kubernetes} from "@vicons/carbon";
 import {BriefIcon} from "@/icons";
+import {ENV_LIST,} from "@/constant/constant";
 
 export default {
   name: 'History',
-  components: {Inputter, StarEmphasis20Regular, Kubernetes, METHOD_TYPE_COLOR_MAP, METHOD_TYPE_RENDER_ICON, BriefIcon},
+  components: {Inputter, StarEmphasis20Regular, Kubernetes, METHOD_TYPE_COLOR_MAP, METHOD_TYPE_RENDER_ICON, BriefIcon, ENV_LIST},
   setup() {
     // config
     const {theme, changeTheme} = useConfig()
@@ -52,6 +53,7 @@ export default {
       METHOD_TYPE_COLOR_MAP,
       METHOD_TYPE_RENDER_ICON,
       BriefIcon,
+      ENV_LIST,
       handleKeydown,
       searchQuery,
     };
@@ -70,6 +72,12 @@ export default {
     },
   },
   methods: {
+    isProdEnv(envKey: string) {
+      return envKey == PROD
+    },
+    env(envKey: string) {
+      return ENV_LIST.find((i) => i.key === envKey)?.label || ''
+    },
     handleClick(item: History) {
       this.selectedItem = item;
       this.favStore.setSelectedNodeInfo({
@@ -139,16 +147,38 @@ export default {
                   </n-avatar>
                 </template>
                 <template #header>
-                   <div class="thing-header"
+                  <n-flex
+                      :wrap="false"
+                      justify="space-between"
+                      style="width: 100%"
+                  >
+                    <div class="thing-header"
                          :title="h.serviceName">
                       {{ h.serviceName }}
-                   </div>
+                    </div>
+                    <div class="history-button"
+                         :class="isProdEnv(h.env) ? 'prod' : 'non-prod'"
+                    >
+                      <span class="history-button-text"> {{ env(h.env) }}</span>
+                    </div>
+                  </n-flex>
                 </template>
                 <template #description>
-                  <div class="thing-description"
-                       :title="h.methodName">
-                    {{ h.methodName }}
-                  </div>
+                  <n-flex
+                      :wrap="false"
+                      justify="space-between"
+                      style="width: 100%"
+                      align="center"
+                  >
+                    <div class="thing-description"
+                         :title="h.methodName">
+                      {{ h.methodName }}
+                    </div>
+                    <div class="history-status-code"
+                         :class="h.responseStatusCode != 200 ? 'history-status-code-not-200' : ''">
+                      {{ h.responseStatusCode }}
+                    </div>
+                  </n-flex>
                 </template>
                 <div class="thing-content"
                      :title="h.createdAt">
@@ -219,6 +249,7 @@ export default {
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
+  width: 100%;
 }
 
 .n-avatar .n-icon {
@@ -233,6 +264,34 @@ export default {
   background-color:#2C2827;
   border-top-left-radius: 15px;
   border-top-right-radius: 15px;
+}
+
+.history-button.prod {
+  background-color: #FFA24E;
+}
+
+.history-button {
+  color: black;
+  background-color: #73DC8C;
+  border-radius: 15px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.history-button-text {
+  font-size: 13px;
+}
+
+.history-status-code {
+  color: #73DC8C;
+  margin: 5px 5px 5px 10px;
+  user-select: none;
+}
+
+.history-status-code.history-status-code-not-200 {
+  color: #FFA24E;
 }
 
 </style>
