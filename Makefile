@@ -4,13 +4,15 @@ APP_NAME=cURLito.app
 ARM_DMG_NAME=cURLito_arm64.dmg
 AMD_DMG_NAME=cURLito_amd64.dmg
 INSTALLERS_DIR = ${BUILD_DIR}/Installers/
+WAILS?=$(HOME)/go/bin/wails
 
 dev:
-	wails dev
+	$(WAILS) dev
+.PHONY: dev
 
 build:
-	wails build --clean
-	codesign -fs "Ryndya Egor Igorevich" ${BUILD_BIN_DIR}/${APP_NAME}
+	$(WAILS) build --clean
+	# codesign -fs "Ryndya Egor Igorevich" ${BUILD_BIN_DIR}/${APP_NAME}
 	create-dmg \
       --volname "cURLito Installer" \
       --window-pos 200 120 \
@@ -23,9 +25,10 @@ build:
       ${BUILD_BIN_DIR}/${ARM_DMG_NAME} \
       ${BUILD_BIN_DIR}/${APP_NAME}
 	mv -f ${BUILD_BIN_DIR}/${ARM_DMG_NAME} ${INSTALLERS_DIR}
+.PHONY: build
 
 amd64_build:
-	wails build --clean --platform darwin/amd64
+	$(WAILS) build --clean --platform darwin/amd64
 	codesign -fs "Ryndya Egor Igorevich" ${BUILD_BIN_DIR}/${APP_NAME}
 	create-dmg \
 	  --volname "cURLito Installer" \
@@ -39,17 +42,23 @@ amd64_build:
 	  ${BUILD_BIN_DIR}/${AMD_DMG_NAME} \
 	  ${BUILD_BIN_DIR}/${APP_NAME}
 	mv -f ${BUILD_BIN_DIR}/${AMD_DMG_NAME} ${INSTALLERS_DIR}
+.PHONY: amd64_build
 
 prod_builds: amd64_build build
+.PHONY: prod_builds
 
 image:
 	docker build --build-arg SSH_KEY="$$(cat ~/.ssh/id_rsa)" \
 	--build-arg SSH_PUB_KEY="$$(cat ~/.ssh/id_rsa.pub)" \
 	--build-arg KNOWN_HOSTS="$$(cat ~/.ssh/known_hosts)" \
 	-f ./build/linux/Dockerfile -t myimage .
+.PHONY: image
 
 run:
 	docker run myimage
+.PHONY: run
 
-
-.PHONY: dev build
+release: prod_builds
+	mkdir .artifacts
+	mv $(INSTALLERS_DIR)/* .artifacts/
+.PHONY: release
