@@ -312,16 +312,8 @@ DMG_TEMP_NAME="$DMG_DIR/rw.$$.${DMG_NAME}"
 
 # Detect where we're running from
 
-sentinel_file="$SCRIPT_DIR/.this-is-the-create-dmg-repo"
-if [[ -f "$sentinel_file" ]]; then
-	# We're running from inside a repo
-	CDMG_SUPPORT_DIR="$SCRIPT_DIR/support"
-else
-	# We're running inside an installed location
-	bin_dir="$SCRIPT_DIR"
-	prefix_dir=$(dirname "$bin_dir")
-	CDMG_SUPPORT_DIR="$prefix_dir/share/create-dmg/support"
-fi
+# WARNING: This is AVITO related code
+CDMG_SUPPORT_DIR="$SCRIPT_DIR/scripts/support"
 
 if [[ -z "$VOLUME_NAME" ]]; then
 	VOLUME_NAME="$(basename "$DMG_PATH" .dmg)"
