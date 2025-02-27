@@ -18,7 +18,7 @@ dev: dependencies
 build:
 	$(WAILS) build --clean
 	# codesign -fs "Ryndya Egor Igorevich" ${BUILD_BIN_DIR}/${APP_NAME}
-	create-dmg \
+	./scripts/create-dmg \
       --volname "cURLito Installer" \
       --window-pos 200 120 \
       --window-size 640 591 \
@@ -35,7 +35,7 @@ build:
 amd64_build:
 	$(WAILS) build --clean --platform darwin/amd64
 	codesign -fs "Ryndya Egor Igorevich" ${BUILD_BIN_DIR}/${APP_NAME}
-	create-dmg \
+	./scripts/create-dmg \
 	  --volname "cURLito Installer" \
 	  --window-pos 200 120 \
 	  --window-size 640 591 \
