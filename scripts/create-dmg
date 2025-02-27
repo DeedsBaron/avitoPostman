@@ -312,8 +312,8 @@ DMG_TEMP_NAME="$DMG_DIR/rw.$$.${DMG_NAME}"
 
 # Detect where we're running from
 
-# WARNING: This is AVITO related code
-CDMG_SUPPORT_DIR="$SCRIPT_DIR/scripts/support"
+# WARNING: This path is modified by avito
+CDMG_SUPPORT_DIR="$SCRIPT_DIR/support"
 
 if [[ -z "$VOLUME_NAME" ]]; then
 	VOLUME_NAME="$(basename "$DMG_PATH" .dmg)"
