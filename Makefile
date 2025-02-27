@@ -6,7 +6,12 @@ AMD_DMG_NAME=cURLito_amd64.dmg
 INSTALLERS_DIR = ${BUILD_DIR}/Installers/
 WAILS?=$(HOME)/go/bin/wails
 
-dev:
+dependencies:
+	@# TODO: Think about version upgrade
+	@[ -f $(WAILS) ] || go install github.com/wailsapp/wails/v2/cmd/wails@v2.10.1
+.PHONY: dependencies
+
+dev: dependencies
 	$(WAILS) dev
 .PHONY: dev
 
@@ -58,7 +63,7 @@ run:
 	docker run myimage
 .PHONY: run
 
-release: prod_builds
+release: dependencies prod_builds
 	mkdir .artifacts
 	mv $(INSTALLERS_DIR)/* .artifacts/
 .PHONY: release
