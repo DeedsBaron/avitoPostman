@@ -21,9 +21,9 @@ export function GetFavouriteServices():Promise<Array<models.Service>>;
 
 export function GetHistory():Promise<Array<models.History>>;
 
-export function GetServiceNameToPortMap():Promise<{[key: string]: string}>;
+export function GetServiceNameToPortMap():Promise<Record<string, string>>;
 
-export function GetServices():Promise<{[key: string]: boolean}>;
+export function GetServices():Promise<Record<string, boolean>>;
 
 export function GetToken():Promise<string>;
 
