@@ -70,33 +70,33 @@ func (i *ICoreWebView2Controller3) GetRasterizationScale() (float64, error) {
 
 	var scale float64
 
-	hr, _, _ := i.Vtbl.GetRasterizationScale.Call(
+	hr, _, err := i.Vtbl.GetRasterizationScale.Call(
 		uintptr(unsafe.Pointer(i)),
 		uintptr(unsafe.Pointer(&scale)),
 	)
 	if windows.Handle(hr) != windows.S_OK {
 		return 0.0, syscall.Errno(hr)
 	}
-	return scale, nil
+	return scale, err
 }
 
 func (i *ICoreWebView2Controller3) PutRasterizationScale(scale float64) error {
 
-	hr, _, _ := i.Vtbl.PutRasterizationScale.Call(
+	hr, _, err := i.Vtbl.PutRasterizationScale.Call(
 		uintptr(unsafe.Pointer(i)),
 		uintptr(unsafe.Pointer(&scale)),
 	)
 	if windows.Handle(hr) != windows.S_OK {
 		return syscall.Errno(hr)
 	}
-	return nil
+	return err
 }
 
 func (i *ICoreWebView2Controller3) GetShouldDetectMonitorScaleChanges() (bool, error) {
 	// Create int32 to hold bool result
 	var _value int32
 
-	hr, _, _ := i.Vtbl.GetShouldDetectMonitorScaleChanges.Call(
+	hr, _, err := i.Vtbl.GetShouldDetectMonitorScaleChanges.Call(
 		uintptr(unsafe.Pointer(i)),
 		uintptr(unsafe.Pointer(&_value)),
 	)
@@ -105,26 +105,26 @@ func (i *ICoreWebView2Controller3) GetShouldDetectMonitorScaleChanges() (bool, e
 	}
 	// Get result and cleanup
 	value := _value != 0
-	return value, nil
+	return value, err
 }
 
 func (i *ICoreWebView2Controller3) PutShouldDetectMonitorScaleChanges(value bool) error {
 
-	hr, _, _ := i.Vtbl.PutShouldDetectMonitorScaleChanges.Call(
+	hr, _, err := i.Vtbl.PutShouldDetectMonitorScaleChanges.Call(
 		uintptr(unsafe.Pointer(i)),
 		uintptr(unsafe.Pointer(&value)),
 	)
 	if windows.Handle(hr) != windows.S_OK {
 		return syscall.Errno(hr)
 	}
-	return nil
+	return err
 }
 
 func (i *ICoreWebView2Controller3) AddRasterizationScaleChanged(eventHandler *ICoreWebView2RasterizationScaleChangedEventHandler) (EventRegistrationToken, error) {
 
 	var token EventRegistrationToken
 
-	hr, _, _ := i.Vtbl.AddRasterizationScaleChanged.Call(
+	hr, _, err := i.Vtbl.AddRasterizationScaleChanged.Call(
 		uintptr(unsafe.Pointer(i)),
 		uintptr(unsafe.Pointer(eventHandler)),
 		uintptr(unsafe.Pointer(&token)),
@@ -132,43 +132,43 @@ func (i *ICoreWebView2Controller3) AddRasterizationScaleChanged(eventHandler *IC
 	if windows.Handle(hr) != windows.S_OK {
 		return EventRegistrationToken{}, syscall.Errno(hr)
 	}
-	return token, nil
+	return token, err
 }
 
 func (i *ICoreWebView2Controller3) RemoveRasterizationScaleChanged(token EventRegistrationToken) error {
 
-	hr, _, _ := i.Vtbl.RemoveRasterizationScaleChanged.Call(
+	hr, _, err := i.Vtbl.RemoveRasterizationScaleChanged.Call(
 		uintptr(unsafe.Pointer(i)),
 		uintptr(unsafe.Pointer(&token)),
 	)
 	if windows.Handle(hr) != windows.S_OK {
 		return syscall.Errno(hr)
 	}
-	return nil
+	return err
 }
 
 func (i *ICoreWebView2Controller3) GetBoundsMode() (COREWEBVIEW2_BOUNDS_MODE, error) {
 
 	var boundsMode COREWEBVIEW2_BOUNDS_MODE
 
-	hr, _, _ := i.Vtbl.GetBoundsMode.Call(
+	hr, _, err := i.Vtbl.GetBoundsMode.Call(
 		uintptr(unsafe.Pointer(i)),
 		uintptr(unsafe.Pointer(&boundsMode)),
 	)
 	if windows.Handle(hr) != windows.S_OK {
 		return 0, syscall.Errno(hr)
 	}
-	return boundsMode, nil
+	return boundsMode, err
 }
 
 func (i *ICoreWebView2Controller3) PutBoundsMode(boundsMode COREWEBVIEW2_BOUNDS_MODE) error {
 
-	hr, _, _ := i.Vtbl.PutBoundsMode.Call(
+	hr, _, err := i.Vtbl.PutBoundsMode.Call(
 		uintptr(unsafe.Pointer(i)),
 		uintptr(boundsMode),
 	)
 	if windows.Handle(hr) != windows.S_OK {
 		return syscall.Errno(hr)
 	}
-	return nil
+	return err
 }

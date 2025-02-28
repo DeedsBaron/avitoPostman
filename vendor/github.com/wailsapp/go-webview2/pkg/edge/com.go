@@ -22,12 +22,14 @@ type IUnknownVtbl struct {
 	Release        ComProc
 }
 
-func (i *IUnknownVtbl) CallRelease(this unsafe.Pointer) uint32 {
-	ret, _, _ := i.Release.Call(
+func (i *IUnknownVtbl) CallRelease(this unsafe.Pointer) error {
+	_, _, err := i.Release.Call(
 		uintptr(this),
 	)
-
-	return uint32(ret)
+	if err != windows.ERROR_SUCCESS {
+		return err
+	}
+	return nil
 }
 
 type IUnknownImpl interface {

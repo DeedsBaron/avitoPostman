@@ -1,5 +1,5 @@
 <script lang="ts">
-import {ref} from "vue";
+import {onUnmounted, ref} from "vue";
 import {splitByFirstOccurrence} from "@/helpers/utils.js"
 import {useFavouriteServiceStore} from "@/store/fauvoriteServices";
 import {useNotification} from "naive-ui";
@@ -105,7 +105,7 @@ export default {
       }
     };
 
-    favStore.$onAction(({ name, after }) => {
+    const unsub = favStore.$onAction(({ name, after }) => {
       if (name === "setUrl") {
         after(() => {
           updateHTML(false);
@@ -149,6 +149,10 @@ export default {
     const editableStyles = {
       border: "1px solid #231F1F",
     };
+
+    onUnmounted(() => {
+      unsub()
+    });
 
     return {
       editableDiv,
@@ -242,7 +246,7 @@ export default {
   },
   mounted() {
     this.updateHTML(false)
-  }
+  },
 };
 </script>
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-import {defineComponent, h, nextTick, ref} from 'vue'
+import {defineComponent, h, nextTick, onUnmounted, ref} from 'vue'
 import type {NodeInfo} from "@/store/fauvoriteServices"
 import {TreeNodeOptionsWithJsonSchema, useFavouriteServiceStore} from "@/store/fauvoriteServices";
 import {NIcon, NInput, TreeOption, TreeOverrideNodeClickBehavior, useNotification} from 'naive-ui'
@@ -42,7 +42,7 @@ export default defineComponent({
       favServicesStore.fetchFavouriteServices(notification)
     }, 1000)
 
-    servicesStore.$onAction(({name, after}) => {
+    const unsubSetSelectedService = servicesStore.$onAction(({name, after}) => {
       if (name === "setSelectedService") {
         after(() => {
           debounceFetch()
@@ -50,7 +50,7 @@ export default defineComponent({
       }
     });
 
-    favServicesStore.$onAction(({name, after}) => {
+    const unsubSetSelectedNodeInfoHistory =favServicesStore.$onAction(({name, after}) => {
       if (name === "setSelectedNodeInfoHistoryCurrentIndex") {
         after(() => {
           selectedKeys.value[0] = favServicesStore.selectedNodeInfoHistory[favServicesStore.selectedNodeInfoHistoryCurrentIndex].serviceName + favServicesStore.selectedNodeInfoHistory[favServicesStore.selectedNodeInfoHistoryCurrentIndex].methodName
@@ -154,7 +154,7 @@ export default defineComponent({
               xRef.value = e.clientX
               yRef.value = e.clientY
               selectedNodeKey.value = {
-                key: option.key as string,
+                key: option.label as string,
                 isMethodNode: true,
                 serviceName: option.nodeInfo?.serviceName as string
               }
@@ -168,7 +168,7 @@ export default defineComponent({
               xRef.value = e.clientX
               yRef.value = e.clientY
               selectedNodeKey.value = {
-                key: option.key as string,
+                key: option.label as string,
                 isMethodNode: false,
                 serviceName: option.nodeInfo?.serviceName as string
               }
@@ -186,7 +186,7 @@ export default defineComponent({
         },
         onMouseenter(event: MouseEvent) {
           hoveredNodeKey.value = {
-            key: option.key as string,
+            key: (!option.children && option.nodeInfo) ? option.label as string : option.key as string,
             isMethodNode: (!option.children && option.nodeInfo) as boolean,
           };
 
@@ -206,12 +206,18 @@ export default defineComponent({
       }
     }
 
-    favServicesStore.$onAction(({name, after}) => {
+    const unsubUpdateMethodType = favServicesStore.$onAction(({name, after}) => {
       if (name === "updateMethodType" || name === "handleSelectedServiceAction" || name === "handleSelectedAddingAction") {
         after(() => {
           triggerRender.value = !triggerRender.value;
         });
       }
+    });
+
+    onUnmounted(() => {
+      unsubSetSelectedService()
+      unsubSetSelectedNodeInfoHistory()
+      unsubUpdateMethodType()
     });
 
     return {
@@ -279,6 +285,9 @@ export default defineComponent({
 
     this.favServicesStore.fetchFavouriteServices(this.notification)
   },
+  unmounted() {
+    window.removeEventListener("keydown", this.handleKeydown);
+  }
 })
 </script>
 

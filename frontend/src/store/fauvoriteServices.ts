@@ -569,7 +569,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
             return GetServiceNameToPortMap().then((result) => {
                 return result[this.selectedNodeInfo.serviceName] || ''
             }).catch(error => {
-                notification.error({
+                notification.warning({
                     title: 'fetch service name to port map',
                     content: () =>
                         h(NotificationError, {
@@ -743,7 +743,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
             try {
                 if (!this.getSelectedEnv) return;
 
-                const methodPathDelimiter = this.selectedNodeInfo.isApico ? '' : '/';
+                const methodPathDelimiter = this.selectedNodeInfo.isApico || this.selectedNodeInfo.methodName == '_info' ? '' : '/';
                 const selectedService = this.selectedNodeInfo.serviceName
                     ? `${this.selectedNodeInfo.serviceName}/`
                     : '';
@@ -802,11 +802,12 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
             try {
                 if (!this.getSelectedEnv) return;
 
+                const methodPathDelimiter = this.selectedNodeInfo.isApico || this.selectedNodeInfo.methodName == '_info' ? '' : '/';
                 const selectedService = this.selectedNodeInfo.serviceName
                     ? `${this.selectedNodeInfo.serviceName}/`
                     : '';
                 const selectedMethodName = this.selectedNodeInfo.methodName
-                    ? `${this.selectedNodeInfo.methodName}/`
+                    ? `${this.selectedNodeInfo.methodName}${methodPathDelimiter}`
                     : '';
                 let url: string = '';
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-import {defineComponent, ref, shallowRef} from 'vue'
+import {defineComponent, onUnmounted, ref, shallowRef} from 'vue'
 import useConfig from "../hooks/useConfig";
 import * as monacoEditor from "monaco-editor";
 import {useFavouriteServiceStore} from "@/store/fauvoriteServices";
@@ -25,6 +25,7 @@ export default defineComponent({
     const responseStore = useResponseStore()
     const notification = useNotification()
     const isEditorDisabled = ref(false)
+    let unsub: (() => void) | undefined;
     const MONACO_EDITOR_OPTIONS = {
       fontFamily: 'Mono, monospace',
       fontSize: 12,
@@ -205,7 +206,7 @@ export default defineComponent({
         },
       });
 
-      favStore.$onAction(({name, after}) => {
+      unsub = favStore.$onAction(({name, after}) => {
         if (name === "setSelectedNodeInfo" || name === "syncJSONForMethod") {
           after(() => {
             useDebounceFn(() => {
@@ -220,6 +221,12 @@ export default defineComponent({
       console.log('debounced', newValue)
       favStore.setSelectedJsonSchema(newValue, notification)
     }, 1000)
+
+    onUnmounted(() => {
+      if (typeof unsub === "function") {
+        unsub();
+      }
+    });
 
     return {
       theme,

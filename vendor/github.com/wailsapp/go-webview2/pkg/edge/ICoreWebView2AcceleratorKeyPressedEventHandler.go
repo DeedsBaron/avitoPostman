@@ -2,10 +2,6 @@
 
 package edge
 
-import (
-	"unsafe"
-)
-
 type _ICoreWebView2AcceleratorKeyPressedEventHandlerVtbl struct {
 	_IUnknownVtbl
 	Invoke ComProc
@@ -17,17 +13,8 @@ type ICoreWebView2AcceleratorKeyPressedEventHandler struct {
 }
 
 func (i *ICoreWebView2AcceleratorKeyPressedEventHandler) AddRef() uintptr {
-	ret, _, _ := i.vtbl.AddRef.Call(uintptr(unsafe.Pointer(i)))
-
-	return ret
+	return i.AddRef()
 }
-
-func (i *ICoreWebView2AcceleratorKeyPressedEventHandler) Release() uintptr {
-	ret, _, _ := i.vtbl.Release.Call(uintptr(unsafe.Pointer(i)))
-
-	return ret
-}
-
 func _ICoreWebView2AcceleratorKeyPressedEventHandlerIUnknownQueryInterface(this *ICoreWebView2AcceleratorKeyPressedEventHandler, refiid, object uintptr) uintptr {
 	return this.impl.QueryInterface(refiid, object)
 }

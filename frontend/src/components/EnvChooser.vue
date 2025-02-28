@@ -1,7 +1,7 @@
 <script lang="ts">
 import useConfig from "../hooks/useConfig";
 import {useFavouriteServiceStore} from "@/store/fauvoriteServices";
-import {onMounted, ref, stop} from "vue";
+import {onMounted, onUnmounted, ref, stop} from "vue";
 import {useNotification} from "naive-ui";
 import {PROD} from "@/constant/constant";
 
@@ -22,7 +22,7 @@ export default {
       }
     };
 
-    favStore.$onAction(({ name, after }) => {
+    const unsubSelectedEnv = favStore.$onAction(({ name, after }) => {
       if (name === "setSelectedEnv") {
         after(() => {
           console.log("fav store setSelectedEnv updated: stopping to flash");
@@ -31,7 +31,7 @@ export default {
       }
     });
 
-    favStore.$onAction(({ name, after }) => {
+    const unsubSetSelectedNode = favStore.$onAction(({ name, after }) => {
       if (name === "setSelectedNodeInfo") {
         after(() => {
           if (favStore.selectedNodeInfo.env != '') {
@@ -52,6 +52,12 @@ export default {
       startIntervalId = setInterval(() => {
         isFlashing.value = !isFlashing.value;
       }, 2000);
+    });
+
+    onUnmounted(() => {
+      unsubSelectedEnv()
+      unsubSetSelectedNode()
+      stopFlashing()
     });
 
     const notification= useNotification();

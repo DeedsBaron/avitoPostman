@@ -63,7 +63,7 @@ func (i *ICoreWebView2Settings4) GetIsPasswordAutosaveEnabled() (bool, error) {
 	// Create int32 to hold bool result
 	var _value int32
 
-	hr, _, _ := i.Vtbl.GetIsPasswordAutosaveEnabled.Call(
+	hr, _, err := i.Vtbl.GetIsPasswordAutosaveEnabled.Call(
 		uintptr(unsafe.Pointer(i)),
 		uintptr(unsafe.Pointer(&_value)),
 	)
@@ -72,29 +72,28 @@ func (i *ICoreWebView2Settings4) GetIsPasswordAutosaveEnabled() (bool, error) {
 	}
 	// Get result and cleanup
 	value := _value != 0
-	return value, nil
+	return value, err
 }
 
 // PutIsPasswordAutosaveEnabled sets the IsPasswordAutosaveEnabled property.
 // The default value is `FALSE`.
 func (i *ICoreWebView2Settings4) PutIsPasswordAutosaveEnabled(value bool) error {
 
-	hr, _, _ := i.Vtbl.PutIsPasswordAutosaveEnabled.Call(
+	hr, _, err := i.Vtbl.PutIsPasswordAutosaveEnabled.Call(
 		uintptr(unsafe.Pointer(i)),
 		uintptr(boolToInt(value)),
 	)
 	if windows.Handle(hr) != windows.S_OK {
 		return syscall.Errno(hr)
 	}
-
-	return nil
+	return err
 }
 
 func (i *ICoreWebView2Settings4) GetIsGeneralAutofillEnabled() (bool, error) {
 	// Create int32 to hold bool result
 	var _value int32
 
-	hr, _, _ := i.Vtbl.GetIsGeneralAutofillEnabled.Call(
+	hr, _, err := i.Vtbl.GetIsGeneralAutofillEnabled.Call(
 		uintptr(unsafe.Pointer(i)),
 		uintptr(unsafe.Pointer(&_value)),
 	)
@@ -103,19 +102,17 @@ func (i *ICoreWebView2Settings4) GetIsGeneralAutofillEnabled() (bool, error) {
 	}
 	// Get result and cleanup
 	value := _value != 0
-	return value, nil
+	return value, err
 }
 
 func (i *ICoreWebView2Settings4) PutIsGeneralAutofillEnabled(value bool) error {
 
-	hr, _, _ := i.Vtbl.PutIsGeneralAutofillEnabled.Call(
+	hr, _, err := i.Vtbl.PutIsGeneralAutofillEnabled.Call(
 		uintptr(unsafe.Pointer(i)),
 		uintptr(boolToInt(value)),
 	)
-
 	if windows.Handle(hr) != windows.S_OK {
 		return syscall.Errno(hr)
 	}
-
-	return nil
+	return err
 }

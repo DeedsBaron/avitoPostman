@@ -1,5 +1,5 @@
 <script lang="ts">
-import {computed, defineComponent, ref, onMounted} from "vue";
+import {computed, defineComponent, ref, onMounted, onUnmounted} from "vue";
 import useConfig from "@/hooks/useConfig";
 import {useFavouriteServiceStore} from "@/store/fauvoriteServices";
 import {useResponseStore} from "@/store/response";
@@ -12,6 +12,7 @@ import {Copy, CopyOutline} from '@vicons/ionicons5'
 import {BookStar24Filled,Checkmark12Filled} from "@vicons/fluent";
 import {useDebounceFn} from "@vueuse/core";
 import {models} from "../../wailsjs/go/models";
+import {unsubscribe} from "node:diagnostics_channel";
 
 
 export default defineComponent({
@@ -27,7 +28,7 @@ export default defineComponent({
     const isCopyIconHovered = ref(false)
     const isCopyIconClicked = ref(false)
 
-    favStore.$onAction(({name, after}) => {
+    const unsub = favStore.$onAction(({name, after}) => {
       if (name === "setSelectedEnv") {
         after(() => {
           favStore.updateUrlQuery(notification)
@@ -59,6 +60,11 @@ export default defineComponent({
 
     onMounted(() => {
       document.addEventListener("keydown", handleKeydown);
+    });
+
+    onUnmounted(() => {
+      document.removeEventListener("keydown", handleKeydown);
+      // unsub()
     });
 
     return {

@@ -3,7 +3,6 @@
 package edge
 
 import (
-	"errors"
 	"syscall"
 	"unsafe"
 
@@ -19,26 +18,6 @@ type ICoreWebView2Deferral struct {
 	Vtbl *ICoreWebView2DeferralVtbl
 }
 
-// AddRef increments the reference count of ICoreWebView2Deferral interface
-func (i *ICoreWebView2Deferral) AddRef() error {
-	_, _, err := i.Vtbl.AddRef.Call(uintptr(unsafe.Pointer(i)))
-	if err != nil && !errors.Is(err, windows.ERROR_SUCCESS) {
-		return err
-	}
-
-	return nil
-}
-
-// Release decrements the reference count of ICoreWebView2Deferral interface
-func (i *ICoreWebView2Deferral) Release() error {
-	_, _, err := i.Vtbl.AddRef.Call(uintptr(unsafe.Pointer(i)))
-	if err != nil && !errors.Is(err, windows.ERROR_SUCCESS) {
-		return err
-	}
-
-	return nil
-}
-
 func (i *ICoreWebView2Deferral) Complete() error {
 	hr, _, _ := i.Vtbl.Complete.Call(
 		uintptr(unsafe.Pointer(i)),
@@ -47,4 +26,8 @@ func (i *ICoreWebView2Deferral) Complete() error {
 		return syscall.Errno(hr)
 	}
 	return nil
+}
+
+func (i *ICoreWebView2Deferral) Release() error {
+	return i.Vtbl.CallRelease(unsafe.Pointer(i))
 }
