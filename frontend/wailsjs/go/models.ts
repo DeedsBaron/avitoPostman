@@ -2,7 +2,7 @@ export namespace dto {
 	
 	export class UpdateRepository {
 	    JsonSchema?: string;
-	    FieldInfo: Record<string, models.FieldInfo>;
+	    FieldInfo: {[key: string]: models.FieldInfo};
 	    MethodName?: string;
 	    MethodType?: string;
 	    Url?: models.Url;
@@ -78,7 +78,7 @@ export namespace models {
 	    ServiceName: string;
 	    MethodName: string;
 	    JsonSchema: string;
-	    FieldsInfo: Record<string, FieldInfo>;
+	    FieldsInfo: {[key: string]: FieldInfo};
 	    Headers: Header[];
 	    MethodType: string;
 	    IsApico: boolean;
@@ -140,7 +140,7 @@ export namespace models {
 	    RequestBody: string;
 	    MethodType: string;
 	    Headers: Header[];
-	    FieldsInfo: Record<string, FieldInfo>;
+	    FieldsInfo: {[key: string]: FieldInfo};
 	
 	    static createFrom(source: any = {}) {
 	        return new HttpRequest(source);
@@ -214,7 +214,7 @@ export namespace models {
 	export class Methods {
 	    Name: string;
 	    JsonSchema: string;
-	    FieldsInfo: Record<string, FieldInfo>;
+	    FieldsInfo: {[key: string]: FieldInfo};
 	    Headers: Header[];
 	    Url?: Url;
 	    MethodType: string;

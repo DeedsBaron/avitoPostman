@@ -1,11 +1,9 @@
 package lo
 
 import (
-	"context"
+	"math/rand"
 	"sync"
 	"time"
-
-	"github.com/samber/lo/internal/rand"
 )
 
 type DispatchingStrategy[T any] func(msg T, index uint64, channels []<-chan T) int
@@ -88,7 +86,7 @@ func DispatchingStrategyRoundRobin[T any](msg T, index uint64, channels []<-chan
 // If the channel capacity is exceeded, another random channel will be selected and so on.
 func DispatchingStrategyRandom[T any](msg T, index uint64, channels []<-chan T) int {
 	for {
-		i := rand.IntN(len(channels))
+		i := rand.Intn(len(channels))
 		if channelIsNotFull(channels[i]) {
 			return i
 		}
@@ -110,7 +108,7 @@ func DispatchingStrategyWeightedRandom[T any](weights []int) DispatchingStrategy
 
 	return func(msg T, index uint64, channels []<-chan T) int {
 		for {
-			i := seq[rand.IntN(len(seq))]
+			i := seq[rand.Intn(len(seq))]
 			if channelIsNotFull(channels[i]) {
 				return i
 			}
@@ -158,8 +156,8 @@ func SliceToChannel[T any](bufferSize int, collection []T) <-chan T {
 	ch := make(chan T, bufferSize)
 
 	go func() {
-		for i := range collection {
-			ch <- collection[i]
+		for _, item := range collection {
+			ch <- item
 		}
 
 		close(ch)
@@ -221,13 +219,17 @@ func Batch[T any](ch <-chan T, size int) (collection []T, length int, readTime t
 	return Buffer(ch, size)
 }
 
-// BufferWithContext creates a slice of n elements from a channel, with context. Returns the slice and the slice length.
+// BufferWithTimeout creates a slice of n elements from a channel, with timeout. Returns the slice and the slice length.
 // @TODO: we should probably provide an helper that reuse the same buffer.
-func BufferWithContext[T any](ctx context.Context, ch <-chan T, size int) (collection []T, length int, readTime time.Duration, ok bool) {
+func BufferWithTimeout[T any](ch <-chan T, size int, timeout time.Duration) (collection []T, length int, readTime time.Duration, ok bool) {
+	expire := time.NewTimer(timeout)
+	defer expire.Stop()
+
 	buffer := make([]T, 0, size)
+	index := 0
 	now := time.Now()
 
-	for index := 0; index < size; index++ {
+	for ; index < size; index++ {
 		select {
 		case item, ok := <-ch:
 			if !ok {
@@ -236,19 +238,12 @@ func BufferWithContext[T any](ctx context.Context, ch <-chan T, size int) (colle
 
 			buffer = append(buffer, item)
 
-		case <-ctx.Done():
+		case <-expire.C:
 			return buffer, index, time.Since(now), true
 		}
 	}
 
-	return buffer, size, time.Since(now), true
-}
-
-// BufferWithTimeout creates a slice of n elements from a channel, with timeout. Returns the slice and the slice length.
-func BufferWithTimeout[T any](ch <-chan T, size int, timeout time.Duration) (collection []T, length int, readTime time.Duration, ok bool) {
-	ctx, cancel := context.WithTimeout(context.Background(), timeout)
-	defer cancel()
-	return BufferWithContext(ctx, ch, size)
+	return buffer, index, time.Since(now), true
 }
 
 // BatchWithTimeout creates a slice of n elements from a channel, with timeout. Returns the slice and the slice length.
@@ -266,13 +261,13 @@ func FanIn[T any](channelBufferCap int, upstreams ...<-chan T) <-chan T {
 
 	// Start an output goroutine for each input channel in upstreams.
 	wg.Add(len(upstreams))
-	for i := range upstreams {
-		go func(index int) {
-			for n := range upstreams[index] {
+	for _, c := range upstreams {
+		go func(c <-chan T) {
+			for n := range c {
 				out <- n
 			}
 			wg.Done()
-		}(i)
+		}(c)
 	}
 
 	// Start a goroutine to close out once all the output goroutines are done.

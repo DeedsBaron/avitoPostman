@@ -1,7 +1,6 @@
 package templatedir
 
 import (
-	"bytes"
 	"io"
 	"io/fs"
 	"log"
@@ -86,7 +85,7 @@ func (t *TemplateDir) processTemplateDirFiles(targetDirectory string, data inter
 	}
 
 	// Create all directories
-	err = t.createDirectories(targetDirectory, data)
+	err = t.createDirectories(targetDirectory)
 	if err != nil {
 		return err
 	}
@@ -98,7 +97,7 @@ func (t *TemplateDir) processTemplateDirFiles(targetDirectory string, data inter
 	}
 
 	// Copy files
-	err = t.copyFiles(targetDirectory, data)
+	err = t.copyFiles(targetDirectory)
 	if err != nil {
 		return err
 	}
@@ -148,36 +147,16 @@ func (t *TemplateDir) categoriseFile(path string, info fs.DirEntry, err error) e
 	return nil
 }
 
-func (t *TemplateDir) convertPathTarget(path string, targetDirectory string, data any) string {
-
-	result := filepath.Join(targetDirectory, path)
-	if data == nil {
-		return result
-	}
-
-	// Load the filename as a template
-	tmpl, err := template.New("filename").Parse(result)
-	if err != nil {
-		return result
-	}
-
-	// Execute the template
-	var buf bytes.Buffer
-	err = tmpl.Execute(&buf, data)
-	if err != nil {
-		return result
-	}
-
-	// Return the result
-	return buf.String()
+func (t *TemplateDir) convertPathTarget(path string, targetDirectory string) string {
+	return filepath.Join(targetDirectory, path)
 }
 
-func (t *TemplateDir) createDirectories(targetDirectory string, data any) error {
+func (t *TemplateDir) createDirectories(targetDirectory string) error {
 
 	// Iterate all directories and attempt to create them
 	for _, dirPath := range t.dirs {
 
-		targetDir := t.convertPathTarget(dirPath, targetDirectory, data)
+		targetDir := t.convertPathTarget(dirPath, targetDirectory)
 
 		// Create the directory
 		err := os.MkdirAll(targetDir, 0755)
@@ -203,7 +182,7 @@ func (t *TemplateDir) processTemplateDirs(targetDirectory string, data interface
 		}
 
 		// Convert path to target path
-		targetFile := t.convertPathTarget(templateFile, targetDirectory, data)
+		targetFile := t.convertPathTarget(templateFile, targetDirectory)
 
 		// update filename
 		baseDir := filepath.Dir(targetFile)
@@ -241,7 +220,7 @@ func (t *TemplateDir) processTemplateDirs(targetDirectory string, data interface
 	return nil
 }
 
-func (t *TemplateDir) copyFiles(targetDirectory string, data any) error {
+func (t *TemplateDir) copyFiles(targetDirectory string) error {
 
 	// Iterate over files
 	for _, filename := range t.standardFiles {
@@ -251,7 +230,7 @@ func (t *TemplateDir) copyFiles(targetDirectory string, data any) error {
 			targetFile = renamedFile
 		}
 
-		targetFilename := t.convertPathTarget(targetFile, targetDirectory, data)
+		targetFilename := t.convertPathTarget(targetFile, targetDirectory)
 		err := t.copyFile(filename, targetFilename)
 		if err != nil {
 			return err

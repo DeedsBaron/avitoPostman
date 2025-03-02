@@ -17,7 +17,8 @@ import (
 )
 
 const (
-	schemaYamlKey = "schema.yaml"
+	schemaYamlKey  = "schema.yaml"
+	infoMethodName = "_info"
 )
 
 func (a *App) CreateFavouriteService(serviceName string) error {
@@ -60,6 +61,16 @@ func (a *App) CreateFavouriteService(serviceName string) error {
 			MethodType:     http.MethodPost,
 		})
 	}
+
+	favServices = append(favServices, models.FavouriteService{
+		ServiceName:    serviceName,
+		MethodName:     infoMethodName,
+		JsonSchema:     "",
+		FieldsInfo:     nil,
+		DefaultHeaders: a.makeDefaultHeaders(),
+		IsApico:        false,
+		MethodType:     http.MethodPost,
+	})
 
 	err = a.repo.CreateFavouriteServiceBatch(a.ctx, favServices)
 	if err != nil {
@@ -231,6 +242,16 @@ func (a *App) TryToParseApicoHandlers(serviceName string) error {
 
 		favServices := a.parseDoc(doc, serviceName)
 
+		favServices = append(favServices, models.FavouriteService{
+			ServiceName:    serviceName,
+			MethodName:     infoMethodName,
+			JsonSchema:     "",
+			FieldsInfo:     nil,
+			DefaultHeaders: a.makeDefaultHeaders(),
+			IsApico:        true,
+			MethodType:     http.MethodPost,
+		})
+
 		if err := a.repo.CreateFavouriteServiceBatch(a.ctx, favServices); err != nil {
 			return fmt.Errorf("CreateFavouriteServiceBatch: %w", err)
 		}
@@ -262,8 +283,6 @@ func (a *App) parseDoc(doc *openapi3.T, serviceName string) []models.FavouriteSe
 				ServiceName: serviceName,
 				IsApico:     true,
 			}
-
-			//operationKey := fmt.Sprintf("%s %s", method, path)
 
 			favService.MethodType = method
 			favService.MethodName = strings.TrimPrefix(path, "/")
@@ -391,6 +410,10 @@ func isNullable(propSchema *openapi3.SchemaRef) string {
 }
 
 func test(schema *openapi3.SchemaRef, level int, fieldNameToFieldInfo map[string]models.FieldInfo) string {
+	if schema == nil || schema.Value == nil || schema.Value.Properties == nil {
+		return ""
+	}
+
 	if level > 5 {
 		return "null"
 	}
@@ -400,6 +423,7 @@ func test(schema *openapi3.SchemaRef, level int, fieldNameToFieldInfo map[string
 	res.WriteString("{")
 
 	countProps := 0
+
 	for propName, propSchema := range schema.Value.Properties {
 		res.WriteString(fmt.Sprintf("%q: ", propName))
 

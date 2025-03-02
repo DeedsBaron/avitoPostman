@@ -2,10 +2,6 @@
 
 package edge
 
-import (
-	"unsafe"
-)
-
 type _ICoreWebView2ContainsFullScreenElementChangedEventArgsVtbl struct {
 	_IUnknownVtbl
 }
@@ -15,7 +11,5 @@ type ICoreWebView2ContainsFullScreenElementChangedEventArgs struct {
 }
 
 func (i *ICoreWebView2ContainsFullScreenElementChangedEventArgs) AddRef() uintptr {
-	ret, _, _ := i.vtbl.AddRef.Call(uintptr(unsafe.Pointer(i)))
-
-	return ret
+	return i.AddRef()
 }

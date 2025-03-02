@@ -41,7 +41,6 @@ export default {
       }
     }
 
-
     return {
       theme,
       changeTheme,
@@ -109,6 +108,9 @@ export default {
     this.favStore.fetchHistory(this.notification)
     window.addEventListener("keydown", this.handleKeydown);
   },
+  unmounted() {
+    window.removeEventListener("keydown", this.handleKeydown);
+  }
 };
 </script>
 
