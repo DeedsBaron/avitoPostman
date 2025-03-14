@@ -27,6 +27,8 @@ export default defineComponent({
     const notification = useNotification()
     const isCopyIconHovered = ref(false)
     const isCopyIconClicked = ref(false)
+    const isLoading = ref(false)
+    const time = ref('')
 
     const unsub = favStore.$onAction(({name, after}) => {
       if (name === "setSelectedEnv") {
@@ -49,12 +51,16 @@ export default defineComponent({
     };
 
     const handleClick = () => {
+      isLoading.value = true
+      console.log(isLoading.value)
       const url = favStore.getUrl
       if (url) {
-        responseStore.fetchResponse(url, favStore.selectedNodeInfo, notification)
-        useDebounceFn(() => {
-          favStore.fetchHistory(notification)
-        }, 500)()
+        responseStore.fetchResponse(url, favStore.selectedNodeInfo, notification).then(() => {
+          console.log(isLoading.value)
+            favStore.fetchHistory(notification)
+            isLoading.value = false
+            time.value = new Date().toLocaleTimeString()
+        });
       }
     }
 
@@ -64,7 +70,7 @@ export default defineComponent({
 
     onUnmounted(() => {
       document.removeEventListener("keydown", handleKeydown);
-      // unsub()
+      unsub()
     });
 
     return {
@@ -83,6 +89,8 @@ export default defineComponent({
       disabled,
       handleClick,
       handleKeydown,
+      isLoading,
+      time,
     }
   },
   methods: {
@@ -113,6 +121,7 @@ export default defineComponent({
               :class="disabled ? 'disabled' : ''"
               round
               size="large"
+              :loading=isLoading
               @click="handleClick">
       Send
     </n-button>
@@ -175,6 +184,9 @@ export default defineComponent({
               </div>
               <div class="responseTime">
                 {{ responseStore.getResponseTime }}ms
+              </div>
+              <div class="responseTime">
+                {{ time }}
               </div>
             </n-flex>
           </div>
