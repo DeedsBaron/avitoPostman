@@ -118,6 +118,7 @@ export default defineComponent({
     </div>
     <UrlInputter/>
     <n-button class="button"
+              :disabled="disabled"
               :class="disabled ? 'disabled' : ''"
               round
               size="large"

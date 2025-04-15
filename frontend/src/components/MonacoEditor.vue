@@ -10,6 +10,43 @@ import {BrowserOpenURL} from "../../wailsjs/runtime";
 
 export type Monaco = typeof monacoEditor;
 
+/**
+ * Recursively traverses any JS object/array/string
+ * and decodes \uXXXX sequences in strings in place.
+ */
+function decodeUnicodeInObject(data: any): void {
+  if (Array.isArray(data)) {
+    // Decode each element recursively
+    data.forEach((item, idx) => {
+      if (typeof item === 'string') {
+        data[idx] = unescapeUnicodeSequences(item)
+      } else {
+        decodeUnicodeInObject(item)
+      }
+    })
+  } else if (typeof data === 'object' && data !== null) {
+    // Decode each field
+    for (const key in data) {
+      const val = data[key]
+      if (typeof val === 'string') {
+        data[key] = unescapeUnicodeSequences(val)
+      } else {
+        decodeUnicodeInObject(val)
+      }
+    }
+  }
+}
+
+/**
+ * Takes a string with \uXXXX sequences and
+ * replaces each with the corresponding UTF-16 character.
+ */
+function unescapeUnicodeSequences(str: string): string {
+  return str.replace(/\\u([\dA-Fa-f]{4})/g, (_, code) => {
+    return String.fromCharCode(parseInt(code, 16))
+  })
+}
+
 export default defineComponent({
   props: {
     isRequestEditor: {
@@ -20,7 +57,6 @@ export default defineComponent({
   name: 'MonacoEditor',
   setup(props) {
     const {theme, changeTheme} = useConfig()
-    const editorReqRef = shallowRef()
     const favStore = useFavouriteServiceStore()
     const responseStore = useResponseStore()
     const notification = useNotification()
@@ -87,10 +123,41 @@ export default defineComponent({
 
       monaco.editor.setTheme('themeOverride');
 
-      editorReqRef.value = editor
-
       if (!props.isRequestEditor) {
-        return
+        // Register a custom command for the response editor's context menu.
+        editor.addAction({
+          id: 'format-json',
+          label: 'Decode unicode escape sequences in JSON',
+          contextMenuGroupId: 'navigation',
+          contextMenuOrder: 0,
+          run: (ed) => {
+            // 1. Get the current text in the editor
+            let currentValue = ed.getValue()
+
+            // 2. Attempt to parse as JSON (if the response is valid JSON)
+            try {
+              let jsonData = JSON.parse(currentValue)
+
+              // 3. Decode all \uXXXX sequences (recursively) within the object
+              decodeUnicodeInObject(jsonData)
+
+              // 4. Re-stringify the object, nicely formatted
+              const newValue = JSON.stringify(jsonData, null, 2)
+
+              // 5. Replace any leftover \uXXXX that JSON.stringify might keep
+              //    (depending on characters). Optional, if you need *every*
+              //    non-ASCII char fully unescaped in the final text.
+              const fullyUnescaped = unescapeUnicodeSequences(newValue)
+
+              // 6. Place the result back into the editor
+              responseStore.setJsonSchema(fullyUnescaped)
+            } catch (e) {
+              console.error('Decoding failed:', e)
+            }
+          }
+        });
+
+        return;
       }
 
       const model = editor.getModel();
@@ -191,7 +258,7 @@ export default defineComponent({
             if (suggests) {
               console.log('sugests', suggests)
               return {
-                suggestions: suggests.map((suggest: {description: string, value: string}) => ({
+                suggestions: suggests.map((suggest: { description: string, value: string }) => ({
                   label: String(suggest.value),
                   kind: monaco.languages.CompletionItemKind.Value,
                   insertText: String(suggest.value),
@@ -202,7 +269,7 @@ export default defineComponent({
             }
           }
 
-          return { suggestions: [] };
+          return {suggestions: []};
         },
       });
 
