@@ -56,6 +56,12 @@ export const useResponseStore = defineStore('responseStore', {
 
         setResponse(item: models.HttpResponse) {
             this.response = item
+        },
+
+        setJsonSchema(schema: string) {
+            if (this.response) {
+                this.response.JsonSchema = schema
+            }
         }
     }
 })
