@@ -19,12 +19,13 @@ export const useResponseStore = defineStore('responseStore', {
     },
 
     actions: {
-        fetchResponse(
+        async fetchResponse(
             url: string,
             nodeInfo: NodeInfo,
-            notification: ReturnType<typeof useNotification>) {
+            notification: ReturnType<typeof useNotification>
+        ): Promise<void> {
             console.log('node info ', nodeInfo)
-            SendRequest(new models.HttpRequest({
+            return SendRequest(new models.HttpRequest({
                 ServiceName: nodeInfo.serviceName,
                 MethodName: nodeInfo.methodName,
                 RequestBody: nodeInfo.jsonSchema,
@@ -48,7 +49,9 @@ export const useResponseStore = defineStore('responseStore', {
                     keepAliveOnHover: true,
                     closable: true,
                 });
-            })
+            }).finally(() => {
+                return Promise.resolve();
+            });
         },
 
         setResponse(item: models.HttpResponse) {
