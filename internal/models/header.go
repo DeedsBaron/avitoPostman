@@ -1,9 +1,9 @@
 package models
 
 const (
-	HeaderNameContentType = "Content-type"
-	HeaderNameXSource     = "X-Source"
-
+	HeaderNameContentType      = "Content-type"
+	HeaderNameXSource          = "X-Source"
+	HeaderNameJaegerDebugID    = "jaeger-debug-id"
 	HeaderValueApplicationJSON = "application/json"
 )
 

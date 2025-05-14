@@ -19,6 +19,7 @@ import (
 const (
 	schemaYamlKey  = "schema.yaml"
 	infoMethodName = "_info"
+	jaegerPrefix   = "curlito-"
 )
 
 func (a *App) CreateFavouriteService(serviceName string) error {
@@ -212,6 +213,7 @@ func (a *App) makeDefaultHeaders() []models.Header {
 	return []models.Header{
 		{Name: models.HeaderNameContentType, Value: models.HeaderValueApplicationJSON},
 		{Name: models.HeaderNameXSource, Value: a.user.Login},
+		{Name: models.HeaderNameJaegerDebugID, Value: jaegerPrefix + a.user.Login},
 	}
 }
 
