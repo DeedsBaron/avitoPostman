@@ -22,7 +22,7 @@ jobs:
       matrix:
         wails-version: ['latest']
         node-version: ['20.x']
-        go-version: ['1.21.6']
+        go-version: ['1.23']
         name: ['App']
         os: ['ubuntu-latest']
         app-working-directory: ['.']
