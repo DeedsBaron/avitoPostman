@@ -7,3 +7,7 @@ frontend/dist
 
 .qodo
 /Makefile-cpy
+.env.paas
+.env.override
+.helm_tmp
+.Dockerfile.migrations

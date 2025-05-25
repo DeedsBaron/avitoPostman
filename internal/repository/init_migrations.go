@@ -76,6 +76,20 @@ func (r Repo) InitMigrations(ctx context.Context) error {
 					WHERE id = (SELECT id FROM history ORDER BY id ASC LIMIT 1);
 				END;`, historyLimit),
 		},
+		{
+			ID: 6,
+			SQL: `CREATE TABLE IF NOT EXISTS favourite_bus (
+                    id INTEGER PRIMARY KEY,
+                    bus_type TEXT NOT NULL,
+                    topic_name TEXT NOT NULL,
+                    description TEXT,
+                    json_schema TEXT NOT NULL,
+					owner TEXT,
+					producers TEXT[] NOT NULL,
+					consumers TEXT[] NOT NULL,
+                    CONSTRAINT unique_topic_name UNIQUE (topic_name)
+                );`,
+		},
 	}
 
 	for _, migration := range migrations {

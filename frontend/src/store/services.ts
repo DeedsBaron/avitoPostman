@@ -1,8 +1,8 @@
 import {defineStore} from 'pinia'
-import {CreateFavouriteService, GetServices} from "../../wailsjs/go/services/App";
+import {CreateFavouriteService, GetServices} from "../../wailsjs/go/http_manager/Service";
 import {useNotification} from "naive-ui";
 import {h} from "vue";
-import NotificationError from "../components/NotificationError.vue";
+import NotificationError from "../components/http/NotificationError.vue";
 import {Now} from "@/helpers/utils";
 
 

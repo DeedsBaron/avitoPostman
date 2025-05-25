@@ -1,3 +1,6 @@
+# github.com/AlekSi/pointer v1.2.0
+## explicit; go 1.18
+github.com/AlekSi/pointer
 # github.com/DataDog/zstd v1.5.2
 ## explicit; go 1.14
 github.com/DataDog/zstd
@@ -28,6 +31,9 @@ github.com/godbus/dbus/v5
 # github.com/google/uuid v1.3.0
 ## explicit
 github.com/google/uuid
+# github.com/gorilla/websocket v1.4.2
+## explicit; go 1.12
+github.com/gorilla/websocket
 # github.com/invopop/yaml v0.1.0
 ## explicit; go 1.14
 github.com/invopop/yaml
@@ -71,6 +77,11 @@ github.com/leaanthony/slicer
 # github.com/leaanthony/u v1.1.0
 ## explicit; go 1.21
 github.com/leaanthony/u
+# github.com/lib/pq v1.10.9
+## explicit; go 1.13
+github.com/lib/pq
+github.com/lib/pq/oid
+github.com/lib/pq/scram
 # github.com/mailru/easyjson v0.7.7
 ## explicit; go 1.12
 github.com/mailru/easyjson/buffer
@@ -97,6 +108,11 @@ github.com/modern-go/reflect2
 # github.com/mohae/deepcopy v0.0.0-20170929034955-c48cc78d4826
 ## explicit
 github.com/mohae/deepcopy
+# github.com/opentracing/opentracing-go v1.2.0
+## explicit; go 1.14
+github.com/opentracing/opentracing-go
+github.com/opentracing/opentracing-go/ext
+github.com/opentracing/opentracing-go/log
 # github.com/perimeterx/marshmallow v1.1.4
 ## explicit; go 1.17
 github.com/perimeterx/marshmallow
@@ -121,6 +137,23 @@ github.com/sony/gobreaker
 # github.com/tkrajina/go-reflector v0.5.6
 ## explicit; go 1.17
 github.com/tkrajina/go-reflector/reflector
+# github.com/uber/jaeger-client-go v2.30.0+incompatible
+## explicit
+github.com/uber/jaeger-client-go
+github.com/uber/jaeger-client-go/internal/baggage
+github.com/uber/jaeger-client-go/internal/reporterstats
+github.com/uber/jaeger-client-go/internal/spanlog
+github.com/uber/jaeger-client-go/internal/throttler
+github.com/uber/jaeger-client-go/log
+github.com/uber/jaeger-client-go/thrift
+github.com/uber/jaeger-client-go/thrift-gen/agent
+github.com/uber/jaeger-client-go/thrift-gen/jaeger
+github.com/uber/jaeger-client-go/thrift-gen/sampling
+github.com/uber/jaeger-client-go/thrift-gen/zipkincore
+github.com/uber/jaeger-client-go/utils
+# github.com/uber/jaeger-lib v2.4.1+incompatible
+## explicit
+github.com/uber/jaeger-lib/metrics
 # github.com/valyala/bytebufferpool v1.0.0
 ## explicit
 github.com/valyala/bytebufferpool
@@ -184,20 +217,62 @@ github.com/wailsapp/wails/v2/pkg/runtime
 # go.avito.ru/gl/briefrpc v1.1.1
 ## explicit; go 1.20
 go.avito.ru/gl/briefrpc
-# go.avito.ru/gl/json-dto/v2 v2.2.1
+# go.avito.ru/gl/json-dto/v2 v2.2.2
 ## explicit; go 1.16
 go.avito.ru/gl/json-dto/v2
 # go.avito.ru/gl/json-http-protocol/v3 v3.6.2
 ## explicit; go 1.16
 go.avito.ru/gl/json-http-protocol/v3/client
 go.avito.ru/gl/json-http-protocol/v3/server
+# go.avito.ru/gl/observability/v2 v2.24.0
+## explicit; go 1.17
+go.avito.ru/gl/observability/v2
+go.avito.ru/gl/observability/v2/locale
+go.avito.ru/gl/observability/v2/tracing
 # go.avito.ru/gl/rpc-protocol v1.3.0
 ## explicit; go 1.13
 go.avito.ru/gl/rpc-protocol
+# go.avito.ru/gl/service-data-bus-client v1.26.1
+## explicit; go 1.18
+go.avito.ru/gl/service-data-bus-client/databus
+go.avito.ru/gl/service-data-bus-client/databus/internal/protocol
+go.avito.ru/gl/service-data-bus-client/databus/internal/protocol/consume
+go.avito.ru/gl/service-data-bus-client/databus/internal/protocol/produce
+go.avito.ru/gl/service-data-bus-client/internal
+go.avito.ru/gl/service-data-bus-client/internal/tracer
+# go.avito.ru/gl/tracingapi v0.0.3
+## explicit; go 1.14
+go.avito.ru/gl/tracingapi
+go.avito.ru/gl/tracingapi/ext
+go.avito.ru/gl/tracingapi/log
+# go.avito.ru/gl/tracingsdk v0.0.3
+## explicit; go 1.15
+go.avito.ru/gl/tracingsdk
+go.avito.ru/gl/tracingsdk/config
+go.avito.ru/gl/tracingsdk/internal/baggage
+go.avito.ru/gl/tracingsdk/internal/baggage/remote
+go.avito.ru/gl/tracingsdk/internal/reporterstats
+go.avito.ru/gl/tracingsdk/internal/spanlog
+go.avito.ru/gl/tracingsdk/internal/throttler
+go.avito.ru/gl/tracingsdk/internal/throttler/remote
+go.avito.ru/gl/tracingsdk/log
+go.avito.ru/gl/tracingsdk/rpcmetrics
+go.avito.ru/gl/tracingsdk/thrift
+go.avito.ru/gl/tracingsdk/thrift-gen/agent
+go.avito.ru/gl/tracingsdk/thrift-gen/baggage
+go.avito.ru/gl/tracingsdk/thrift-gen/jaeger
+go.avito.ru/gl/tracingsdk/thrift-gen/sampling
+go.avito.ru/gl/tracingsdk/thrift-gen/zipkincore
+go.avito.ru/gl/tracingsdk/tracewrap
+go.avito.ru/gl/tracingsdk/transport
+go.avito.ru/gl/tracingsdk/utils
 # go.avito.ru/gl/transport-http/v2 v2.15.0
 ## explicit; go 1.18
 go.avito.ru/gl/transport-http/v2
 go.avito.ru/gl/transport-http/v2/zstd
+# go.uber.org/atomic v1.11.0
+## explicit; go 1.18
+go.uber.org/atomic
 # golang.design/x/clipboard v0.7.0
 ## explicit; go 1.17
 golang.design/x/clipboard

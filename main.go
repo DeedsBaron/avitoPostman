@@ -1,6 +1,12 @@
 package main
 
 import (
+	"cURLito/internal/app"
+	"cURLito/internal/db"
+	"cURLito/internal/repository"
+	"cURLito/internal/services/bus_manager"
+	"cURLito/internal/services/http_manager"
+	"context"
 	"embed"
 	"fmt"
 	"log"
@@ -13,10 +19,6 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
 	"github.com/wailsapp/wails/v2/pkg/options/mac"
-
-	"cURLito/internal/db"
-	"cURLito/internal/repository"
-	"cURLito/internal/services"
 )
 
 //go:embed all:frontend/dist
@@ -49,8 +51,12 @@ func main() {
 	database := db.NewDatabase()
 	repo := repository.NewRepo(database)
 
+	// Services
+	httpManager := http_manager.NewService(repo)
+	busManager := bus_manager.NewService(repo)
+
 	// Create an instance of the app structure
-	app := services.NewApp(repo)
+	application := app.NewApp(repo, httpManager, busManager)
 
 	// Create application with options
 	err = wails.Run(&options.App{
@@ -63,9 +69,18 @@ func main() {
 		MinWidth:         640,
 		MinHeight:        640,
 		BackgroundColour: &options.RGBA{R: 28, G: 24, B: 24, A: 1},
-		OnStartup:        app.Startup,
+		OnStartup: func(ctx context.Context) {
+			application.Startup(ctx)
+
+			// важно передавать контекст в каждый сервис при старте приложения, чтобы фреймворк работал корректно
+			httpManager.SetContext(ctx)
+			busManager.SetContext(ctx)
+		},
+		// бинд нужен для того, чтобы фреймворк сгенерил ручки для фронта
 		Bind: []interface{}{
-			app,
+			application,
+			httpManager,
+			busManager,
 		},
 		Mac: &mac.Options{
 			WebviewIsTransparent: true,

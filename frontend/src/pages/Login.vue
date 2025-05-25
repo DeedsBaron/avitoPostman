@@ -3,9 +3,9 @@ import {useLoadingBar, useNotification} from 'naive-ui'
 import {defineComponent, h, ref, nextTick} from 'vue'
 import {useRouter} from 'vue-router';
 import {LOGIN_TEXT} from "@/constant/constant";
-import {Login, IsLogged} from "../../wailsjs/go/services/App";
+import {Login} from "../../wailsjs/go/app/App";
 import {Now} from "@/helpers/utils";
-import NotificationError from "@/components/NotificationError.vue";
+import NotificationError from "@/components/http/NotificationError.vue";
 
 export default defineComponent({
   setup() {

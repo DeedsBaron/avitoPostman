@@ -36,7 +36,11 @@ const themeOverrides: GlobalThemeOverrides = {
   },
   Scrollbar: {
     railInsetHorizontal: '2px 3px 3px auto',
-  }
+  },
+  Popover: {
+    color: '#2C2827',
+    borderRadius: '15px'
+  },
 }
 
 export default defineComponent({
@@ -105,7 +109,46 @@ body {
   font-family: 'Mono', monospace !important;
 }
 
+.n-avatar {
+  background-color: transparent !important;
+}
+
 .provider {
   background-color: #1C1818;
 }
+
+.n-table th {
+  background-color: #323030;
+}
+
+.n-table td {
+  background-color: #2C2827;
+}
+
+.n-table {
+  background-color: #2C2827;
+}
+
+.n-table.n-table--bordered {
+  border: 1px solid #959090;
+  border-radius: 10px;
+}
+
+#monaco-info .monaco-editor .monaco-editor-background {
+  background-color: #231F1F !important;
+}
+
+#monaco-info .monaco-editor .margin {
+  background-color: #231F1F !important;
+}
+
+[id^="monaco-message-editor"] .monaco-editor .monaco-editor-background,
+[id^="monaco-message-editor"] .monaco-editor .margin {
+  background-color: #2C2827 !important;
+}
+
+#monaco-tooltip .monaco-editor .monaco-editor-background {
+  background-color: #2C2827 !important;
+}
+
 </style>

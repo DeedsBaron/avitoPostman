@@ -5,8 +5,26 @@ import (
 )
 
 type Docs struct {
-	RpcService RpcDoc `json:"rpcService,omitempty"` // rpc/service.brief
+	RpcService *RpcDoc `json:"rpcService,omitempty"` // rpc/service.brief
+	BusProduce []SchemaDoc
+	BusConsume []SchemaDoc
 }
+
+type SchemaDoc struct {
+	Name         string       `json:"name"`                 // Schema name
+	Description  string       `json:"description"`          // Description
+	Message      string       `json:"message"`              // Root message type name
+	Messages     []Message    `json:"messages"`             // Messages types
+	ConstGroups  []ConstGroup `json:"constGroups"`          // Const groups
+	Deps         []int64      `json:"deps"`                 // Dependencies or dependents
+	OwnerName    string       `json:"ownerName"`            // Schema owner name
+	OwnerConsume bool         `json:"ownerConsume"`         // Role of schema owner, true if consume
+	Deprecated   *Deprecated  `json:"deprecated,omitempty"` // Schema is deprecated if this field is not nil
+	Annotations  []Annotation `json:"annotations"`
+}
+
+func (s SchemaDoc) GetMessages() []Message       { return s.Messages }
+func (s SchemaDoc) GetConstGroups() []ConstGroup { return s.ConstGroups }
 
 type RpcDoc struct {
 	Name        string       `json:"name"`        // Service name
@@ -16,6 +34,9 @@ type RpcDoc struct {
 	Deps        []int64      `json:"deps"`        // Dependencies or dependents
 	Source      string       `json:"source"`      // Document source code
 }
+
+func (r RpcDoc) GetMessages() []Message       { return r.Messages }
+func (r RpcDoc) GetConstGroups() []ConstGroup { return r.ConstGroups }
 
 type Method struct {
 	Idempotent  bool         `json:"idempotent"`
@@ -92,4 +113,26 @@ type UpdateRepository struct {
 	Url        *models.Url
 	Headers    []models.Header
 	Env        *string
+}
+
+type DatabusTopicInfo struct {
+	TopicName   string
+	Description *string
+}
+
+type UpdateBus struct {
+	JsonSchema *string
+	Env        *string
+}
+
+type DatabusParticipantsInfo struct {
+	Owner     *GetBriefSchemaInfo
+	Producers []GetBriefSchemaInfo
+	Consumers []GetBriefSchemaInfo
+}
+
+type GetBriefSchemaInfo struct {
+	ServiceName string
+	Owner       bool
+	IsConsumer  bool
 }

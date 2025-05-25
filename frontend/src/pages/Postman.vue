@@ -1,9 +1,9 @@
 <script lang="ts">
-import RequestResponse from "../components/RequestResponse.vue";
-import FavouriteServicesTree from "@/components/FavouriteServicesTree.vue";
-import ServicesLister from "@/components/ServicesLister.vue";
+import RequestResponse from "../components/http/RequestResponse.vue";
+import FavouriteServicesTree from "@/components/http/FavouriteServicesTree.vue";
+import ServicesLister from "@/components/http/ServicesLister.vue";
 import useConfig from "@/hooks/useConfig";
-import History from "@/components/History.vue";
+import History from "@/components/http/History.vue";
 
 export default {
   name: 'Postman',

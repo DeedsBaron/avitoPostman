@@ -19,11 +19,13 @@ export default {
     const notification = useNotification()
     const isFirstIconHovered = ref(false)
     const isSecondIconHovered = ref(false)
+    const isThirdIconHovered = ref(false)
     const router = useRouter();
 
     return {
       isFirstIconHovered,
       isSecondIconHovered,
+      isThirdIconHovered,
       theme,
       changeTheme,
       notification,
@@ -32,6 +34,7 @@ export default {
       SignpostOutlined,
       SignpostTwotone,
       HttpFilled,
+      Bus,
       AvitoIcon,
       router,
     };
@@ -70,12 +73,14 @@ export default {
           <n-tooltip trigger="hover"
                      placement="bottom">
             <template #trigger>
-              <n-icon :size=35
-                      color="#2C2827">
-                <Bus/>
-              </n-icon>
+              <n-icon class="menu-icon"
+                      @mouseover="isThirdIconHovered = true"
+                      @mouseleave="isThirdIconHovered = false"
+                      @click="router.push('/main/data-bus')"
+                      :size=35
+                      :component="isThirdIconHovered ? Bus : Bus"></n-icon>
             </template>
-            Скоро здесь будет databus
+            Databus
           </n-tooltip>
         </n-flex>
       </n-layout-sider>

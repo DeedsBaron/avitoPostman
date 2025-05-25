@@ -4,6 +4,22 @@ service "paas-api"
 
 idempotent rpc getServiceBrief (GetServiceBriefIn) GetServiceBriefOut `Возвращает информацию о brief сервиса`
 idempotent rpc listServices (ListServicesIn) ListServicesOut `Выдает список сервисов`
+idempotent rpc listBriefEvents (ListBriefEventsIn) ListBriefEventsOut `Возвращает список событий databus`
+
+message ListBriefEventsIn {
+    token string
+}
+message ListBriefEventsOut {
+    result *ListBriefEventsOutResult
+    error  *Error
+}
+message ListBriefEventsOutResult {
+    events []BriefEventDescription
+}
+message BriefEventDescription {
+    name         string
+    description *string
+}
 
 message GetServiceBriefIn {
     token       string
@@ -215,4 +231,27 @@ message ServiceSecurityScore {
 message PenaltyDescription {
     penalty     float
     description string
+}
+
+idempotent rpc getBriefEvent (GetBriefEventIn) GetBriefEventOut `Возвращает информацию о событии databus`
+
+message GetBriefEventIn {
+    token     string
+    eventName string
+}
+message GetBriefEventOut {
+    result *GetBriefEventOutResult
+    error  *Error
+}
+message GetBriefEventOutResult {
+    owner     *GetBriefSchemaInfo
+    producers  []GetBriefSchemaInfo
+    consumers  []GetBriefSchemaInfo
+    source     bytes                `Raw content`
+}
+message GetBriefSchemaInfo {
+    serviceName string
+    //brief:sensitive LOGIN
+    owner       bool
+    consume     bool
 }

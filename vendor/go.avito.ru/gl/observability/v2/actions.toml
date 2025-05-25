@@ -1,0 +1,6 @@
+[[actions]]
+mandatory = true
+on = ["lint", "ci-lint"]
+run = "lint v1.64"
+runner = "docker@avito/actions-golang:1.24"
+

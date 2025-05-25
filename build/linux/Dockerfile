@@ -40,10 +40,10 @@ ARG KNOWN_HOSTS
 
 RUN mkdir -p /root/.ssh && \
     echo "$SSH_KEY" > /root/.ssh/id_rsa && \
-    echo "$SSH_PUB_KEY" > /root/.ssh/id_rsa.pub && \
+    echo "$SSH_PUB_KEY" > /root/.ssh/id_rss.pub && \
     echo "$KNOWN_HOSTS" > /root/.ssh/known_hosts && \
     chmod 600 /root/.ssh/id_rsa && \
-    chmod 600 /root/.ssh/id_rsa.pub && \
+    chmod 600 /root/.ssh/id_rss.pub && \
     chmod 600 /root/.ssh/known_hosts
 
 # Install Node.js dependencies

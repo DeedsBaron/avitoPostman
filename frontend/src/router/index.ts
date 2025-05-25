@@ -1,7 +1,10 @@
 import {createRouter, createWebHashHistory} from 'vue-router';
-import {MainMenu, Login, PatchNotes, Postman} from "../pages";
-import RequestHeaders from "@/components/RequestHeaders.vue";
-import MonacoEditor from "@/components/MonacoEditor.vue";
+import {MainMenu, Login, PatchNotes, Postman, Databus} from "../pages";
+import RequestHeaders from "@/components/http/RequestHeaders.vue";
+import MonacoEditor from "@/components/http/MonacoEditor.vue";
+import Produce from "@/components/bus/Produce.vue";
+import Consume from "@/components/bus/Consume.vue";
+import {useFavouriteDatabusStore} from "@/store/fauvoriteDatabus";
 
 const routes = [
     {
@@ -36,6 +39,23 @@ const routes = [
                 path: 'patch-notes',
                 name: 'patch',
                 component: PatchNotes,
+            },
+            {
+                path: 'data-bus',
+                name: 'databus',
+                component: Databus,
+                children: [
+                    {
+                        path: 'produce',
+                        name: 'produce',
+                        component: Produce,
+                    },
+                    {
+                        path: 'consume',
+                        name: 'consume',
+                        component: Consume,
+                    },
+                ]
             }
         ]
     },

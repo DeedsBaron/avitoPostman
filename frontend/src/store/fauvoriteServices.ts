@@ -12,14 +12,14 @@ import {
     SyncJsonSchemaForMethod,
     SyncServiceMethodsWithPaas,
     UpdateFavouriteService
-} from "../../wailsjs/go/services/App";
+} from "../../wailsjs/go/http_manager/Service";
 import {NIcon, NInput, NText, NTooltip, TreeOption, useNotification} from "naive-ui";
 import {h, ref, shallowRef} from "vue";
 import {MoreHorizontal32Filled} from '@vicons/fluent'
-import NotificationError from "../components/NotificationError.vue";
+import NotificationError from "../components/http/NotificationError.vue";
 import {Now} from "@/helpers/utils";
 import {useServicesStore} from "@/store/services";
-import TreeActionsButton from "@/components/TreeActionsButton.vue"
+import TreeActionsButton from "@/components/http/TreeActionsButton.vue"
 import {
     ACTION_ADD_HANDLER,
     ACTION_ADD_SERVICE,
