@@ -1,4 +1,4 @@
-name = "abd-backoffice-manager"
+name = "cURLito"
 kind = "sandbox"
 
 [[dependencies]]

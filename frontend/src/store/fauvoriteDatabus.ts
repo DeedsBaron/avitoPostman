@@ -130,11 +130,6 @@ export const useFavouriteDatabusStore = defineStore('favouriteDatabusStore', {
     },
 
     actions: {
-        // setSelectedNodeInfoHistoryCurrentIndex(index: number) {
-        //     console.log('index', index)
-        //     this.selectedNodeInfoHistoryCurrentIndex = index
-        // },
-
         addConsumedMessage(consumedInfo: ConsumedInfo) {
             console.log('consumedInfo', consumedInfo)
             this.treeData.find(item => item.nodeInfo?.topicName === consumedInfo.topicName)?.nodeInfo?.consumedInfo.push(consumedInfo)
@@ -325,102 +320,6 @@ export const useFavouriteDatabusStore = defineStore('favouriteDatabusStore', {
             }
         },
 
-        // updateHeader(index: number, key: 'name' | 'value', newValue: string, notification: ReturnType<typeof useNotification>) {
-        //     console.log('HERE')
-        //     if (this.selectedNodeInfo.headers) {
-        //         this.selectedNodeInfo.headers[index][key] = newValue;
-        //         UpdateFavouriteService(this.selectedNodeInfo.serviceName, this.selectedNodeInfo.methodName,
-        //             new UpdateRepository({
-        //                 Headers: this.selectedNodeInfo.headers
-        //             })
-        //         ).then(() => {
-        //         }).catch(error => {
-        //             notification.error({
-        //                 title: 'Update favourite service',
-        //                 content: () =>
-        //                     h(NotificationError, {
-        //                         error: error,
-        //                     }),
-        //                 meta: Now(),
-        //                 keepAliveOnHover: true,
-        //                 closable: true,
-        //             })
-        //         })
-        //     }
-        // },
-
-        // deleteHeader(index: number, notification: ReturnType<typeof useNotification>) {
-        //     if (this.selectedNodeInfo.headers) {
-        //         this.selectedNodeInfo.headers.splice(index, 1)
-        //         UpdateFavouriteService(this.selectedNodeInfo.serviceName, this.selectedNodeInfo.methodName,
-        //             new UpdateRepository({
-        //                 Headers: this.selectedNodeInfo.headers
-        //             })
-        //         ).then(() => {
-        //         }).catch(error => {
-        //             notification.error({
-        //                 title: 'Update favourite service',
-        //                 content: () =>
-        //                     h(NotificationError, {
-        //                         error: error,
-        //                     }),
-        //                 meta: Now(),
-        //                 keepAliveOnHover: true,
-        //                 closable: true,
-        //             })
-        //         })
-        //     }
-        // },
-
-        // addHeader() {
-        //     if (this.selectedNodeInfo.headers) {
-        //         this.selectedNodeInfo.headers.push({name: '', value: ''})
-        //     }
-        // },
-
-        // setSelectedJsonSchema(newJsonSchema: string, notification: ReturnType<typeof useNotification>) {
-        //     UpdateFavouriteService(this.selectedNodeInfo.serviceName, this.selectedNodeInfo.methodName,
-        //         new UpdateRepository({
-        //             JsonSchema: newJsonSchema
-        //         })
-        //     ).then().catch(error => {
-        //         notification.error({
-        //             title: 'Update favourite service',
-        //             content: () =>
-        //                 h(NotificationError, {
-        //                     error: error,
-        //                 }),
-        //             meta: Now(),
-        //             keepAliveOnHover: true,
-        //             closable: true,
-        //         })
-        //     })
-        // },
-
-        // updateFavouriteDatabus(topicName: string, notification: ReturnType<typeof useNotification>) {
-        //     UpdateFavouriteBus(this.selectedNodeInfo.serviceName, this.selectedNodeInfo.methodName,
-        //         new UpdateRepository({
-        //             Url: new models.Url({
-        //                 ...(env === LOCAL && {local: url}),
-        //                 ...(env === STAGING && {staging: url}),
-        //                 ...(env === PROD && {prod: url}),
-        //             })
-        //         })
-        //     ).then().catch(error => {
-        //         notification.error({
-        //             title: 'Update favourite service',
-        //             content: () =>
-        //                 h(NotificationError, {
-        //                     error: error,
-        //                 }),
-        //             meta: Now(),
-        //             keepAliveOnHover: true,
-        //             closable: true,
-        //         });
-        //     });
-        // },
-
-
         deleteTopic(busType: string, topicName: string,
                     showDialog: ReturnType<typeof dialogWrap>,
                     notification: ReturnType<typeof useNotification>) {
@@ -472,46 +371,12 @@ export const useFavouriteDatabusStore = defineStore('favouriteDatabusStore', {
             if (this.selectedNodeInfo.databusProduceMessages) {
                 this.selectedNodeInfo.databusProduceMessages[index].key = key
                 console.log(notification)
-                // UpdateFavouriteService(this.selectedNodeInfo.serviceName, this.selectedNodeInfo.methodName,
-                //     new UpdateRepository({
-                //         Headers: this.selectedNodeInfo.headers
-                //     })
-                // ).then(() => {
-                // }).catch(error => {
-                //     notification.error({
-                //         title: 'Update favourite service',
-                //         content: () =>
-                //             h(NotificationError, {
-                //                 error: error,
-                //             }),
-                //         meta: Now(),
-                //         keepAliveOnHover: true,
-                //         closable: true,
-                //     })
-                // })
             }
         },
 
         deleteProduceMessage(index: number, notification: ReturnType<typeof useNotification>) {
             if (this.selectedNodeInfo.databusProduceMessages) {
                 this.selectedNodeInfo.databusProduceMessages.splice(index, 1)
-                // UpdateFavouriteService(this.selectedNodeInfo.serviceName, this.selectedNodeInfo.methodName,
-                //     new UpdateRepository({
-                //         Headers: this.selectedNodeInfo.headers
-                //     })
-                // ).then(() => {
-                // }).catch(error => {
-                //     notification.error({
-                //         title: 'Update favourite service',
-                //         content: () =>
-                //             h(NotificationError, {
-                //                 error: error,
-                //             }),
-                //         meta: Now(),
-                //         keepAliveOnHover: true,
-                //         closable: true,
-                //     })
-                // })
             }
         },
 
