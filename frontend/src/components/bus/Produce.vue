@@ -6,6 +6,7 @@ import {TrashCan} from '@vicons/carbon'
 import {useNotification} from "naive-ui";
 import MonacoEditorTooltip from "@/components/bus/MonacoEditorTooltip.vue";
 import Inputter from "@/components/http/Inputter.vue";
+import {PROD} from "@/constant/constant";
 
 export default defineComponent({
 	props: {
@@ -43,6 +44,12 @@ export default defineComponent({
 			props,
 		}
 	},
+	mounted() {
+		const prodEnv = this.favDatabusStore.selectedNodeInfo?.dropDownEnv.find((method: any) => method.key === PROD)
+		if (prodEnv) {
+			prodEnv.disabled = true
+		}
+	}
 })
 </script>
 
