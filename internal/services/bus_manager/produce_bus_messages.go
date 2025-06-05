@@ -20,15 +20,13 @@ const (
 )
 
 func (s *Service) ProduceBusMessages(produceInfo models.ProduceInfo) error {
-	var clientID string
-
 	if produceInfo.ClientID == "" {
-		clientID = fmt.Sprintf("%s_%d", curlitoClientID, time.Now().UnixNano())
+		produceInfo.ClientID = fmt.Sprintf("%s_%s_%d", curlitoClientID, s.authProvider.GetUser().Login, time.Now().UnixNano())
 	}
 
 	options := []databus.Option{
 		databus.WithURL(produceInfo.Url),
-		databus.WithClientID(clientID),
+		databus.WithClientID(produceInfo.ClientID),
 		databus.WithObserver(observability.New()),
 		databus.WithHandshakeTimeout(HttpHandhsakeTimeout),
 		databus.WithTLSCertificate(s.authProvider.GetUser().Cert),

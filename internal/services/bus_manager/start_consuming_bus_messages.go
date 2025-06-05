@@ -30,7 +30,7 @@ func (s *Service) StartConsumingBusMessages(consumeInfo models.ConsumeInfo) erro
 	}
 
 	if consumeInfo.ClientID == "" {
-		consumeInfo.ClientID = fmt.Sprintf("%s_%d", curlitoClientID, time.Now().UnixNano())
+		consumeInfo.ClientID = fmt.Sprintf("%s_%s_%d", curlitoClientID, s.authProvider.GetUser().Login, time.Now().UnixNano())
 	}
 
 	if consumeInfo.Threads == 0 {
