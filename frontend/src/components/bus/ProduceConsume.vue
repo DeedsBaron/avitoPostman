@@ -239,26 +239,87 @@ export default defineComponent({
 				        color="#DCDE52"
 				/>
 			</n-flex>
-			<div class="text-wrap"
-			     @click="handleInfo"
-			     :class="disabled ? 'disabled' : ''"
-			     style="margin-left: auto"
+			<n-popover
+				placement="bottom"
+				trigger="click"
+				@update:show="handleInfo(busInfo.topicName)"
 			>
-				<n-flex justify="start"
-				        :wrap="false"
-				        align="center"
-				        :size="1">
-					<div class="bodyText">
-						INFO
+				<template #trigger>
+					<div class="text-wrap"
+					     :class="disabled ? 'disabled' : ''"
+					     style="margin-left: auto"
+					>
+						<n-flex justify="start"
+						        :wrap="false"
+						        align="center"
+						        :size="1">
+							<div class="bodyText">
+								INFO
+							</div>
+							<n-icon class="question-icon"
+							        size="20"
+							        :component="isInfoIconClicked? QuestionCircle20Filled : QuestionCircle20Regular"
+							        color="#73DC8C"
+							/>
+						</n-flex>
 					</div>
-					<n-icon class="question-icon"
-					        size="20"
-					        :component="isInfoIconClicked? QuestionCircle20Filled : QuestionCircle20Regular"
-					        color="#73DC8C"
-					/>
-				</n-flex>
-			</div>
-
+				</template>
+				<n-scrollbar style="max-height: 70vh;">
+					<n-thing>
+						<template #avatar>
+							<n-avatar>
+								<n-icon color="#4B78E6">
+									<TopicRound/>
+								</n-icon>
+							</n-avatar>
+						</template>
+						<template #header>
+							<span style="color: #DCDE52">{{ favDatabusStore.selectedNodeInfo.topicName }}</span>
+						</template>
+						<template #description>
+							{{ favDatabusStore.selectedNodeInfo?.description ?? ''  }}
+						</template>
+						<div v-if="!isLoaded && isSkeletonVisible">
+							<n-skeleton text :repeat="3"/>
+							<n-skeleton text style="width: 60%"/>
+						</div>
+						<div v-else>
+							<MonacoEditorTooltip
+								:can-edit="false"
+								monaco-id="monaco-tooltip"
+								:editor-value="favDatabusStore.getTopicSchema"
+								color="#2C2827"
+							>
+							</MonacoEditorTooltip>
+						</div>
+						<template #footer>
+							<n-skeleton v-if="!isLoaded && isSkeletonVisible" text :repeat="1"/>
+							<div v-else><span style="color: #FFA24E">Owner:</span> {{ favDatabusStore.selectedNodeInfo.owner }} <br>
+							</div>
+							<n-skeleton v-if="!isLoaded && isSkeletonVisible" text :repeat="2"/>
+							<n-table v-else class="table" :bordered="true" :single-line="false" size="small">
+								<thead>
+								<tr>
+									<th v-if="favDatabusStore.getProducers" style="text-align: center"><span style="color: #8CB4CD">Producers</span></th>
+									<th v-if="favDatabusStore.getConsumers" style="text-align: center"><span style="color: #8CB4CD">Consumers</span></th>
+								</tr>
+								</thead>
+								<tbody>
+								<tr v-for="rowIndex in maxRows" :key="rowIndex">
+									<td v-if="favDatabusStore.getProducers?.length">
+										{{ favDatabusStore.getProducers[rowIndex - 1] || '' }}
+									</td>
+									<td v-if="favDatabusStore.getConsumers?.length">
+										{{ favDatabusStore.getConsumers[rowIndex - 1] || '' }}
+									</td>
+									<td v-else></td>
+								</tr>
+								</tbody>
+							</n-table>
+						</template>
+					</n-thing>
+				</n-scrollbar>
+			</n-popover>
 		</n-flex>
 
 		<n-flex
@@ -307,140 +368,13 @@ export default defineComponent({
 			</div>
 		</n-flex>
 	</n-flex>
-	<div v-if="route.name == 'databus' && !isInfoIconClicked"
+	<div v-if="route.name == 'databus'"
 	     class="databus-title">
-		<n-split v-if="isInfoIconClicked"
-		         class="databus-resize-group"
-		         :min="0.25"
-		         :max="0.75"
-		>
-			<template #1>
-				<router-view></router-view>
-			</template>
-			<template #2>
-				<n-scrollbar class="bus-info-wrap">
-					<n-thing>
-						<template #avatar>
-							<n-avatar>
-								<n-icon color="#4B78E6">
-									<TopicRound/>
-								</n-icon>
-							</n-avatar>
-						</template>
-						<template #header>
-							<span style="color: #DCDE52">{{ favDatabusStore.selectedNodeInfo.topicName }}</span>
-						</template>
-						<template #description>
-							{{ favDatabusStore.selectedNodeInfo?.description ?? '' }}
-						</template>
-						<MonacoEditorTooltip
-							:can-edit="false"
-							monaco-id="monaco-info"
-							color="#231F1F"
-							:editor-value="favDatabusStore.selectedNodeInfo.jsonSchema"
-						>
-						</MonacoEditorTooltip>
-						<template #footer>
-							<div><span style="color: #FFA24E">Owner:</span>
-								{{ favDatabusStore.selectedNodeInfo.owner }} <br></div>
-							<n-table class="table" :bordered="true" :single-line="false" size="small">
-								<thead>
-								<tr>
-									<th v-if="favDatabusStore.getProducers" style="text-align: center"><span
-										style="color: #8CB4CD">Producers</span></th>
-									<th v-if="favDatabusStore.getConsumers" style="text-align: center"><span
-										style="color: #8CB4CD">Consumers</span></th>
-								</tr>
-								</thead>
-								<tbody>
-								<tr v-for="rowIndex in maxRows" :key="rowIndex">
-									<td v-if="favDatabusStore.getProducers?.length">
-										{{ favDatabusStore.getProducers[rowIndex - 1] || '' }}
-									</td>
-									<td v-if="favDatabusStore.getConsumers?.length">
-										{{ favDatabusStore.getConsumers[rowIndex - 1] || '' }}
-									</td>
-									<td v-else></td>
-								</tr>
-								</tbody>
-							</n-table>
-						</template>
-					</n-thing>
-				</n-scrollbar>
-			</template>
-		</n-split>
-		<div v-else class="databus-title-text">
+		<div class="databus-title-text">
 			Please select a topic, env and consume/produce action
 		</div>
 	</div>
-	<n-split v-else-if="isInfoIconClicked"
-	         class="databus-resize-group"
-	         :min="0.25"
-	         :max="0.75"
-	>
-		<template #1>
-			<div class="databus-title">
-				<div class="databus-title-text">
-					<router-view></router-view>
-				</div>
-			</div>
-		</template>
-		<template #2>
-			<n-scrollbar
-				class="bus-info-wrap">
-				<n-thing>
-					<template #avatar>
-						<n-avatar>
-							<n-icon color="#4B78E6">
-								<TopicRound/>
-							</n-icon>
-						</n-avatar>
-					</template>
-					<template #header>
-						<span style="color: #DCDE52">{{ favDatabusStore.selectedNodeInfo.topicName }}</span>
-					</template>
-					<template #description>
-						{{ favDatabusStore.selectedNodeInfo?.description ?? '' }}
-					</template>
-					<MonacoEditorTooltip
-						:can-edit="false"
-						monaco-id="monaco-info"
-						color="#231F1F"
-						:editor-value="favDatabusStore.selectedNodeInfo.jsonSchema"
-					>
-					</MonacoEditorTooltip>
-					<template #footer>
-						<div><span style="color: #FFA24E">Owner:</span> {{ favDatabusStore.selectedNodeInfo.owner }}
-							<br></div>
-						<n-table class="table" :bordered="true" :single-line="false" size="small">
-							<thead>
-							<tr>
-								<th v-if="favDatabusStore.getProducers" style="text-align: center"><span
-									style="color: #8CB4CD">Producers</span></th>
-								<th v-if="favDatabusStore.getConsumers" style="text-align: center"><span
-									style="color: #8CB4CD">Consumers</span></th>
-							</tr>
-							</thead>
-							<tbody>
-							<tr v-for="rowIndex in maxRows" :key="rowIndex">
-								<td v-if="favDatabusStore.getProducers?.length">
-									{{ favDatabusStore.getProducers[rowIndex - 1] || '' }}
-								</td>
-								<td v-if="favDatabusStore.getConsumers?.length">
-									{{ favDatabusStore.getConsumers[rowIndex - 1] || '' }}
-								</td>
-								<td v-else></td>
-							</tr>
-							</tbody>
-						</n-table>
-					</template>
-				</n-thing>
-			</n-scrollbar>
-		</template>
-	</n-split>
-	<div v-else>
-		<router-view></router-view>
-	</div>
+	<router-view v-else></router-view>
 </template>
 
 <style>

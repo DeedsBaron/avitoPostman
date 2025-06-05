@@ -136,7 +136,7 @@ export default {
                         <QuestionCircle20Regular/>
                       </n-icon>
                     </template>
-                  <n-scrollbar style="max-height: 70vh;">
+	                <n-scrollbar style="max-height: 70vh;">
                     <n-thing>
                       <template #avatar>
                         <n-avatar>
