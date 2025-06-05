@@ -1,0 +1,6 @@
+[[library]]
+language="go"
+path="."
+name="go.avito.ru/gl/tracingapi"
+test_on=["1.21"]
+description="Интерфейс распределенного трейсинга"

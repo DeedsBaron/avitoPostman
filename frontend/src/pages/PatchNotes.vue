@@ -1,8 +1,8 @@
 <script lang="ts">
 import useConfig from "@/hooks/useConfig";
 import Test from "../assets/patch_notes.md";
-import ServicesLister from "@/components/ServicesLister.vue";
-import FavouriteServicesTree from "@/components/FavouriteServicesTree.vue";
+import ServicesLister from "@/components/http/ServicesLister.vue";
+import FavouriteServicesTree from "@/components/http/FavouriteServicesTree.vue";
 
 export default {
   name: 'PatchNotes',

@@ -8,23 +8,8 @@ export const LOCAL = 'local'
 export const STAGING = 'staging'
 export const PROD = 'prod'
 
-export const ENV_LIST = [
-    {
-        label: 'Local',
-        key: LOCAL,
-        url:'http://localhost:',
-    },
-    {
-        label: 'Stg',
-        key: STAGING,
-        url: 'http://staging.k.avito.ru/'
-    },
-    {
-        label: 'Prod',
-        key: PROD,
-        url: 'https://prod.k.avito.ru/'
-    },
-]
+export const BUS_TYPE_DATABUS = "databus"
+export const BUS_TYPE_QUEUES = "queues"
 
 export const ACTION_DELETE = 'delete'
 export const ACTION_SYNC = 'sync'
@@ -83,6 +68,13 @@ export const SERVICE_ACTIONS_LIST = [
         label: 'Add custom handler',
         key: ACTION_ADD_HANDLER,
     }
+]
+
+export const BUS_ACTIONS_LIST = [
+    {
+        label: 'Delete',
+        key: ACTION_DELETE,
+    },
 ]
 
 export const ADDING_ACTIONS_LIST = [

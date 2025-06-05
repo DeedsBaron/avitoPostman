@@ -11,8 +11,6 @@ import (
 	"cURLito/internal/utils"
 )
 
-var ErrBriefMethodsNotExist = errors.New("для указанного сервиса бриф схема не существует")
-
 type Client struct {
 	client paasApiClient.Client
 }
@@ -66,21 +64,145 @@ func (c *Client) ListBriefMethodsByServiceName(ctx context.Context, token, servi
 			resp.Error.Details, resp.Error.Message)
 	}
 
-	if resp.Result == nil || resp.Result.RpcService == nil {
-		return dto.Docs{}, ErrBriefMethodsNotExist
+	if resp.Result == nil {
+		return dto.Docs{}, errors.New("resp result is nil")
 	}
 
-	return convertDocsToDto(*resp.Result.RpcService), nil
+	return convertDocsToDto(*resp.Result), nil
 }
 
-func convertDocsToDto(docs paasApiClient.RpcDoc) dto.Docs {
+func (c *Client) GetDatabusParticipantsInfo(ctx context.Context, token, topicName string) (dto.DatabusParticipantsInfo, error) {
+	resp, err := c.client.GetBriefEvent(ctx, &paasApiClient.GetBriefEventIn{
+		EventName: topicName,
+		Token:     token,
+	})
+	if err != nil {
+		return dto.DatabusParticipantsInfo{}, fmt.Errorf("failed to get brief event: %w", err)
+	}
+
+	if resp == nil {
+		return dto.DatabusParticipantsInfo{}, fmt.Errorf("resp is nil")
+	}
+
+	if resp.Result == nil {
+		return dto.DatabusParticipantsInfo{}, fmt.Errorf("resp.Result is nil")
+	}
+
+	if resp.Error != nil {
+		return dto.DatabusParticipantsInfo{}, fmt.Errorf("GetBriefEvent: %s details: %s, error: %s", topicName,
+			resp.Error.Details, resp.Error.Message)
+	}
+
+	if len(resp.Result.Producers) == 0 && len(resp.Result.Consumers) == 0 {
+		// no consumers and no producers: schema does not exist
+		return dto.DatabusParticipantsInfo{}, errors.New("schema does not exist")
+	}
+
+	var owner *dto.GetBriefSchemaInfo
+
+	if resp.Result.Owner != nil {
+		owner = &dto.GetBriefSchemaInfo{
+			ServiceName: resp.Result.Owner.ServiceName,
+			Owner:       resp.Result.Owner.Owner,
+			IsConsumer:  resp.Result.Owner.Consume,
+		}
+	}
+
+	var producers, consumers []dto.GetBriefSchemaInfo
+
+	if resp.Result.Producers != nil {
+		producers = make([]dto.GetBriefSchemaInfo, 0, len(resp.Result.Producers))
+		for _, producer := range resp.Result.Producers {
+			producers = append(producers, dto.GetBriefSchemaInfo{
+				ServiceName: producer.ServiceName,
+				Owner:       producer.Owner,
+				IsConsumer:  resp.Result.Owner.Consume,
+			})
+		}
+	}
+
+	if resp.Result.Consumers != nil {
+		consumers = make([]dto.GetBriefSchemaInfo, 0, len(resp.Result.Consumers))
+		for _, consumer := range resp.Result.Consumers {
+			consumers = append(consumers, dto.GetBriefSchemaInfo{
+				ServiceName: consumer.ServiceName,
+				Owner:       consumer.Owner,
+				IsConsumer:  resp.Result.Owner.Consume,
+			})
+		}
+	}
+
+	return dto.DatabusParticipantsInfo{
+		Owner:     owner,
+		Producers: producers,
+		Consumers: consumers,
+	}, nil
+}
+
+func (c *Client) ListDatabusTopics(ctx context.Context, token string) ([]dto.DatabusTopicInfo, error) {
+	resp, err := c.client.ListBriefEvents(ctx, &paasApiClient.ListBriefEventsIn{
+		Token: token,
+	})
+	if err != nil {
+		return []dto.DatabusTopicInfo{}, fmt.Errorf("failed to ListBriefEvents: %w", err)
+	}
+
+	if resp.Error != nil {
+		return []dto.DatabusTopicInfo{}, errors.New(fmt.Sprintf("failed to ListBriefEvents: %s", resp.Error.Message))
+	}
+
+	if resp.Result == nil {
+		return []dto.DatabusTopicInfo{}, fmt.Errorf("brief events list is empty")
+	}
+
+	if len(resp.Result.Events) == 0 {
+		return []dto.DatabusTopicInfo{}, fmt.Errorf("brief events list is empty")
+	}
+
+	res := make([]dto.DatabusTopicInfo, 0, len(resp.Result.Events))
+
+	for _, event := range resp.Result.Events {
+		res = append(res, dto.DatabusTopicInfo{
+			TopicName:   event.GetName(),
+			Description: event.GetDescription(),
+		})
+	}
+
+	return res, nil
+}
+
+func convertDocsToDto(result paasApiClient.GetServiceBriefOutResult) dto.Docs {
 	return dto.Docs{
-		RpcService: convertRpcDocToDto(docs),
+		RpcService: convertRpcDocToDto(result.RpcService),
+		BusProduce: covertSchemaDocsToDto(result.BusProduce),
+		BusConsume: covertSchemaDocsToDto(result.BusConsume),
 	}
 }
 
-func convertRpcDocToDto(rpcDoc paasApiClient.RpcDoc) dto.RpcDoc {
-	return dto.RpcDoc{
+func covertSchemaDocsToDto(schemaDocs []paasApiClient.SchemaDoc) []dto.SchemaDoc {
+	return utils.SliceMap(schemaDocs, func(i int) dto.SchemaDoc {
+		schema := schemaDocs[i]
+		return dto.SchemaDoc{
+			Name:         schema.Name,
+			Description:  schema.Description,
+			Message:      schema.Message,
+			Messages:     convertMessagesToDto(schema.Messages),
+			ConstGroups:  convertConstGroupToDto(schema.ConstGroups),
+			Deps:         schema.Deps,
+			Deprecated:   convertDeprecatedToDto(schema.Deprecated),
+			Annotations:  convertAnnotationsToDto(schema.Annotations),
+			OwnerName:    schema.OwnerName,
+			OwnerConsume: schema.OwnerConsume,
+		}
+	})
+}
+
+func convertRpcDocToDto(rpcDoc *paasApiClient.RpcDoc) *dto.RpcDoc {
+	if rpcDoc == nil {
+		return nil
+	}
+
+	return &dto.RpcDoc{
 		Name:        utils.ExtractServiceName(rpcDoc.Name),
 		Methods:     convertMethodToDto(rpcDoc.Methods),
 		Messages:    convertMessagesToDto(rpcDoc.Messages),

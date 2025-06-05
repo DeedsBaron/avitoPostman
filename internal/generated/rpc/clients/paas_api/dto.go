@@ -1,6 +1,40 @@
 // Code generated - DO NOT EDIT.
 package paas_api
 
+type ListBriefEventsIn struct {
+	Token string `json:"token"`
+}
+
+func (s *ListBriefEventsIn) GetToken() string      { return s.Token }
+func (s *ListBriefEventsIn) SetToken(value string) { s.Token = value }
+
+type ListBriefEventsOut struct {
+	Result *ListBriefEventsOutResult `json:"result,omitempty"`
+	Error  *Error                    `json:"error,omitempty"`
+}
+
+func (s *ListBriefEventsOut) GetResult() *ListBriefEventsOutResult      { return s.Result }
+func (s *ListBriefEventsOut) SetResult(value *ListBriefEventsOutResult) { s.Result = value }
+func (s *ListBriefEventsOut) GetError() *Error                          { return s.Error }
+func (s *ListBriefEventsOut) SetError(value *Error)                     { s.Error = value }
+
+type ListBriefEventsOutResult struct {
+	Events []BriefEventDescription `json:"events"`
+}
+
+func (s *ListBriefEventsOutResult) GetEvents() []BriefEventDescription      { return s.Events }
+func (s *ListBriefEventsOutResult) SetEvents(value []BriefEventDescription) { s.Events = value }
+
+type BriefEventDescription struct {
+	Name        string  `json:"name"`
+	Description *string `json:"description,omitempty"`
+}
+
+func (s *BriefEventDescription) GetName() string              { return s.Name }
+func (s *BriefEventDescription) SetName(value string)         { s.Name = value }
+func (s *BriefEventDescription) GetDescription() *string      { return s.Description }
+func (s *BriefEventDescription) SetDescription(value *string) { s.Description = value }
+
 type GetServiceBriefIn struct {
 	Token       string `json:"token"`
 	ServiceName string `json:"serviceName"`
@@ -568,3 +602,52 @@ func (s *PenaltyDescription) GetPenalty() float64         { return s.Penalty }
 func (s *PenaltyDescription) SetPenalty(value float64)    { s.Penalty = value }
 func (s *PenaltyDescription) GetDescription() string      { return s.Description }
 func (s *PenaltyDescription) SetDescription(value string) { s.Description = value }
+
+type GetBriefEventIn struct {
+	Token     string `json:"token"`
+	EventName string `json:"eventName"`
+}
+
+func (s *GetBriefEventIn) GetToken() string          { return s.Token }
+func (s *GetBriefEventIn) SetToken(value string)     { s.Token = value }
+func (s *GetBriefEventIn) GetEventName() string      { return s.EventName }
+func (s *GetBriefEventIn) SetEventName(value string) { s.EventName = value }
+
+type GetBriefEventOut struct {
+	Result *GetBriefEventOutResult `json:"result,omitempty"`
+	Error  *Error                  `json:"error,omitempty"`
+}
+
+func (s *GetBriefEventOut) GetResult() *GetBriefEventOutResult      { return s.Result }
+func (s *GetBriefEventOut) SetResult(value *GetBriefEventOutResult) { s.Result = value }
+func (s *GetBriefEventOut) GetError() *Error                        { return s.Error }
+func (s *GetBriefEventOut) SetError(value *Error)                   { s.Error = value }
+
+type GetBriefEventOutResult struct {
+	Owner     *GetBriefSchemaInfo  `json:"owner,omitempty"`
+	Producers []GetBriefSchemaInfo `json:"producers"`
+	Consumers []GetBriefSchemaInfo `json:"consumers"`
+	Source    []byte               `json:"source"` // Raw content
+}
+
+func (s *GetBriefEventOutResult) GetOwner() *GetBriefSchemaInfo           { return s.Owner }
+func (s *GetBriefEventOutResult) SetOwner(value *GetBriefSchemaInfo)      { s.Owner = value }
+func (s *GetBriefEventOutResult) GetProducers() []GetBriefSchemaInfo      { return s.Producers }
+func (s *GetBriefEventOutResult) SetProducers(value []GetBriefSchemaInfo) { s.Producers = value }
+func (s *GetBriefEventOutResult) GetConsumers() []GetBriefSchemaInfo      { return s.Consumers }
+func (s *GetBriefEventOutResult) SetConsumers(value []GetBriefSchemaInfo) { s.Consumers = value }
+func (s *GetBriefEventOutResult) GetSource() []byte                       { return s.Source }
+func (s *GetBriefEventOutResult) SetSource(value []byte)                  { s.Source = value }
+
+type GetBriefSchemaInfo struct {
+	ServiceName string `json:"serviceName"`
+	Owner       bool   `json:"owner"`
+	Consume     bool   `json:"consume"`
+}
+
+func (s *GetBriefSchemaInfo) GetServiceName() string      { return s.ServiceName }
+func (s *GetBriefSchemaInfo) SetServiceName(value string) { s.ServiceName = value }
+func (s *GetBriefSchemaInfo) GetOwner() bool              { return s.Owner }
+func (s *GetBriefSchemaInfo) SetOwner(value bool)         { s.Owner = value }
+func (s *GetBriefSchemaInfo) GetConsume() bool            { return s.Consume }
+func (s *GetBriefSchemaInfo) SetConsume(value bool)       { s.Consume = value }

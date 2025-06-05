@@ -18,34 +18,34 @@ type timeExt struct {
 }
 
 func (ext *timeExt) CreateDecoder(typ reflect2.Type) jsoniter.ValDecoder {
-	var typeErr error
 	if ok, isPtr := isTime(typ); ok {
 		return &funcDecoder{fun: func(ptr unsafe.Pointer, iter *jsoniter.Iterator) {
-			if typeErr != nil {
-				iter.Error = typeErr
+
+			str := iter.ReadString()
+			if iter.Error != nil {
 				return
 			}
 
-			str := iter.ReadString()
-			var t *time.Time
-			if str != "" {
-				var err error
-				tmp, err := time.Parse(defaultFormat, str)
-				if err != nil {
-					iter.Error = err
-					return
-				}
-				t = &tmp
-			} else {
+			if str == "" {
 				iter.Error = errors.New("time string can not be empty")
+				return
 			}
+
+			var t *time.Time
+
+			tmp, err := time.Parse(defaultFormat, str)
+			if err != nil {
+				iter.Error = err
+				return
+			}
+			t = &tmp
 
 			if isPtr {
 				tpp := (**time.Time)(ptr)
 				*tpp = t
 			} else {
 				tp := (*time.Time)(ptr)
-				if tp != nil && t != nil {
+				if tp != nil {
 					*tp = *t
 				}
 			}
@@ -68,14 +68,8 @@ func isTime(typ reflect2.Type) (time bool, ptr bool) {
 }
 
 func (ext *timeExt) CreateEncoder(typ reflect2.Type) jsoniter.ValEncoder {
-	var typeErr error
 	if ok, isPtr := isTime(typ); ok {
 		return &funcEncoder{isPtr: isPtr, fun: func(ptr unsafe.Pointer, stream *jsoniter.Stream) {
-			if typeErr != nil {
-				stream.Error = typeErr
-				return
-			}
-
 			var tp *time.Time
 			if isPtr {
 				tpp := (**time.Time)(ptr)

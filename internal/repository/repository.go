@@ -6,8 +6,9 @@ import (
 )
 
 const (
-	favouriteTable = "favourite"
-	historyTable   = "history"
+	favouriteBusTable = "favourite_bus"
+	favouriteTable    = "favourite"
+	historyTable      = "history"
 )
 
 type dbGetter interface {
