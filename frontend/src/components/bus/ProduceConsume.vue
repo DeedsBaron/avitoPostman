@@ -242,7 +242,7 @@ export default defineComponent({
 			<n-popover
 				placement="bottom"
 				trigger="click"
-				@update:show="handleInfo(busInfo.topicName)"
+				@update:show="handleInfo()"
 			>
 				<template #trigger>
 					<div class="text-wrap"
@@ -279,25 +279,19 @@ export default defineComponent({
 						<template #description>
 							{{ favDatabusStore.selectedNodeInfo?.description ?? ''  }}
 						</template>
-						<div v-if="!isLoaded && isSkeletonVisible">
-							<n-skeleton text :repeat="3"/>
-							<n-skeleton text style="width: 60%"/>
-						</div>
-						<div v-else>
+						<div>
 							<MonacoEditorTooltip
 								:can-edit="false"
 								monaco-id="monaco-tooltip"
-								:editor-value="favDatabusStore.getTopicSchema"
+								:editor-value="favDatabusStore.selectedNodeInfo.jsonSchema"
 								color="#2C2827"
 							>
 							</MonacoEditorTooltip>
 						</div>
 						<template #footer>
-							<n-skeleton v-if="!isLoaded && isSkeletonVisible" text :repeat="1"/>
-							<div v-else><span style="color: #FFA24E">Owner:</span> {{ favDatabusStore.selectedNodeInfo.owner }} <br>
+							<div><span style="color: #FFA24E">Owner:</span> {{ favDatabusStore.selectedNodeInfo.owner }} <br>
 							</div>
-							<n-skeleton v-if="!isLoaded && isSkeletonVisible" text :repeat="2"/>
-							<n-table v-else class="table" :bordered="true" :single-line="false" size="small">
+							<n-table class="table" :bordered="true" :single-line="false" size="small">
 								<thead>
 								<tr>
 									<th v-if="favDatabusStore.getProducers" style="text-align: center"><span style="color: #8CB4CD">Producers</span></th>
