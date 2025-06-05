@@ -13,21 +13,21 @@ type Service struct {
 	user models.User
 }
 
-func New(user models.User) Service {
-	return Service{
+func New(user models.User) *Service {
+	return &Service{
 		user: user,
 	}
 }
 
-func (s Service) GetUser() models.User {
+func (s *Service) GetUser() models.User {
 	return s.user
 }
 
-func (s Service) SetTlsCert(certificate *tls.Certificate) {
+func (s *Service) SetTlsCert(certificate *tls.Certificate) {
 	s.user.Cert = certificate
 }
 
-func (s Service) GetToken() (string, error) {
+func (s *Service) GetToken() (string, error) {
 	loginCmd := exec.Command("/bin/sh", "-c", "avito login token")
 	var stdout, stderr bytes.Buffer
 	loginCmd.Stdout = &stdout

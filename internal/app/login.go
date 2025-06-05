@@ -145,7 +145,7 @@ func avitoLogin() (models.User, error) {
 	}, nil
 }
 
-func (a *App) initHttpClientExecutor(authProvider auth_provider.Service) (*http.Client, error) {
+func (a *App) initHttpClientExecutor(authProvider *auth_provider.Service) (*http.Client, error) {
 	cert, err := tls.LoadX509KeyPair(authProvider.GetUser().CrtCertPath,
 		authProvider.GetUser().KeyCertPath)
 	if err != nil {
