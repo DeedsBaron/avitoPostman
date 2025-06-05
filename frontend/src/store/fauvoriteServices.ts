@@ -6,14 +6,15 @@ import {
     DeleteMethodFromFavourites,
     DeleteServiceFromFavourites,
     GenerateCurlToClipboard,
+    GetDeployedReleases,
     GetFavouriteServices,
     GetHistory,
     GetServiceNameToPortMap,
     SyncJsonSchemaForMethod,
     SyncServiceMethodsWithPaas,
-    UpdateFavouriteService
+    UpdateFavouriteService,
 } from "../../wailsjs/go/http_manager/Service";
-import {NIcon, NInput, NText, NTooltip, TreeOption, useNotification} from "naive-ui";
+import {NIcon, NInput, NCheckbox, NText, NTooltip, TreeOption, useNotification} from "naive-ui";
 import {h, ref, shallowRef} from "vue";
 import {MoreHorizontal32Filled} from '@vicons/fluent'
 import NotificationError from "../components/http/NotificationError.vue";
@@ -27,11 +28,12 @@ import {
     ACTION_IMPORT_FROM_CURL,
     ACTION_SYNC,
     ADDING_ACTIONS_LIST,
-    ENV_LIST,
     LOCAL,
     METHODS_ACTIONS_LIST,
     METHODS_TYPE,
-    PROD, RESOURCE_MANAGER_DOMAIN, RESOURCE_MANAGER_SERVICE_NAME,
+    PROD,
+    RESOURCE_MANAGER_DOMAIN,
+    RESOURCE_MANAGER_SERVICE_NAME,
     SERVICE_ACTIONS_LIST,
     STAGING,
 } from "@/constant/constant";
@@ -49,6 +51,32 @@ interface FieldInfo {
     suggestValues: any;
 }
 
+interface EnvType {
+    label: string,
+    key: string,
+    url: string,
+    children?: EnvType[]
+}
+
+const ENV_LIST: EnvType[] = [
+    {
+        label: 'Local',
+        key: LOCAL,
+        url:'http://localhost:',
+    },
+    {
+        label: 'Stg',
+        key: STAGING,
+        url: 'http://staging.k.avito.ru/',
+    },
+    {
+        label: 'Prod',
+        key: PROD,
+        url: 'https://prod.k.avito.ru/',
+    },
+]
+
+
 export interface NodeInfo {
     serviceIndex: number,
     methodIndex: number,
@@ -62,6 +90,7 @@ export interface NodeInfo {
     fieldsInfo: { [key: string]: FieldInfo }
     env: string
     isHistory: boolean,
+    dropDownEnv: EnvType[],
 }
 
 export interface History {
@@ -76,6 +105,7 @@ export interface History {
     createdAt: string,
     env: string,
     url: string,
+    dropDownEnv: EnvType[],
     responseJsonSchema: string,
     responseStatusCode: number,
     responseTime: number
@@ -115,6 +145,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
             headers: null as Header[] | null,
             envToUrlMap: {} as EnvToUrlMap,
             env: '',
+            dropDownEnv: [] as EnvType[],
             isHistory: false,
         } as NodeInfo,
         isValidationSchemeErr: false,
@@ -129,10 +160,10 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
         methodTypes: METHODS_TYPE,
 
         selectedEnv: null as { label: string, key: string, url: string } | null,
-        env: ENV_LIST,
         history: [] as History[],
         selectedNodeInfoHistory: [] as NodeInfo[],
-        selectedNodeInfoHistoryCurrentIndex: 0
+        selectedNodeInfoHistoryCurrentIndex: 0,
+        selectedCustomRelease: '',
     }),
 
     getters: {
@@ -144,7 +175,6 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
         getServicesActionList: (state) => state.servicesActionList,
         getMethodsActionList: (state) => state.methodsActionList,
         getSelectedEnv: (state) => state.selectedEnv,
-        getEnv: (state) => state.env,
         getUrl: (state) => {
             if (state.selectedEnv?.key && state.selectedNodeInfo?.envToUrlMap) {
                 return state.selectedNodeInfo.envToUrlMap[state.selectedEnv.key];
@@ -245,6 +275,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                                     ),
                                     env: method.Env ?? '',
                                     isHistory: false,
+                                    dropDownEnv: ENV_LIST,
                                 },
                             }
                         })
@@ -310,22 +341,39 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                     break
                 case ACTION_ADD_HANDLER:
                     const val = ref('')
+                    const isApico = ref(false)
                     showDialog({
                         type: 'info',
                         title: 'Add new brief method',
-                        content: () => h(NInput, {
-                            type: 'text',
-                            placeholder: 'Enter method name',
-                            value: val.value,
-                            onInput: (value) => {
-                                val.value = value
-                                console.log('value', value)
+                        content: () => h('div', {
+                            style: {
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'flex-start',
+                                gap: '8px',
                             }
-                        }),
+                        }, [
+                            h(NCheckbox, {
+                                label: 'Is apico',
+                                checked: isApico.value,
+                                onChange: (value) => {
+                                    isApico.value = value
+                                }
+                            }),
+                            h(NInput, {
+                                type: 'text',
+                                placeholder: 'Enter method name',
+                                value: val.value,
+                                onInput: (value) => {
+                                    val.value = value
+                                    console.log('value', value)
+                                }
+                            }),
+                        ]),
                         positiveText: 'Add',
                         onPositiveClick: () => {
                             console.log('add custom handler', serviceName, val.value)
-                            AddCustomHandlerToService(serviceName, val.value, "POST").then(() => {
+                            AddCustomHandlerToService(serviceName, val.value, "POST", isApico.value).then(() => {
                                 this.fetchFavouriteServices(notification)
                             }).catch(error => {
                                 notification.error({
@@ -693,7 +741,8 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                         this.fetchFavouriteServices(notification)
                     }).catch(error => {
                         notification.error({
-                            title: `Delete ${methodName} from favourite method`,
+                            title: `Delete
+                            ${methodName} from favourite method`,
                             content: () =>
                                 h(NotificationError, {
                                     error: error,
@@ -743,23 +792,16 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
             try {
                 if (!this.getSelectedEnv) return;
 
+                const s = this.selectedNodeInfo.serviceName || '';
+                const e = this.getSelectedEnv.key;
+                const defs = [LOCAL, PROD, STAGING];
+
                 const methodPathDelimiter = this.selectedNodeInfo.isApico || this.selectedNodeInfo.methodName == '_info' ? '' : '/';
-                const selectedService = this.selectedNodeInfo.serviceName
-                    ? `${this.selectedNodeInfo.serviceName}/`
-                    : '';
+                const selectedService = s && !defs.includes(e) ? `${s}-${e}` : s;
                 const selectedMethodName = this.selectedNodeInfo.methodName
                     ? `${this.selectedNodeInfo.methodName}${methodPathDelimiter}`
                     : '';
                 let url: string = '';
-
-                console.log(
-                    'updateUrlQuery before map',
-                    this.selectedNodeInfo.envToUrlMap,
-                    'raw data',
-                    JSON.stringify(this.selectedNodeInfo.envToUrlMap),
-                    'env',
-                    this.getSelectedEnv.key
-                );
 
                 // Try to get the URL from the stored environment mapping
                 const envKey = this.getSelectedEnv.key;
@@ -776,7 +818,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                     servicePort = servicePort === '' ? '' : servicePort + '/';
                     url = `${this.getSelectedEnv.url}${servicePort}${selectedMethodName}`;
                 } else {
-                    url = `${this.getSelectedEnv.url}service-${selectedService}${selectedMethodName}`;
+                    url = `${this.getSelectedEnv.url}service-${selectedService}/${selectedMethodName}`;
                 }
 
                 // костыль для рм
@@ -802,16 +844,16 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
             try {
                 if (!this.getSelectedEnv) return;
 
+                const s = this.selectedNodeInfo.serviceName || '';
+                const e = this.getSelectedEnv.key;
+                const defs = [LOCAL, PROD, STAGING];
+
                 const methodPathDelimiter = this.selectedNodeInfo.isApico || this.selectedNodeInfo.methodName == '_info' ? '' : '/';
-                const selectedService = this.selectedNodeInfo.serviceName
-                    ? `${this.selectedNodeInfo.serviceName}/`
-                    : '';
+                const selectedService = s && !defs.includes(e) ? `${s}-${e}` : s;
                 const selectedMethodName = this.selectedNodeInfo.methodName
                     ? `${this.selectedNodeInfo.methodName}${methodPathDelimiter}`
                     : '';
                 let url: string = '';
-
-                console.log('setDefaultUrlQuery', this.getSelectedEnv);
 
                 // Build the default URL based on the selected environment
                 if (this.getSelectedEnv.key === LOCAL) {
@@ -819,7 +861,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                     servicePort = servicePort === '' ? '' : servicePort + '/';
                     url = `${this.getSelectedEnv.url}${servicePort}${selectedMethodName}`;
                 } else {
-                    url = `${this.getSelectedEnv.url}service-${selectedService}${selectedMethodName}`;
+                    url = `${this.getSelectedEnv.url}service-${selectedService}/${selectedMethodName}`;
                 }
 
                 // костыль для рм
@@ -877,7 +919,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                         fieldsInfo: Object.fromEntries(
                             Object.entries(i.FieldsInfo || {}).map(([key, value]) => [
                                 key,
-                                { suggestValues: value.suggest_values },
+                                {suggestValues: value.suggest_values},
                             ])
                         ),
                         createdAt: i.CreatedAt,
@@ -886,9 +928,45 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
                         responseJsonSchema: i.ResponseJsonShema,
                         responseStatusCode: i.StatusCode,
                         responseTime: i.ResponseTime,
+                        dropDownEnv: [],
                     };
                     return hist;
                 });
+            }).catch(error => {
+                notification.error({
+                    title: 'fetch history',
+                    content: () =>
+                        h(NotificationError, {
+                            error: error,
+                        }),
+                    meta: Now(),
+                    keepAliveOnHover: true,
+                    closable: true,
+                })
+                return ''
+            })
+        },
+
+        fetchCustomReleasesInfo(notification: ReturnType<typeof useNotification>) {
+            GetDeployedReleases(this.selectedNodeInfo.serviceName, STAGING).then(res => {
+                console.log('fetchCustomReleasesInfo', res);
+                const stagingEnv = this.selectedNodeInfo.dropDownEnv.find((method: any) => method.key === STAGING)
+                if (stagingEnv && res.length > 0) {
+                    stagingEnv.children = [
+                        {
+                            label: 'Stg',
+                            key: 'staging',
+                            url: 'http://staging.k.avito.ru/'
+                        },
+                        ...res.map(i => ({
+                            label: i.Name,
+                            key: i.Name,
+                            url: `http://staging.k.avito.ru/`
+                        }))
+                    ]
+                } else if (stagingEnv) {
+                    stagingEnv.children = undefined
+                }
             }).catch(error => {
                 notification.error({
                     title: 'fetch history',

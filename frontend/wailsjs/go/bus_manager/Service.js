@@ -14,6 +14,10 @@ export function GetFavouriteBus(arg1) {
   return window['go']['bus_manager']['Service']['GetFavouriteBus'](arg1);
 }
 
+export function GetServiceNameToAppTomlInfo() {
+  return window['go']['bus_manager']['Service']['GetServiceNameToAppTomlInfo']();
+}
+
 export function GetTopicInfo(arg1) {
   return window['go']['bus_manager']['Service']['GetTopicInfo'](arg1);
 }
@@ -32,6 +36,14 @@ export function SetClients(arg1, arg2) {
 
 export function SetContext(arg1) {
   return window['go']['bus_manager']['Service']['SetContext'](arg1);
+}
+
+export function StartConsumingBusMessages(arg1) {
+  return window['go']['bus_manager']['Service']['StartConsumingBusMessages'](arg1);
+}
+
+export function StopConsumingBusMessages(arg1, arg2) {
+  return window['go']['bus_manager']['Service']['StopConsumingBusMessages'](arg1, arg2);
 }
 
 export function UpdateFavouriteBus(arg1, arg2, arg3) {

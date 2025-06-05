@@ -14,7 +14,9 @@ type HttpManager interface {
 	SetClients(authProvider authProvider,
 		paasApiClient paasApiCli,
 		apiSchemaStorageCli apiSchemaStorageCli,
-		httpExecutor httpClientExecutor)
+		httpExecutor httpClientExecutor,
+		serviceReleases serviceReleases,
+	)
 }
 
 type paasApiCli interface {
@@ -24,6 +26,10 @@ type paasApiCli interface {
 
 type apiSchemaStorageCli interface {
 	GetApicoFileMappingByServiceName(ctx context.Context, serviceName string) (map[string]models.ApicoSchema, error)
+}
+
+type serviceReleases interface {
+	GetDeployedReleasesInfo(ctx context.Context, serviceName string, env string) ([]models.DeployedReleaseInfo, error)
 }
 
 type repo interface {
@@ -53,6 +59,7 @@ type Service struct {
 	apiSchemaStorageCli apiSchemaStorageCli
 	httpExecutor        httpClientExecutor
 	authProvider        authProvider
+	serviceReleases     serviceReleases
 }
 
 func NewService(repo repo) *Service {
@@ -64,12 +71,14 @@ func NewService(repo repo) *Service {
 func (s *Service) SetClients(authProvider authProvider,
 	paasApiClient paasApiCli,
 	apiSchemaStorageCli apiSchemaStorageCli,
-	httpExecutor httpClientExecutor) {
+	httpExecutor httpClientExecutor,
+	serviceReleases serviceReleases) {
 
 	s.paasApiClient = paasApiClient
 	s.apiSchemaStorageCli = apiSchemaStorageCli
 	s.httpExecutor = httpExecutor
 	s.authProvider = authProvider
+	s.serviceReleases = serviceReleases
 }
 
 func (s *Service) SetContext(ctx context.Context) {

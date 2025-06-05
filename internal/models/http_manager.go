@@ -105,3 +105,7 @@ type Url struct {
 	Staging *string `json:"staging,omitempty"`
 	Prod    *string `json:"prod,omitempty"`
 }
+
+type DeployedReleaseInfo struct {
+	Name string
+}

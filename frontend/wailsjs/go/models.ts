@@ -3,6 +3,7 @@ export namespace dto {
 	export class UpdateBus {
 	    JsonSchema?: string;
 	    Env?: string;
+	    IsConsuming?: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new UpdateBus(source);
@@ -12,6 +13,7 @@ export namespace dto {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.JsonSchema = source["JsonSchema"];
 	        this.Env = source["Env"];
+	        this.IsConsuming = source["IsConsuming"];
 	    }
 	}
 	export class UpdateRepository {
@@ -61,6 +63,20 @@ export namespace dto {
 
 export namespace models {
 	
+	export class AppTomlInfo {
+	    DatabusUrl: string;
+	    AppName: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new AppTomlInfo(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.DatabusUrl = source["DatabusUrl"];
+	        this.AppName = source["AppName"];
+	    }
+	}
 	export class GetBriefSchemaInfo {
 	    ServiceName: string;
 	    Owner: boolean;
@@ -129,6 +145,44 @@ export namespace models {
 	        this.IsFavourite = source["IsFavourite"];
 	    }
 	}
+	export class ConsumeInfo {
+	    BusType: string;
+	    Url: string;
+	    TopicName: string;
+	    Route: string;
+	    Offset: string;
+	    Limit: number;
+	    Threads: number;
+	    ClientID: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ConsumeInfo(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.BusType = source["BusType"];
+	        this.Url = source["Url"];
+	        this.TopicName = source["TopicName"];
+	        this.Route = source["Route"];
+	        this.Offset = source["Offset"];
+	        this.Limit = source["Limit"];
+	        this.Threads = source["Threads"];
+	        this.ClientID = source["ClientID"];
+	    }
+	}
+	export class DeployedReleaseInfo {
+	    Name: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new DeployedReleaseInfo(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.Name = source["Name"];
+	    }
+	}
 	export class FavouriteBusInfo {
 	    BusType: string;
 	    TopicName: string;
@@ -137,6 +191,7 @@ export namespace models {
 	    Producers: string[];
 	    Consumers: string[];
 	    Schema: string;
+	    IsConsuming: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new FavouriteBusInfo(source);
@@ -151,6 +206,7 @@ export namespace models {
 	        this.Producers = source["Producers"];
 	        this.Consumers = source["Consumers"];
 	        this.Schema = source["Schema"];
+	        this.IsConsuming = source["IsConsuming"];
 	    }
 	}
 	export class FieldInfo {
@@ -377,9 +433,10 @@ export namespace models {
 	    }
 	}
 	export class ProduceInfo {
-	    Env: string;
+	    Url: string;
 	    TopicName: string;
 	    Messages: ProduceMessage[];
+	    ClientID: string;
 	    StopOnErr: boolean;
 	
 	    static createFrom(source: any = {}) {
@@ -388,9 +445,10 @@ export namespace models {
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.Env = source["Env"];
+	        this.Url = source["Url"];
 	        this.TopicName = source["TopicName"];
 	        this.Messages = this.convertValues(source["Messages"], ProduceMessage);
+	        this.ClientID = source["ClientID"];
 	        this.StopOnErr = source["StopOnErr"];
 	    }
 	

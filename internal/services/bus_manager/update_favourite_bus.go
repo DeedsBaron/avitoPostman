@@ -6,8 +6,8 @@ import (
 	"cURLito/internal/models/dto"
 )
 
-func (s *Service) UpdateFavouriteBus(serviceName, methodName string, update dto.UpdateBus) error {
-	err := s.repo.UpdateFavouriteBus(s.ctx, serviceName, methodName, update)
+func (s *Service) UpdateFavouriteBus(busType, topicName string, update dto.UpdateBus) error {
+	err := s.repo.UpdateFavouriteBus(s.ctx, busType, topicName, update)
 	if err != nil {
 		return fmt.Errorf("repo.UpdateFavouriteBus: %w", err)
 	}

@@ -121,8 +121,9 @@ type DatabusTopicInfo struct {
 }
 
 type UpdateBus struct {
-	JsonSchema *string
-	Env        *string
+	JsonSchema  *string
+	Env         *string
+	IsConsuming *bool
 }
 
 type DatabusParticipantsInfo struct {

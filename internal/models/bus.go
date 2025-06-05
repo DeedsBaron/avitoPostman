@@ -6,7 +6,8 @@ const (
 )
 
 type FavouriteBusFilter struct {
-	BusType *string
+	BusType     *string
+	IsConsuming *bool
 }
 
 type BusInfo struct {
@@ -35,16 +36,41 @@ type FavouriteBusInfo struct {
 	Producers   []string
 	Consumers   []string
 	Schema      string
+	IsConsuming bool
 }
 
 type ProduceInfo struct {
-	Env       string
+	Url       string
 	TopicName string
 	Messages  []ProduceMessage
+	ClientID  string
 	StopOnErr bool
+}
+
+type ConsumeInfo struct {
+	BusType   string
+	Url       string
+	TopicName string
+	Route     string
+	Offset    string
+	Limit     uint64
+	Threads   int
+	ClientID  string
 }
 
 type ProduceMessage struct {
 	Key     *string
 	Payload string
+}
+
+type ConsumeEvent struct {
+	Payload   string
+	Timestamp string
+	Key       string
+	TopicName string
+}
+
+type AppTomlInfo struct {
+	DatabusUrl string
+	AppName    string
 }

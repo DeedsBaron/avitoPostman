@@ -87,6 +87,7 @@ func (r Repo) InitMigrations(ctx context.Context) error {
 					owner TEXT,
 					producers TEXT[] NOT NULL,
 					consumers TEXT[] NOT NULL,
+					is_consuming BOOLEAN DEFAULT FALSE,
                     CONSTRAINT unique_topic_name UNIQUE (topic_name)
                 );`,
 		},

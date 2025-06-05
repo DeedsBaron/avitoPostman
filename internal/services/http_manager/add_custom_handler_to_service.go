@@ -6,7 +6,7 @@ import (
 	"cURLito/internal/models"
 )
 
-func (s *Service) AddCustomHandlerToService(serviceName string, methodName string, methodType string) error {
+func (s *Service) AddCustomHandlerToService(serviceName string, methodName string, methodType string, isApico bool) error {
 	err := s.repo.CreateFavouriteServiceBatch(s.ctx, []models.FavouriteService{
 		{
 			ServiceName:    serviceName,
@@ -14,7 +14,7 @@ func (s *Service) AddCustomHandlerToService(serviceName string, methodName strin
 			JsonSchema:     "{\n}",
 			DefaultHeaders: s.makeDefaultHeaders(),
 			MethodType:     methodType,
-			IsApico:        true,
+			IsApico:        isApico,
 		},
 	})
 

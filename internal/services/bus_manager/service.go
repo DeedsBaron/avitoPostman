@@ -4,6 +4,10 @@ import (
 	"cURLito/internal/models"
 	"cURLito/internal/models/dto"
 	"context"
+	"sync"
+
+	"github.com/AlekSi/pointer"
+	"github.com/labstack/gommon/log"
 )
 
 type BusManager interface {
@@ -19,7 +23,7 @@ type paasApiClient interface {
 type repo interface {
 	GetFavouriteBus(ctx context.Context, filter models.FavouriteBusFilter) (map[string]*models.FavouriteBusInfo, error)
 	CreateFavouriteBus(ctx context.Context, fs []models.FavouriteBusInfo) error
-	UpdateFavouriteBus(ctx context.Context, topicName, busType string, update dto.UpdateBus) error
+	UpdateFavouriteBus(ctx context.Context, busType, topicName string, update dto.UpdateBus) error
 	DeleteBusFromFavourites(ctx context.Context, busType, topicName string) error
 }
 
@@ -28,7 +32,10 @@ type authProvider interface {
 	GetUser() models.User
 }
 
-type Producer struct {
+type ConsumerWG struct {
+	wg        *sync.WaitGroup
+	isRunning bool
+	cancel    context.CancelFunc
 }
 
 type Service struct {
@@ -37,16 +44,36 @@ type Service struct {
 
 	paasApiClient paasApiClient
 	authProvider  authProvider
+
+	consumersWg map[string]*ConsumerWG
 }
 
 func NewService(repo repo) *Service {
 	return &Service{
-		repo: repo,
+		consumersWg: make(map[string]*ConsumerWG),
+		repo:        repo,
 	}
 }
 
 func (s *Service) SetContext(ctx context.Context) {
 	s.ctx = ctx
+
+	// если аварийно завершили процесс на всякий случай проставим для консистентности стейт консьюмеров
+	favBus, err := s.repo.GetFavouriteBus(ctx, models.FavouriteBusFilter{
+		IsConsuming: pointer.To(true),
+	})
+	if err != nil {
+		log.Errorf("busManager: SetContext: repo.GetFavouriteBus: %v", err)
+		return
+	}
+	for _, v := range favBus {
+		err = s.repo.UpdateFavouriteBus(ctx, v.BusType, v.TopicName, dto.UpdateBus{
+			IsConsuming: pointer.To(false),
+		})
+		if err != nil {
+			log.Errorf("busManager: SetContext: repo.UpdateFavouriteBus: %v", err)
+		}
+	}
 }
 
 func (s *Service) SetClients(authProvider authProvider, paasApiClient paasApiClient) {

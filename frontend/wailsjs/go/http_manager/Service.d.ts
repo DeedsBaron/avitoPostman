@@ -5,7 +5,7 @@ import {http_manager} from '../models';
 import {context} from '../models';
 import {dto} from '../models';
 
-export function AddCustomHandlerToService(arg1:string,arg2:string,arg3:string):Promise<void>;
+export function AddCustomHandlerToService(arg1:string,arg2:string,arg3:string,arg4:boolean):Promise<void>;
 
 export function CreateCustomService(arg1:string):Promise<void>;
 
@@ -19,6 +19,8 @@ export function DeleteServiceFromFavourites(arg1:string):Promise<void>;
 
 export function GenerateCurlToClipboard(arg1:string,arg2:string,arg3:string,arg4:string,arg5:Array<models.Header>,arg6:boolean):Promise<string>;
 
+export function GetDeployedReleases(arg1:string,arg2:string):Promise<Array<models.DeployedReleaseInfo>>;
+
 export function GetFavouriteServices():Promise<Array<models.Service>>;
 
 export function GetHistory():Promise<Array<models.History>>;
@@ -29,7 +31,7 @@ export function GetServices():Promise<{[key: string]: boolean}>;
 
 export function SendRequest(arg1:models.HttpRequest):Promise<models.HttpResponse>;
 
-export function SetClients(arg1:http_manager.authProvider,arg2:http_manager.paasApiCli,arg3:http_manager.apiSchemaStorageCli,arg4:http_manager.httpClientExecutor):Promise<void>;
+export function SetClients(arg1:http_manager.authProvider,arg2:http_manager.paasApiCli,arg3:http_manager.apiSchemaStorageCli,arg4:http_manager.httpClientExecutor,arg5:http_manager.serviceReleases):Promise<void>;
 
 export function SetContext(arg1:context.Context):Promise<void>;
 

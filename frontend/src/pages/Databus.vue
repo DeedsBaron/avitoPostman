@@ -41,7 +41,7 @@ export default {
     </template>
     <template #2>
       <div class="produce-consume-wrap">
-        <ProduceConsume></ProduceConsume>
+        <ProduceConsume :busType="BUS_TYPE_DATABUS"></ProduceConsume>
       </div>
     </template>
   </n-split>

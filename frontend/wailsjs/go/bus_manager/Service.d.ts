@@ -11,6 +11,8 @@ export function DeleteBusFromFavourites(arg1:string,arg2:string):Promise<void>;
 
 export function GetFavouriteBus(arg1:string):Promise<Array<models.FavouriteBusInfo>>;
 
+export function GetServiceNameToAppTomlInfo():Promise<Array<models.AppTomlInfo>>;
+
 export function GetTopicInfo(arg1:string):Promise<models.BusAdditionalInfo>;
 
 export function GetTopicsList():Promise<Array<models.BusInfo>>;
@@ -20,5 +22,9 @@ export function ProduceBusMessages(arg1:models.ProduceInfo):Promise<void>;
 export function SetClients(arg1:bus_manager.authProvider,arg2:bus_manager.paasApiClient):Promise<void>;
 
 export function SetContext(arg1:context.Context):Promise<void>;
+
+export function StartConsumingBusMessages(arg1:models.ConsumeInfo):Promise<void>;
+
+export function StopConsumingBusMessages(arg1:string,arg2:string):Promise<void>;
 
 export function UpdateFavouriteBus(arg1:string,arg2:string,arg3:dto.UpdateBus):Promise<void>;

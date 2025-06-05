@@ -2,6 +2,7 @@ package app
 
 import (
 	"bytes"
+	"cURLito/internal/generated/rpc/clients/service_releases"
 	"cURLito/internal/services/auth_provider"
 	"crypto/tls"
 	"errors"
@@ -19,6 +20,7 @@ import (
 
 	acsClient "cURLito/internal/clients/api-composition-storage"
 	paasApiClient "cURLito/internal/clients/paas-api"
+	srClient "cURLito/internal/clients/service-releases"
 	"cURLito/internal/generated/rpc/clients/api_composition_storage"
 	"cURLito/internal/generated/rpc/clients/paas_api"
 	"cURLito/internal/models"
@@ -53,6 +55,7 @@ func (a *App) Login() error {
 	// а логин инициализируется только после полного запуска фронта
 	paasApiCli := paasApiClient.New(client_factory.New[paas_api.Server](transportOption))
 	apiSchemaStorageCli := acsClient.New(client_factory.New[api_composition_storage.Server](transportOption))
+	serviceReleasesCli := srClient.New(client_factory.New[service_releases.Server](transportOption))
 
 	httpClientExecutor, err := a.initHttpClientExecutor(authProvider)
 	if err != nil {
@@ -60,7 +63,7 @@ func (a *App) Login() error {
 	}
 
 	// Set services clients
-	a.httpManagerClientSetter.SetClients(authProvider, paasApiCli, apiSchemaStorageCli, httpClientExecutor)
+	a.httpManagerClientSetter.SetClients(authProvider, paasApiCli, apiSchemaStorageCli, httpClientExecutor, serviceReleasesCli)
 	a.busManagerClientSetter.SetClients(authProvider, paasApiCli)
 
 	return nil

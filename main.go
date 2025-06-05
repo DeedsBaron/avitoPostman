@@ -106,6 +106,11 @@ func setEnvs() error {
 		return err
 	}
 
+	err = os.Setenv("SERVICE_SERVICE_RELEASES_URL", "https://prod.k.avito.ru/service-service-releases")
+	if err != nil {
+		return err
+	}
+
 	return nil
 }
 

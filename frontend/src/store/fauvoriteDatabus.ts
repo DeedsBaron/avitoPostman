@@ -1,11 +1,18 @@
 import {defineStore} from 'pinia'
-import {CreateCustomService, CreateFavouriteServiceFromCURL,} from "../../wailsjs/go/http_manager/Service";
+import {
+    CreateCustomService,
+    CreateFavouriteServiceFromCURL,
+    GetDeployedReleases,
+} from "../../wailsjs/go/http_manager/Service";
 
 import {
     DeleteBusFromFavourites,
     GetFavouriteBus,
     ProduceBusMessages,
+    StartConsumingBusMessages,
+    StopConsumingBusMessages,
     UpdateFavouriteBus,
+    GetServiceNameToAppTomlInfo
 } from "../../wailsjs/go/bus_manager/Service";
 
 import {NIcon, NInput, TreeOption, useNotification} from "naive-ui";
@@ -13,20 +20,20 @@ import {h, ref, shallowRef} from "vue";
 import {MoreHorizontal32Filled} from '@vicons/fluent'
 import NotificationError from "../components/http/NotificationError.vue";
 import {Now} from "@/helpers/utils";
-import {useDatabusStore} from "@/store/databus";
+import {useDatabusStore, } from "@/store/databus";
 import TreeBusActionsButton from "@/components/bus/TreeBusActionsButton.vue"
 import {
     ACTION_ADD_SERVICE,
     ACTION_DELETE,
     ACTION_IMPORT_FROM_CURL,
     BUS_ACTIONS_LIST,
-    BUS_TYPE_DATABUS,
-    ENV_LIST,
+    BUS_TYPE_DATABUS, LOCAL, PROD, STAGING,
 } from "@/constant/constant";
 import {dto, models} from "../../wailsjs/go/models";
 import dialogWrap from "@/helpers/dialog_wrap";
 
 export interface DatabusNodeInfo {
+    index: number;
     topicName: string;
     jsonSchema: string;
     description: string;
@@ -35,6 +42,9 @@ export interface DatabusNodeInfo {
     producers: string[];
     env: string;
     databusProduceMessages: DatabusProduceMessage[];
+    isConsuming: boolean;
+    consumedInfo: ConsumedInfo[];
+    dropDownEnv: EnvType[],
 }
 
 export interface TreeNodeOptionsWithDatabusNodeInfo extends TreeOption {
@@ -46,10 +56,44 @@ export interface DatabusProduceMessage {
     message?: string;
 }
 
+export interface ConsumedInfo {
+    payload: string
+    timestamp: string
+    key: string
+    topicName: string
+}
+
+interface EnvType {
+    label: string,
+    key: string,
+    disabled?: boolean
+    url: string,
+    children?: EnvType[]
+}
+
+const ENV_LIST: EnvType[] = [
+    {
+        label: 'Local',
+        key: LOCAL,
+        url:'http://localhost:',
+    },
+    {
+        label: 'Stg',
+        key: STAGING,
+        url: 'wss://staging.k.avito.ru/service-data-bus',
+    },
+    {
+        label: 'Prod',
+        key: PROD,
+        url: 'wss://prod.k.avito.ru/service-data-bus',
+    },
+]
+
 export const useFavouriteDatabusStore = defineStore('favouriteDatabusStore', {
     state: () => ({
-        treeData: shallowRef([] as TreeNodeOptionsWithDatabusNodeInfo[]),
+        treeData: ref([] as TreeNodeOptionsWithDatabusNodeInfo[]),
         selectedNodeInfo: {
+            index: 0,
             topicName: '',
             jsonSchema: "{\n}",
             description: '',
@@ -58,6 +102,9 @@ export const useFavouriteDatabusStore = defineStore('favouriteDatabusStore', {
             producers: [] as string[],
             env: '',
             databusProduceMessages: [] as DatabusProduceMessage[],
+            isConsuming: false,
+            consumedInfo: [] as ConsumedInfo[],
+            dropDownEnv: [] as EnvType[],
         } as DatabusNodeInfo,
 
         topicsActionList: BUS_ACTIONS_LIST,
@@ -67,7 +114,7 @@ export const useFavouriteDatabusStore = defineStore('favouriteDatabusStore', {
         isMouseInTree: false,
 
         selectedEnv: null as { label: string, key: string, url: string } | null,
-        env: ENV_LIST,
+        env: [],
         lastRouterNode: '',
     }),
 
@@ -88,6 +135,11 @@ export const useFavouriteDatabusStore = defineStore('favouriteDatabusStore', {
         //     this.selectedNodeInfoHistoryCurrentIndex = index
         // },
 
+        addConsumedMessage(consumedInfo: ConsumedInfo) {
+            console.log('consumedInfo', consumedInfo)
+            this.treeData.find(item => item.nodeInfo?.topicName === consumedInfo.topicName)?.nodeInfo?.consumedInfo.push(consumedInfo)
+        },
+
         setSelectedEnv(env: null | {
             label: string,
             key: string,
@@ -102,23 +154,7 @@ export const useFavouriteDatabusStore = defineStore('favouriteDatabusStore', {
             this.selectedEnv = env;
             this.selectedNodeInfo.env = env.key
 
-            UpdateFavouriteBus(this.selectedNodeInfo.topicName, BUS_TYPE_DATABUS,
-                new dto.UpdateBus({
-                    Env: env.key,
-                })
-            ).then(() => {
-            }).catch(error => {
-                notification.error({
-                    title: 'Update favourite databus',
-                    content: () =>
-                        h(NotificationError, {
-                            error: error,
-                        }),
-                    meta: Now(),
-                    keepAliveOnHover: true,
-                    closable: true,
-                })
-            })
+            // TODO добавить персистентный стейт
         },
 
         fetchFavouriteBus(busType: string, notification: ReturnType<typeof useNotification>) {
@@ -127,12 +163,15 @@ export const useFavouriteDatabusStore = defineStore('favouriteDatabusStore', {
                     this.treeData = []
                     return
                 }
-                this.treeData = [...result].map((busInfo, busIndex) => {
+                this.treeData = [...result]
+                    .sort((a, b) => a.TopicName.localeCompare(b.TopicName))
+                    .map((busInfo, busIndex) => {
                     this.defaultExpandedKeys.push(busInfo.TopicName)
                     return {
                         key: busInfo.TopicName,
                         label: busInfo.TopicName,
                         nodeInfo: {
+                            index: busIndex,
                             topicName: busInfo.TopicName,
                             jsonSchema: busInfo.Schema,
                             description: busInfo.Description ?? '',
@@ -141,6 +180,9 @@ export const useFavouriteDatabusStore = defineStore('favouriteDatabusStore', {
                             producers: busInfo.Producers,
                             env: '',
                             databusProduceMessages: [{key: '', message: busInfo.Schema}],
+                            isConsuming: busInfo.IsConsuming,
+                            consumedInfo: [],
+                            dropDownEnv: ENV_LIST,
                         },
                         suffix: () =>
                             h(TreeBusActionsButton, {
@@ -480,10 +522,11 @@ export const useFavouriteDatabusStore = defineStore('favouriteDatabusStore', {
             })
         },
 
-            produceBusMessage(busType: string, notification: ReturnType<typeof useNotification>) {
+        async produceBusMessage(busType: string, notification: ReturnType<typeof useNotification>) {
             console.log(this.selectedNodeInfo.databusProduceMessages)
             return ProduceBusMessages(new models.ProduceInfo({
-                Env: this.selectedNodeInfo.env,
+                Url: this.selectedEnv?.url,
+                BusType: busType,
                 TopicName: this.selectedNodeInfo.topicName,
                 Messages: this.selectedNodeInfo.databusProduceMessages.map(i => new models.ProduceMessage({
                     Key: i.key,
@@ -513,6 +556,90 @@ export const useFavouriteDatabusStore = defineStore('favouriteDatabusStore', {
                     closable: true,
                 })
             })
-        }
+        },
+
+        async startConsuming(busType: string, offset: string, notification: ReturnType<typeof useNotification>) {
+            this.selectedNodeInfo.consumedInfo = []
+            return StartConsumingBusMessages(new models.ConsumeInfo({
+                BusType: busType,
+                Url: this.selectedEnv?.url,
+                TopicName: this.selectedNodeInfo.topicName,
+                Offset: offset,
+            })).then(() => {
+                this.selectedNodeInfo.isConsuming = true
+            }).catch(error => {
+                notification.error({
+                    title: 'Set selected service',
+                    content: () =>
+                        h(NotificationError, {
+                            error: error,
+                        }),
+                    meta: Now(),
+                    keepAliveOnHover: true,
+                    closable: true,
+                })
+            })
+        },
+
+        async stopConsuming(busType: string, notification: ReturnType<typeof useNotification>) {
+            return StopConsumingBusMessages(busType, this.selectedNodeInfo.topicName)
+                .then(() => {
+                console.log('stopConsuming')
+                this.selectedNodeInfo.isConsuming = false
+            }).catch(error => {
+                notification.error({
+                    title: 'Stop consuming',
+                    content: () =>
+                        h(NotificationError, {
+                            error: error,
+                        }),
+                    meta: Now(),
+                    keepAliveOnHover: true,
+                    closable: true,
+                })
+            })
+        },
+
+        fetchLocalBusServices(notification: ReturnType<typeof useNotification>) {
+            GetServiceNameToAppTomlInfo().then(res => {
+                console.log('fetchCustomReleasesInfo', res);
+                const localEnv = this.selectedNodeInfo.dropDownEnv.find((method: any) => method.key === LOCAL)
+                if (localEnv && res.length > 0) {
+                    // [serviceName] = busUrl
+                    localEnv.children = [
+                        ...res.map((i) => ({
+                            label: i.AppName,
+                            key: i.AppName,
+                            url: `${i.DatabusUrl}`,
+                        }))
+                    ]
+                    localEnv.disabled = false
+                }
+
+                const prodEnv = this.selectedNodeInfo.dropDownEnv.find((method: any) => method.key === PROD)
+                if (prodEnv && this.lastRouterNode == 'produce') {
+                    prodEnv.disabled = true
+                }
+            }).catch(error => {
+                console.log('fetch local services', error)
+                if (error == "не обнаружено запущенных инстансов датабаса") {
+                    const localEnv = this.selectedNodeInfo.dropDownEnv.find((method: any) => method.key === LOCAL)
+                    if (localEnv) {
+                        localEnv.disabled = true
+                    }
+                } else {
+                    notification.error({
+                        title: 'fetch local services',
+                        content: () =>
+                            h(NotificationError, {
+                                error: error,
+                            }),
+                        meta: Now(),
+                        keepAliveOnHover: true,
+                        closable: true,
+                    })
+                }
+            })
+        },
     },
 })

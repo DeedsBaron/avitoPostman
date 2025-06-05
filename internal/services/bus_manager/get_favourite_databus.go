@@ -26,6 +26,7 @@ func (s *Service) GetFavouriteBus(busType string) ([]models.FavouriteBusInfo, er
 			Producers:   v.Producers,
 			Consumers:   v.Consumers,
 			Schema:      v.Schema,
+			IsConsuming: v.IsConsuming,
 		})
 	}
 

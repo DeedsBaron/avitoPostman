@@ -15,24 +15,22 @@ import (
 )
 
 const (
-	curlitoProducerClientID = "curlito"
-	produceTimeout          = 10 * time.Second
+	curlitoClientID = "curlito"
+	produceTimeout  = 10 * time.Second
 )
 
 func (s *Service) ProduceBusMessages(produceInfo models.ProduceInfo) error {
-	clientID := fmt.Sprintf("%s_%d", curlitoProducerClientID, time.Now().UnixNano())
+	var clientID string
 
-	url := "ws://127.0.0.1:30162"
-
-	if produceInfo.Env == models.EnvStaging {
-		url = "some staging url"
+	if produceInfo.ClientID == "" {
+		clientID = fmt.Sprintf("%s_%d", curlitoClientID, time.Now().UnixNano())
 	}
 
 	options := []databus.Option{
-		databus.WithURL(url),
+		databus.WithURL(produceInfo.Url),
 		databus.WithClientID(clientID),
 		databus.WithObserver(observability.New()),
-		databus.WithHandshakeTimeout(3 * time.Second),
+		databus.WithHandshakeTimeout(HttpHandhsakeTimeout),
 		databus.WithTLSCertificate(s.authProvider.GetUser().Cert),
 	}
 

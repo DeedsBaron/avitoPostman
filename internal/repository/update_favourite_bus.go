@@ -10,11 +10,11 @@ import (
 	"cURLito/internal/utils"
 )
 
-func (r Repo) UpdateFavouriteBus(ctx context.Context, topicName, busType string, update dto.UpdateBus) error {
+func (r Repo) UpdateFavouriteBus(ctx context.Context, busType, topicName string, update dto.UpdateBus) error {
 	qb := utils.PgQb().Update(favouriteBusTable).
 		Where(sq.Eq{
-			"topic_name": topicName,
 			"bus_type":   busType,
+			"topic_name": topicName,
 		})
 
 	updFieldsMap := map[string]any{}
@@ -25,6 +25,10 @@ func (r Repo) UpdateFavouriteBus(ctx context.Context, topicName, busType string,
 
 	if update.Env != nil {
 		updFieldsMap["env"] = *update.Env
+	}
+
+	if update.IsConsuming != nil {
+		updFieldsMap["is_consuming"] = *update.IsConsuming
 	}
 
 	qb = qb.SetMap(updFieldsMap)

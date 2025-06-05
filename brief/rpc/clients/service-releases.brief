@@ -1,0 +1,50 @@
+service "service-releases"
+
+//brief:tag medium
+//brief:tag regional
+rpc find (FindIn) Releases
+
+message FindIn {
+    service_name               *string
+    service_names              *[]string
+    release_name               *string
+    release_version            *int
+    environment                *string
+    custom_release_name_suffix *string
+    deploy_strategy            *string
+    releaser                   *string
+    issues                     *[]string
+    status                     *string
+    statuses                   *[]string
+    limit                      *int
+    offset                     *int
+    time_offset                *string   `фильтр по временным рамкам от time.Now() до time.Now() - time_offset. Формат -- Duration string, например, "300ms", "1.5h" or "2h45m"`
+    sort_by                    *[]string
+    from_date                  *string   `включительно начиная с (RFC3339 format). Не может быть использовано с time_offset`
+    to_date                    *string   `включительно до (RFC3339 format). Не может быть использовано с time_offset`
+    region                     *string
+}
+message Releases {
+    release_list []Release
+    total        int
+}
+message Release {
+    custom_release_options     CustomReleaseOptions
+
+}
+
+message CustomReleaseOptions {
+    name_suffix           string                    `название кастомного релиза и суффикс имени релиза`
+    ttl_minutes           int                       `по истечении времени жизни релиз удаляется из кластеров`
+    ingress_path_suffix  *string                    `используется как суффикс для path в ingress, если в apptoml не указан host. например staging.k.avito.ru/service-wordcounter-foobar`
+    ingress_host_prefix  *string                    `используется как префикс для host в ingress, если в apptoml указан host. например, foobar-wordcounter.k.avito.ru`
+    use_main_release_db  *bool                      `если true, манифесты для баз не будут созданы. в контейнеры приложения будут добавлены доступы до баз основного релиза`
+    dependencies         *[]CustomReleaseDependency `переопределение зависимостей релиза`
+    enable_databus_route *bool                      `проставить в контейнеры переменную SERVICE_DATA_BUS_ROUTE со значением <name_suffix> для включения асинхронного роутинга сообщений`
+    separate_toggles     *bool                      `поднять отдельный независимый сервис тогглов для данного релиза`
+    preset               *string                    `название используемого пресета, т.е. набора переопределений конфигураций (например, system_tests)`
+}
+message CustomReleaseDependency {
+    service_name string `название сервиса зависимости`
+    name_suffix  string `название кастомного релиза зависимости`
+}

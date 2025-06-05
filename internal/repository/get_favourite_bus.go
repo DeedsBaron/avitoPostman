@@ -21,13 +21,20 @@ func (r Repo) GetFavouriteBus(ctx context.Context, filter models.FavouriteBusFil
 			"owner",
 			"producers",
 			"consumers",
+			"is_consuming",
 		).
 		From(favouriteBusTable).
-		OrderBy("topic_name")
+		OrderBy("topic_name asc")
 
 	if filter.BusType != nil {
 		qb = qb.Where(sq.Eq{
 			"bus_type": *filter.BusType,
+		})
+	}
+
+	if filter.IsConsuming != nil {
+		qb = qb.Where(sq.Eq{
+			"is_consuming": *filter.IsConsuming,
 		})
 	}
 
@@ -48,7 +55,8 @@ func (r Repo) GetFavouriteBus(ctx context.Context, filter models.FavouriteBusFil
 		var busType, topicName, jsonSchema string
 		var description, owner sql.NullString
 		var producers, consumers pq.StringArray
-		err := rows.Scan(&busType, &topicName, &description, &jsonSchema, &owner, &producers, &consumers)
+		var isConsuming bool
+		err := rows.Scan(&busType, &topicName, &description, &jsonSchema, &owner, &producers, &consumers, &isConsuming)
 		if err != nil {
 			return nil, fmt.Errorf("rows.Scan: %w", err)
 		}
@@ -73,6 +81,7 @@ func (r Repo) GetFavouriteBus(ctx context.Context, filter models.FavouriteBusFil
 				Producers:   producers,
 				Consumers:   consumers,
 				Schema:      jsonSchema,
+				IsConsuming: isConsuming,
 			}
 		}
 	}
