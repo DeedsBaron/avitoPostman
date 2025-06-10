@@ -58,7 +58,7 @@ interface EnvType {
     children?: EnvType[]
 }
 
-const ENV_LIST: EnvType[] = [
+export const ENV_LIST: EnvType[] = [
     {
         label: 'Local',
         key: LOCAL,
@@ -296,10 +296,6 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
         },
 
         setSelectedNodeInfo(selectedNodeInfo: NodeInfo) {
-            this.selectedNodeInfo = selectedNodeInfo
-        },
-
-        setSelectedNodeInfoFromHistory(selectedNodeInfo: NodeInfo) {
             this.selectedNodeInfo = selectedNodeInfo
         },
 
