@@ -4,7 +4,7 @@ import {useNotification} from "naive-ui";
 import {StarEmphasis20Regular} from '@vicons/fluent'
 import Inputter from "@/components/http/Inputter.vue";
 import {ref, watch} from "vue";
-import {EnvToUrlMap, History, useFavouriteServiceStore} from "@/store/fauvoriteServices";
+import {EnvToUrlMap, History, useFavouriteServiceStore, ENV_LIST} from "@/store/fauvoriteServices";
 import {useResponseStore} from "@/store/response"
 import {LOCAL, METHOD_TYPE_COLOR_MAP, METHOD_TYPE_RENDER_ICON, PROD, STAGING} from "@/constant/constant";
 import {Kubernetes} from "@vicons/carbon";
@@ -97,7 +97,7 @@ export default {
 		},
 		handleClick(item: History) {
 			this.selectedItem = item;
-			this.favStore.setSelectedNodeInfoFromHistory({
+			this.favStore.setSelectedNodeInfo({
 				serviceIndex: 0,
 				methodIndex: 0,
 				methodName: item.methodName,
@@ -113,7 +113,7 @@ export default {
 				} as EnvToUrlMap,
 				fieldsInfo: item.fieldsInfo,
 				env: item.env,
-				dropDownEnv: item.dropDownEnv,
+				dropDownEnv: ENV_LIST,
 				isHistory: true,
 			})
 			this.respStore.setResponse({
@@ -127,7 +127,7 @@ export default {
 				key: item.env == LOCAL ? LOCAL : item.env == PROD ? PROD : STAGING,
 				url: item.url,
 			}, this.notification)
-			
+
 			this.favStore.setUrl(item.url)
 		}
 	},
