@@ -97,7 +97,7 @@ export default {
 		},
 		handleClick(item: History) {
 			this.selectedItem = item;
-			this.favStore.setSelectedNodeInfo({
+			this.favStore.setSelectedNodeInfoFromHistory({
 				serviceIndex: 0,
 				methodIndex: 0,
 				methodName: item.methodName,
@@ -108,7 +108,7 @@ export default {
 				headers: item.headers,
 				envToUrlMap: {
 					local: item.env == LOCAL ? item.url : null,
-					staging: item.env == STAGING ? item.url : null,
+					staging: item.env != LOCAL && item.env != PROD ? item.url : null,
 					prod: item.env == PROD ? item.url : null,
 				} as EnvToUrlMap,
 				fieldsInfo: item.fieldsInfo,
@@ -121,6 +121,14 @@ export default {
 				ResponseTime: item.responseTime,
 				StatusCode: item.responseStatusCode,
 			})
+
+			this.favStore.setSelectedEnv({
+				label: this.favStore.selectedNodeInfo.env,
+				key: item.env == LOCAL ? LOCAL : item.env == PROD ? PROD : STAGING,
+				url: item.url,
+			}, this.notification)
+			
+			this.favStore.setUrl(item.url)
 		}
 	},
 	mounted() {
@@ -184,7 +192,7 @@ export default {
 										<div class="history-button"
 										     :class="isProdEnv(h.env) ? 'prod' : 'non-prod'"
 										>
-											<span class="history-button-text"> TEST </span>
+											<span class="history-button-text"> {{h.env}} </span>
 										</div>
 									</n-flex>
 								</template>

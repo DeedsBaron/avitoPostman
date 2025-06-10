@@ -299,6 +299,10 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
             this.selectedNodeInfo = selectedNodeInfo
         },
 
+        setSelectedNodeInfoFromHistory(selectedNodeInfo: NodeInfo) {
+            this.selectedNodeInfo = selectedNodeInfo
+        },
+
         pushSelectedNodeInfoHistory(selectedNodeInfo: NodeInfo) {
             this.selectedNodeInfoHistory.push(selectedNodeInfo);
 
