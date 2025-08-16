@@ -885,11 +885,10 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
 
         generateCurl(env: string, notification: ReturnType<typeof useNotification>) {
             GenerateCurlToClipboard(env,
-                this.selectedNodeInfo.serviceName,
-                this.selectedNodeInfo.methodName,
                 this.selectedNodeInfo.jsonSchema,
+                this.getUrl || '',
+                this.selectedNodeInfo.methodType,
                 this.selectedNodeInfo.headers ?? [],
-                this.selectedNodeInfo.isApico
             ).then().catch(error => {
                 notification.error({
                     title: 'generate cURL to clipboard',
