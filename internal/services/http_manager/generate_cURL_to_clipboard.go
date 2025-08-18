@@ -12,20 +12,15 @@ import (
 )
 
 const (
-	addParamsForMtls = `--key "$(avito login personal-key-path)" \
---cert "$(avito login personal-cert-path)" \`
-	cURLTemplate = `curl %s --location --request %s \
+	cURLTemplate = `curl --key "$(avito login personal-key-path)" \
+--cert "$(avito login personal-cert-path)" \
+--location --request %s \
 '%s' \
 %s
 --data-raw '%s'`
 )
 
-func (s *Service) GenerateCurlToClipboard(env, dataRaw, url, httpMethod string, headers []models.Header) (string, error) {
-	mtlsParams := ""
-	if env == "prod" {
-		mtlsParams = addParamsForMtls + "\n"
-	}
-
+func (s *Service) GenerateCurlToClipboard(dataRaw, url, httpMethod string, headers []models.Header) (string, error) {
 	reader := JsonConfigReader.New(strings.NewReader(dataRaw))
 	cleanJSON, err := io.ReadAll(reader)
 	if err != nil {
@@ -40,7 +35,7 @@ func (s *Service) GenerateCurlToClipboard(env, dataRaw, url, httpMethod string, 
 		}
 	}
 
-	cURL := fmt.Sprintf(cURLTemplate, mtlsParams, httpMethod, url, headersStr, cleanJSON)
+	cURL := fmt.Sprintf(cURLTemplate, httpMethod, url, headersStr, cleanJSON)
 
 	clipboard.Write(clipboard.FmtText, []byte(cURL))
 

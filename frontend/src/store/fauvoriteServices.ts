@@ -62,7 +62,7 @@ export const ENV_LIST: EnvType[] = [
     {
         label: 'Local',
         key: LOCAL,
-        url:'http://localhost:',
+        url: 'http://localhost:',
     },
     {
         label: 'Stg',
@@ -884,7 +884,7 @@ export const useFavouriteServiceStore = defineStore('favouriteServiceStore', {
         },
 
         generateCurl(env: string, notification: ReturnType<typeof useNotification>) {
-            GenerateCurlToClipboard(env,
+            GenerateCurlToClipboard(
                 this.selectedNodeInfo.jsonSchema,
                 this.getUrl || '',
                 this.selectedNodeInfo.methodType,

@@ -26,8 +26,8 @@ export function DeleteServiceFromFavourites(arg1) {
   return window['go']['http_manager']['Service']['DeleteServiceFromFavourites'](arg1);
 }
 
-export function GenerateCurlToClipboard(arg1, arg2, arg3, arg4, arg5) {
-  return window['go']['http_manager']['Service']['GenerateCurlToClipboard'](arg1, arg2, arg3, arg4, arg5);
+export function GenerateCurlToClipboard(arg1, arg2, arg3, arg4) {
+  return window['go']['http_manager']['Service']['GenerateCurlToClipboard'](arg1, arg2, arg3, arg4);
 }
 
 export function GetDeployedReleases(arg1, arg2) {
