@@ -8,7 +8,7 @@ WAILS?=$(HOME)/go/bin/wails
 
 dependencies:
 	@# TODO: Think about version upgrade
-	@[ -f $(WAILS) ] || go install github.com/wailsapp/wails/v2/cmd/wails@v2.10.1
+	@[ -f $(WAILS) ] || go install github.com/wailsapp/wails/v2/cmd/wails@v2.9.2
 .PHONY: dependencies
 
 dev: dependencies
