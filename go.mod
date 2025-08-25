@@ -2,8 +2,6 @@ module cURLito
 
 go 1.23.0
 
-toolchain go1.23.4
-
 require (
 	github.com/AlekSi/pointer v1.2.0
 	github.com/DisposaBoy/JsonConfigReader v0.0.0-20201129172854-99cf318d67e7
