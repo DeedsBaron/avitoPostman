@@ -9,41 +9,18 @@ import (
 	"golang.design/x/clipboard"
 
 	"cURLito/internal/models"
-	"cURLito/internal/utils"
 )
 
 const (
-	addParamsForMtls = `--key "$(avito login personal-key-path)" \
---cert "$(avito login personal-cert-path)" \`
-	cURLTemplate = `curl %s --location --request POST \
-'https://%s.k.avito.ru/%s%s' \
+	cURLTemplate = `curl --key "$(avito login personal-key-path)" \
+--cert "$(avito login personal-cert-path)" \
+--location --request %s \
+'%s' \
 %s
 --data-raw '%s'`
 )
 
-func (s *Service) GenerateCurlToClipboard(env, serviceName, methodName, dataRaw string, headers []models.Header, isApico bool) (string, error) {
-	isLegacy := strings.Contains(methodName, "/")
-	path := methodName
-	if !isLegacy {
-		path = fmt.Sprintf("/%s/", methodName)
-	}
-
-	if isApico {
-		path = "/" + methodName
-	}
-
-	mtlsParams := ""
-	if env == "prod" {
-		mtlsParams = addParamsForMtls + "\n"
-	}
-
-	prefixedServiceName := utils.AddServicePrefix(serviceName)
-
-	if serviceName == resourceManagerServiceName {
-		env = resourceManagerServiceName
-		prefixedServiceName = ""
-	}
-
+func (s *Service) GenerateCurlToClipboard(dataRaw, url, httpMethod string, headers []models.Header) (string, error) {
 	reader := JsonConfigReader.New(strings.NewReader(dataRaw))
 	cleanJSON, err := io.ReadAll(reader)
 	if err != nil {
@@ -58,7 +35,7 @@ func (s *Service) GenerateCurlToClipboard(env, serviceName, methodName, dataRaw 
 		}
 	}
 
-	cURL := fmt.Sprintf(cURLTemplate, mtlsParams, env, prefixedServiceName, path, headersStr, cleanJSON)
+	cURL := fmt.Sprintf(cURLTemplate, httpMethod, url, headersStr, cleanJSON)
 
 	clipboard.Write(clipboard.FmtText, []byte(cURL))
 
