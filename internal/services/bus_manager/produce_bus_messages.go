@@ -2,11 +2,13 @@ package bus_manager
 
 import (
 	"bytes"
-	"cURLito/internal/models"
 	"context"
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
+
+	"cURLito/internal/models"
 
 	"github.com/DisposaBoy/JsonConfigReader"
 	"github.com/labstack/gommon/log"
@@ -48,14 +50,19 @@ func (s *Service) ProduceBusMessages(produceInfo models.ProduceInfo) error {
 			return fmt.Errorf("failed to clean payload: %w", err)
 		}
 
-		rawMessage := databus.RawMessage{Key: key, Payload: cleanedPayload.Bytes()}
+		compactedPayload := new(bytes.Buffer)
+		if err = json.Compact(compactedPayload, cleanedPayload.Bytes()); err != nil {
+			return fmt.Errorf("failed to compact payload: %w", err)
+		}
+
+		rawMessage := databus.RawMessage{Key: key, Payload: compactedPayload.Bytes()}
 
 		produceCtx, cancel := context.WithTimeout(s.ctx, produceTimeout)
 		err := producer.Produce(produceCtx, produceInfo.TopicName, []interface{}{rawMessage})
 		cancel()
 
 		if err == nil {
-			log.Info("message was produced: %v", produceInfo)
+			log.Infof("message was produced: %v", produceInfo)
 			continue
 		}
 
@@ -63,7 +70,7 @@ func (s *Service) ProduceBusMessages(produceInfo models.ProduceInfo) error {
 			return fmt.Errorf("message was not produced: %w", err)
 		}
 
-		log.Error("skipped message production producerInfo: %v, err: %v", produceInfo, err)
+		log.Errorf("skipped message production producerInfo: %v, err: %v", produceInfo, err)
 	}
 
 	return nil

@@ -57,44 +57,82 @@ jobs:
         shell: bash
       - name: Install Linux Wails deps
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install libgtk-3-0 libwebkit2gtk-4.1-dev gcc-aarch64-linux-gnu
-        shell: bash
+        run: |
+          sudo apt-get update
+          
+          # X11 deps
+          sudo apt-get install -y \
+            libgtk-3-0 \
+            libgtk-3-dev \
+            libwebkit2gtk-4.1-dev \
+            libx11-dev \
+            libx11-6 \
+            build-essential
+          
+          # Wayland deps
+          sudo apt-get install -y \
+            libwayland-dev \
+            wayland-protocols \
+            libxkbcommon-dev
+
+      # macOS deps
       - name: Install macOS Wails deps
         if: runner.os == 'macOS'
         run: brew install mitchellh/gon/gon
-        shell: bash
-      # Building step
+
+      # macOS build
       - name: Build App
         if: runner.os == 'macOS'
         working-directory: ${{ matrix.app-working-directory }}
         run: wails build --platform ${{matrix.build-platform}} -webview2 ${{matrix.wails-build-webview2}} -o ${{matrix.build-name}}
-        shell: bash
-      - name: Build App
+
+      # Linux build — X11
+      - name: Build App (X11)
         if: runner.os == 'Linux'
         working-directory: ${{ matrix.app-working-directory }}
-        run: wails build -m -tags webkit2_41 --platform ${{matrix.build-platform}} -webview2 ${{matrix.wails-build-webview2}} -o ${{matrix.build-name}}
-        shell: bash
+        run: |
+          echo "Building X11 version..."
+          wails build -m \
+            -tags "webkit2_41 x11" \
+            --platform ${{matrix.build-platform}} \
+            -o ${{matrix.build-name}}-x11
+
+      # Linux build — Wayland
+      - name: Build App (Wayland)
+        if: runner.os == 'Linux'
+        working-directory: ${{ matrix.app-working-directory }}
+        run: |
+          echo "Building Wayland version..."
+          wails build -m \
+            -tags "webkit2_41 wayland" \
+            --platform ${{matrix.build-platform}} \
+            -o ${{matrix.build-name}}-wayland
+
+      # Windows build
       - name: Build Windows App
         if: runner.os == 'Windows' && matrix.nsis == 'false'
         working-directory: ${{ matrix.app-working-directory }}
-        run: wails build --platform ${{matrix.build-platform}} -webview2 ${{matrix.wails-build-webview2}} -o ${{matrix.build-name}}
-        shell: bash
+        run: |
+          wails build --platform ${{matrix.build-platform}} -webview2 ${{matrix.wails-build-webview2}} -o ${{matrix.build-name}}
+
       - name: Build Windows App + Installer
         if: runner.os == 'Windows' && matrix.nsis == 'true'
         working-directory: ${{ matrix.app-working-directory }}
-        run: wails build --platform ${{matrix.build-platform}} -webview2 ${{matrix.wails-build-webview2}} -nsis -o ${{matrix.build-name}}
-        shell: bash
+        run: |
+          wails build --platform ${{matrix.build-platform}} -webview2 ${{matrix.wails-build-webview2}} -nsis -o ${{matrix.build-name}}
+
+      # Permissions
       - name: Add macOS perms
         if: runner.os == 'macOS'
         working-directory: ${{ matrix.app-working-directory }}
         run: chmod +x build/bin/*/Contents/MacOS/*
-        shell: bash
+
       - name: Add Linux perms
-        if: runner.os  == 'Linux'
+        if: runner.os == 'Linux'
         working-directory: ${{ matrix.app-working-directory }}
         run: chmod +x build/bin/*
-        shell: bash
-      # Package and Sign MacOS
+
+      # macOS signing section
       - name: Import Code-Signing Certificates for macOS
         if: runner.os == 'macOS' && matrix.sign != 'false' && startsWith(github.ref, 'refs/tags/')
         uses: Apple-Actions/import-codesign-certs@v1
@@ -102,6 +140,7 @@ jobs:
           keychain-password: ${{ matrix.sign-macos-apple-password }}
           p12-file-base64: ${{ matrix.sign-macos-app-cert }}
           p12-password: ${{ matrix.sign-macos-app-cert-password }}
+
       - name: Import Code-Signing Certificates for macOS Installer
         if: runner.os == 'macOS' && matrix.sign != 'false' && startsWith(github.ref, 'refs/tags/')
         uses: Apple-Actions/import-codesign-certs@v1
@@ -110,6 +149,7 @@ jobs:
           p12-file-base64: ${{ matrix.sign-macos-installer-cert }}
           p12-password: ${{ matrix.sign-macos-installer-cert-password }}
           create-keychain: false
+
       - name: Sign our macOS binary
         if: runner.os == 'macOS' && matrix.sign != 'false' && startsWith(github.ref, 'refs/tags/')
         shell: bash
@@ -119,32 +159,33 @@ jobs:
         run: |
           echo "Signing Package"
           gon -log-level=info ./build/darwin/gon-sign.json
+
       - name: Build .app zip file
         if: runner.os == 'macOS'
         working-directory: ${{ matrix.app-working-directory }}
-        shell: bash
         run: |
           ditto -c -k ./build/bin/${{matrix.build-name}}.app ./build/bin/${{matrix.build-name}}.app.zip
+
       - name: Building Installer
         if: runner.os == 'macOS' && matrix.sign != 'false' && matrix.sign-macos-installer-id != '' && startsWith(github.ref, 'refs/tags/')
-        shell: bash
         working-directory: ${{ matrix.app-working-directory }}
         run: |
           productbuild --sign '${{matrix.sign-macos-installer-id}}' --component ./build/bin/${{matrix.build-name}}.app ./build/bin/${{matrix.build-name}}.pkg
+
       - name: Building Installer
         if: runner.os == 'macOS' && matrix.sign-macos-installer-id == '' && startsWith(github.ref, 'refs/tags/')
-        shell: bash
         working-directory: ${{ matrix.app-working-directory }}
         run: |
           productbuild --component ./build/bin/${{matrix.build-name}}.app ./build/bin/${{matrix.build-name}}.pkg
+
       - name: Notarising Installer and zip
         if: runner.os == 'macOS' && matrix.sign != 'false' && startsWith(github.ref, 'refs/tags/')
-        shell: bash
         working-directory: ${{ matrix.app-working-directory }}
         env:
           APPLE_PASSWORD: ${{ matrix.sign-macos-apple-password }}
         run: |
           gon -log-level=info ./build/darwin/gon-notarize.json
+
       # Windows signing
       - name: Sign Windows binaries
         shell: powershell
@@ -157,9 +198,10 @@ jobs:
           certutil -decode certificate\certificate.txt certificate\certificate.pfx
           echo "Signing our binaries"
           & 'C:/Program Files (x86)/Windows Kits/10/bin/10.0.17763.0/x86/signtool.exe' sign /fd sha256 /tr http://ts.ssl.com /f certificate\certificate.pfx /p '${{ matrix.sign-windows-cert-password }}' .\build\bin\${{matrix.build-name}}.exe
-          echo "Signing Installer" & 'C:/Program Files (x86)/Windows Kits/10/bin/10.0.17763.0/x86/signtool.exe' sign /fd sha256 /tr http://ts.ssl.com /f certificate\certificate.pfx /p '${{ matrix.sign-windows-cert-password }}' .\build\bin\${{matrix.build-name}}-amd64-installer.exe
+          echo "Signing Installer"
+          & 'C:/Program Files (x86)/Windows Kits/10/bin/10.0.17763.0/x86/signtool.exe' sign /fd sha256 /tr http://ts.ssl.com /f certificate\certificate.pfx /p '${{ matrix.sign-windows-cert-password }}' .\build\bin\${{matrix.build-name}}-amd64-installer.exe
 
-      # Upload build assets
+      # Upload artifacts
       - uses: actions/upload-artifact@v4
         if: matrix.package == 'true'
         with:
@@ -167,6 +209,8 @@ jobs:
           path: |
             */bin/
             *\bin\*
+
+      # Release
       - name: Release
         uses: softprops/action-gh-release@v1
         if: matrix.package == 'true' && startsWith(github.ref, 'refs/tags/')
